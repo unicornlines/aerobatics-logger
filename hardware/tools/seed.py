@@ -5,6 +5,7 @@ change (two parts more) can turn a clean result into dozens of open connections.
 of every unchanged net avoids that.
 
     python3 pcb.py && python3 seed.py old.kicad_pcb && python3 route.py /path/to/freerouting.jar
+    python3 pcb.py && python3 seed.py old.kicad_pcb --open old-drc.rpt && ...   # finished nets only
 
 A net's old copper comes across whole, locked like the hand fanouts, when
   - every pad it connected on the old board still belongs to it, at the same place and side (it may have gained
@@ -25,6 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, "..", "kicad", "logger.kicad_pcb")
 EDGE = pcbnew.FromMM(0.5)
 PARTIAL = "--partial" in sys.argv     # also keep the intact branches of changed nets (stubs of them can box the router in)
+# --open <drc.rpt>: leave the nets the old board's DRC lists as unconnected to the router entirely. Used to iterate on
+# a board Freerouting did not finish: its finished nets stay, the rest is routed again around them.
+OPEN_RPT = sys.argv[sys.argv.index("--open") + 1] if "--open" in sys.argv else None
 CLEAR = pcbnew.FromMM(0.15)
 
 
@@ -39,7 +43,14 @@ def pad_map(board):
 
 
 def main():
-    old = pcbnew.LoadBoard(next(a for a in sys.argv[1:] if not a.startswith("--")))
+    args = [a for a in sys.argv[1:] if a != OPEN_RPT]
+    old = pcbnew.LoadBoard(next(a for a in args if not a.startswith("--")))
+    open_nets = set()
+    if OPEN_RPT:
+        import re
+        for block in re.split(r"\n(?=\[)", open(OPEN_RPT).read()):
+            if block.startswith("[unconnected_items]"):
+                open_nets |= set(re.findall(r"\[([^\]]+)\]", block.split("\n", 1)[1])) - {"GND"}
     new = pcbnew.LoadBoard(PCB)
     assert all(t.IsLocked() for t in new.GetTracks()), "run pcb.py first: seed expects an unrouted board"
     old_pads, new_pads = pad_map(old), pad_map(new)
@@ -136,6 +147,8 @@ def main():
     for net, items in sorted(by_net.items()):
         if net in ("", "GND"):
             continue
+        if net in open_nets:
+            dropped.append((net, "unconnected on the old board")); continue
         whole = old_pads.get(net, set()) <= new_pads.get(net, set()) and not any(collides(t) for t in items)
         if not whole:
             items = prune(net, items) if PARTIAL else []

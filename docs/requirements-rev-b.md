@@ -1,6 +1,6 @@
 # Rev B requirements: aerobatics logger + outdoor GPS navigator
 
-Status: **draft, owner decisions of 2026-11-30 applied** (section 7). Layout point D-8 is still open.
+Status: **draft, owner decisions of 2026-11-30 applied** (section 7).
 
 One device, two roles:
 
@@ -68,7 +68,7 @@ Priority: M = must, S = should, C = could.
 | U-02 | Centre push on the cross (fifth switch under the pivot) | M |
 | U-03 | A = OK / PWR (stays the soft-power-latch key), B = BACK | M |
 | U-04 | Usable with flight and winter gloves; tactile, positive actuation | M |
-| U-05 | Layout: see D-8 (the 3.16" portrait display changes it) | M |
+| U-05 | Layout W (D-8): display portrait in the centre column; left column patch on top, then the cross; right column radio module at the top edge, then A and B. Board about 100 x 85 mm | M |
 | U-06 | Every key on its own EXTI line | M |
 
 ## 3. Conflicts and resolutions
@@ -83,7 +83,7 @@ Priority: M = must, S = should, C = could.
 | K-6 | microSD and SMA vs. IPX7 | microSD behind a gasketed door; SMA with an O-ring bulkhead and a tethered cap |
 | K-7 | Map rendering with one memory chip only (owner: one storage chip, microSD as the extension) | No PSRAM. Maps stream from microSD; rendering works in the 564 KB internal RAM (the 336 x 536 1-bit frame buffer is 22.5 KB). Firmware risk accepted |
 | K-8 | Rev A L1 patch + BGS12WN6 switch vs. L1/L5 | L1/L5 stacked patch (decided); keep the switch and the external-antenna path; the switch must pass 1176 MHz (**O**) |
-| K-9 | 3.16" portrait display (76 mm tall) + control strip + patch vs. 100 x 100 mm board | See D-8 |
+| K-9 | 3.16" portrait display (76 mm tall) + control strip + patch vs. 100 x 100 mm board | Layout W (D-8) |
 
 ## 4. Components
 
@@ -198,7 +198,7 @@ The Rev A rules carry over:
 | D-6 | Cell | ≥ 2500 mAh, size from the case |
 | D-7 | Camera/marker | BLE only; J62 removed |
 | D-storage | Memory | one storage chip (the 512 MB NAND) plus microSD; no PSRAM |
-| **D-8** | **Layout** (open) | see below |
+| D-8 | Layout | **W** (wide, handheld-console landscape style), see below |
 
 ### D-8: layout with the 3.16" portrait display
 
@@ -213,7 +213,7 @@ Height check for the agreed layout, everything stacked:
 
 So "display on top, controls below" doesn't fit, with or without the patch. Two layouts do fit:
 
-- **Option W (recommended): wide, handheld-console landscape style.** Display portrait in the centre column. Left column: the patch at the top, 10 mm clearance, then the cross. Right column: the radio module at the top edge, then A and B.
+- **Option W (chosen): wide, handheld-console landscape style.** Display portrait in the centre column. Left column: the patch at the top, 10 mm clearance, then the cross. Right column: the radio module at the top edge, then A and B.
   - Width: 26 + 47 + 26 mm ≈ 100 mm.
   - Height: 76 mm plus margins, so the board can be about 100 x 85 mm.
   - The left column (26.5 mm wide) holds the 25 mm patch.

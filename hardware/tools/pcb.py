@@ -80,10 +80,13 @@ at("C29", 22.6, 12.6, 90, "B"); at("C21", 22.6, 15.4, 90, "B")                  
 at("U6", 14.5, 29.6, 0); at("C40", 13.0, 32.6, 90); at("C41", 15.0, 32.6, 90)
 
 # --- 3.3 V buck (front, right of the MCU, under the display) ---------------------------------------------------------------
-at("C5", 45.0, 9.0, 0); at("C6", 45.0, 11.4, 0)                                         # VSYS in
-at("U3", 44.6, 14.6, 0); at("L1", 44.6, 18.8, 0)
-at("C8", 42.4, 23.4, 90); at("C9", 44.8, 23.4, 90)                                      # 3V3 out
-row(["C7", "R7", "R8"], 42.0, 12.3, 0, 1.95, 90)
+# U3 turned so each pin group faces its parts: PVIN (top) under the input caps, SW (bottom) onto the inductor, FB
+# (right) beside its divider, EN / VOS / PGND (left). Input loop C5/C6 -> PVIN / PGND and the SW node stay short.
+at("C5", 43.9, 8.47, 180); at("C6", 43.9, 10.45, 180)                                     # VSYS in, VSYS pads over PVIN
+at("U3", 44.4, 13.6, 90); at("L1", 44.15, 18.1, 270)
+at("C8", 43.0, 22.1, 270); at("C9", 45.4, 22.1, 270)                                    # 3V3 out, under the inductor
+at("C7", 46.6, 10.4, 90)                                                                # soft start, at SS
+at("R7", 47.05, 13.6, 270); at("R8", 47.05, 15.5, 270)                                    # FB divider, FB node at pin 5
 
 # --- GNSS (front, left, under the display) --------------------------------------------------------------------------------
 # NEO-F10N with RF_IN (pin 11) at its bottom-left; the RF switch, DC blocks and the internal antenna's U.FL in the strip
@@ -168,9 +171,11 @@ at("R111", 20.0, 12.0, 0, "B"); at("R110", 20.0, 13.4, 0, "B")
 at("Q1", 8.6, 19.2, 0, "B"); at("R105", 12.0, 19.8, 90, "B")
 CHX, CHY = 29.0, 4.4
 at("U13", CHX, CHY, 0, "B")
-at("C105", 23.2, 2.0, 0, "B"); at("C104", 23.2, 4.4, 0, "B"); at("C2", 23.2, 6.6, 0, "B"); at("C106", 35.0, 1.6, 0, "B")
+# VBAT cap on the VBAT side (pins 2/3), VSYS caps on the OUT side (pins 10/11), input cap left
+at("C106", 23.2, 2.0, 180, "B"); at("C2", 23.2, 6.6, 0, "B")
+at("C104", 32.3, 3.4, 90, "B"); at("C105", 35.4, 1.6, 0, "B")
 row(["R117", "R101", "R102", "R115", "R114"], 27.4, 8.6, 1.4, 0, 90, "B")
-at("Q5", 34.6, 5.4, 0, "B"); at("R103", 37.4, 5.4, 90, "B")
+at("Q5", 35.3, 5.5, 0, "B"); at("R103", 38.1, 5.5, 90, "B")
 at("Q6", 35.8, 9.0, 0, "B"); at("R116", 38.6, 9.0, 90, "B")
 at("R100", 26.6, 1.0, 0, "B"); at("R118", 31.4, 1.0, 0, "B")
 

@@ -308,10 +308,11 @@ def maze_fanout(cu, c0, layer, p=None, label="", half=0.3, R=25, step=0.1, w=MM(
     vias = [v for v, n in cu.vias if n != net and near(v)]
     pt = lambda i, j: pcbnew.VECTOR2I(c0.x + MM(i * step), c0.y + MM(j * step))
     free = {}
+    edge = pcbnew.SHAPE_POLY_SET(); cu.board.GetBoardPolygonOutlines(edge); edge.Deflate(MM(0.55) + w // 2, 16)
     def ok(i, j):
         if (i, j) not in free:
             dot = pcbnew.SHAPE_CIRCLE(pt(i, j), w // 2)
-            free[(i, j)] = not (any(o.Collide(dot, MM(0.05)) for o in cu.no_track)
+            free[(i, j)] = edge.Contains(pt(i, j)) and not (any(o.Collide(dot, MM(0.05)) for o in cu.no_track)
                                 or any(q.GetEffectiveShape(layer).Collide(dot, MM(0.15)) for q in pads)
                                 or any(t.GetEffectiveShape().Collide(dot, MM(0.15)) for t in tracks)
                                 or any((pt(i, j) - v).EuclideanNorm() < MM(0.25 + 0.15) + w // 2 for v in vias))

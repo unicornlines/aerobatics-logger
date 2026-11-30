@@ -8,13 +8,17 @@ Used after route.py when Freerouting leaves a few links open. Paths are string-p
 Refill zones and run DRC with the board inside hardware/kicad afterwards (the DRU rules only load there).
 
 Each job: route NET from the first item to the second on F.Cu / In2 / B.Cu, 0.15 mm tracks, 0.5/0.25 vias,
-0.15 mm clearance (0.45 to RF nets), keep-outs respected. Writes the board back with the new copper locked."""
+0.15 mm clearance (0.45 to RF nets), keep-outs respected; MAZE_W / MAZE_CLR change track width and clearance. Writes the board back with the new copper locked."""
 import heapq, sys, math
 import numpy as np, cv2, pcbnew
 
 RES = 0.05                       # mm per cell
 MM = pcbnew.FromMM
-W_TR, CLR, V_D = 0.15, 0.15, 0.5
+import os
+W_TR = float(os.environ.get("MAZE_W", "0.15"))    # track width
+CLR = float(os.environ.get("MAZE_CLR", "0.15"))   # clearance
+V_D = 0.5
+GRID_MARGIN = 0.03               # the 0.05 mm grid rounds positions: keep this much extra so DRC never sees CLR - 0.025
 RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
@@ -43,7 +47,7 @@ def obstacles(net, extra):
     for it, n in items:
         if n == net and n:
             continue
-        c = (0.45 if n in RF else CLR) + extra
+        c = (0.45 if n in RF else CLR) + GRID_MARGIN + extra
         for L in LAYERS:
             if not it.IsOnLayer(L):
                 continue
@@ -210,7 +214,10 @@ def route(net, a_spec, b_spec):
         if k == len(segs) - 1 and isinstance(b, pcbnew.PAD): e_ = tp
         t = pcbnew.PCB_TRACK(board); t.SetStart(s_); t.SetEnd(e_); t.SetWidth(MM(W_TR))
         t.SetLayer(LAYERS[r[0][0]]); t.SetNet(nets); t.SetLocked(True); board.Add(t); n += 1
+    own_vias = [t.GetPosition() for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
     for c in vias:
+        if any((pt(c) - q).EuclideanNorm() < MM(0.3) for q in own_vias):
+            continue                       # the path changes layer at a via of its own net: no second via there
         v = pcbnew.PCB_VIA(board); v.SetPosition(pt(c)); v.SetWidth(MM(V_D)); v.SetDrill(MM(0.25))
         v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets); v.SetLocked(True); board.Add(v)
     print(net, "routed:", n, "segments,", len(vias), "vias, length %.1f mm" % (g[end] * RES))

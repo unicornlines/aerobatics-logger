@@ -69,8 +69,9 @@ Priority: M = must, S = should, C = could.
 | U-02 | Centre push on the cross (fifth switch under the pivot) | M |
 | U-03 | A = OK / PWR (stays the soft-power-latch key), B = BACK | M |
 | U-04 | Usable with flight and winter gloves; tactile, positive actuation | M |
-| U-05 | Layout W (D-8): display portrait in the centre column; left column patch on top, then the cross; right column radio module at the top edge, then A and B. Board about 100 x 85 mm | M |
-| U-06 | Every key on its own EXTI line | M |
+| U-05 | Layout W (D-8): display portrait in the centre column; left column patch on top, then the cross; right column radio module at the top edge, then A and B; three softkeys in a row under the display. Board up to 100 x 100 mm | M |
+| U-06 | Every cross, centre, A and B key on its own EXTI line; softkeys may be polled (only OK/PWR must wake the device) | M |
+| U-07 | Three softkeys (SK1–SK3) in a row directly under the display, about 15 mm pitch, glove-usable; their function is labelled on the bottom edge of the screen and changes per page (e.g. page shortcuts, MARK, log start/stop) | M |
 
 ## 3. Conflicts and resolutions
 
@@ -118,7 +119,7 @@ All verified in `hardware/README.md`; Rev B keeps the circuits unless noted.
 | GNSS | **u-blox NEO-F10N-00B** | L1/L5; GPS, Galileo, BeiDou (default), NavIC; 10 Hz multi-GNSS, 20 Hz single GNSS; dynamics ≤ 4 g, 500 m/s; VCC 2.7–3.6 V; 21 mA tracking, 26 mA acquisition at 3.0 V; UART only; inrush up to 100 mA (data sheet R05, tables 1–3, 13, 15, pp. 4–12). Internal SAW–LNA–SAW, passive antenna supported (integration manual R04, B.1, p. 65). **Not** pin-for-pin with NEO-M9N: no I2C/SPI, pin 14 = LNA_EN, pin 9 = VCC_RF (table 10, p. 9). GPS L5 is pre-operational and off by default (p. 4) | V | [Data sheet](https://content.u-blox.com/sites/default/files/documents/NEO-F10N_DataSheet_UBX-23002117.pdf), [Integration manual](https://content.u-blox.com/sites/default/files/documents/NEO-F10N_IntegrationManual_UBXDOC-963802114-12193.pdf) |
 | GNSS antenna | **Taoglas GVLB256.A** L1/L5 stacked passive patch (decided) | 25 x 25 x 6 mm, 21 g, one feed pin (through-hole), RHCP; gain 2.09 dBi L1, 1.18 dBi L5; efficiency 53 % L1, 56 % L5; tuned on a 70 x 70 mm ground plane; −40 to +105 °C (SPE-25-8-086-C, pp. 3–7). u-blox asks for typ. 3 dBic and VSWR max 2 (IM table 29, p. 68); Taoglas gives VSWR max 3:1 | V | [Datasheet](https://www.taoglas.com/datasheets/GVLB256.A.pdf) |
 | Humidity/temp | **Sensirion SHT40-AD1F** (PTFE membrane) instead of AD1B | same family; IP67 claim and footprint compatibility from secondary sources | D (**O**: datasheet v7.3) | [SHT4x datasheet](https://sensirion.com/media/documents/33FD6951/6A7C10A0/HT_DS_Datasheet_SHT4x_V7.3.pdf), [Adafruit note](https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/overview) |
-| Keys (7: cross 4 + centre, A, B) | **C&K KSC series**, IP67 sealed SMD tactile (variant, force 1.6 N vs. 3 N, travel: **O**) | top side only; the cross cap pivots over four, the centre switch sits under the pivot | D | [C&K KSC](https://www.ckswitches.com/media/1459/ksc.pdf), [KSC4](https://www.mouser.com/datasheet/2/60/ksc4-1841222.pdf) |
+| Keys (10: cross 4 + centre, A, B, 3 softkeys) | **C&K KSC series**, IP67 sealed SMD tactile (variant, force 1.6 N vs. 3 N, travel: **O**) | top side only; the cross cap pivots over four, the centre switch sits under the pivot | D | [C&K KSC](https://www.ckswitches.com/media/1459/ksc.pdf), [KSC4](https://www.mouser.com/datasheet/2/60/ksc4-1841222.pdf) |
 | USB-C | **GCT USB4720** (16-pin USB 2.0, horizontal mid-mount, IP67, gasket) | replaces the Rev A USB-C | D (**O**) | [GCT USB4720 drawing](https://www.mouser.com/catalog/specsheets/GCT_USB4720_revB.pdf), [overview](https://www.mouser.co.uk/gct-usb4720-usb4730-connectors) |
 | Cell | 1S Li-ion/LiPo with 10k NTC, **≥ 2500 mAh**, behind the board (decided); size from the case | – | – | – |
 | Case vents | ePTFE: acoustic vent over the mic, protective vent at the baro hood, one pressure-equalisation vent | case parts, not board | **O** | [Gore MEMS vents](https://www.gore.com/products/gore-mems-protective-vents) |
@@ -152,7 +153,15 @@ Checked against DS13313 rev 5, "STM32H723xx pin/ball definition" (LQFP-100 colum
 
 - **New keys:** LEFT, RIGHT, BACK and CENTRE take these four pins.
 - **Kept keys:** UP stays on PE8 (EXTI8), DOWN on PE9 (EXTI9), OK/PWR on PD7 (EXTI7).
-- **Freed by removing J62:** PA15 (pin 77, EXTI15) and PB5 (pin 91). PA15 is the spare.
+- **Softkeys:**
+
+  | Key | LQFP-100 pin | Port | Read | Page |
+  | --- | --- | --- | --- | --- |
+  | SK1 | 91 | PB5 | EXTI5 | p. 70 |
+  | SK2 | 77 | PA15 | EXTI15 | p. 67 |
+  | SK3 | 64 | PC7 | polled (EXTI7 is taken by PD7/OK) | p. 66 |
+
+  PB5 and PA15 were freed by removing J62 (CAM_SYNC, MARKER). PA15 resets as JTDI with JTAG on; we use SWD only, so the firmware frees it.
 - **PC13:** in the backup domain with limited drive (DS13313 table 53), which is fine as a key input.
 - **NEO-F10N pins:** it has no I2C or SPI, so its pins go to UART, RESET_N, TIMEPULSE (to the timer capture as before) and EXTINT. LNA_EN stays open.
 
@@ -215,7 +224,7 @@ Height check for the agreed layout, everything stacked:
 
 So "display on top, controls below" doesn't fit, with or without the patch. Two layouts do fit:
 
-- **Option W (chosen): wide, handheld-console landscape style.** Display portrait in the centre column. Left column: the patch at the top, 10 mm clearance, then the cross. Right column: the radio module at the top edge, then A and B.
+- **Option W (chosen): wide, handheld-console landscape style.** Display portrait in the centre column. Left column: the patch at the top, 10 mm clearance, then the cross. Right column: the radio module at the top edge, then A and B. Under the display: three softkeys (owner, 2026-11-30), which brings the board to about 100 x 100 mm.
   - Width: 26 + 47 + 26 mm ≈ 100 mm.
   - Height: 76 mm plus margins, so the board can be about 100 x 85 mm.
   - The left column (26.5 mm wide) holds the 25 mm patch.

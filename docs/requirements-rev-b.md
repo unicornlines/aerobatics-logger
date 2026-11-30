@@ -138,7 +138,7 @@ All verified in `hardware/README.md`; Rev B keeps the circuits unless noted.
 ### 4.4 Assembly
 
 - Not assembled at JLCPCB, hand-soldered by the owner: GVLB256.A patch (through-hole feed pin) and SMA J50. Both are on the board in KiCad and the BOM, marked "DNP at assembly / hand fit".
-- Everything else: JLCPCB, top side preferred.
+- Everything else: JLCPCB (one or both sides, see section 6).
 
 ### 4.5 MCU pins for the new keys
 
@@ -186,7 +186,7 @@ Navigator mode, 3.3 V rail, buck efficiency taken as 85 %. MCU current from DS13
 
 - Board at most **100 x 100 mm**.
 - At most **4 layers**.
-- Components on **one side preferred**, two sides allowed.
+- Components on **one side preferred**, two sides allowed. As soon as two sides give the better board, optimise for two sides (owner, 2026-11-30).
 
 The Rev A rules carry over:
 

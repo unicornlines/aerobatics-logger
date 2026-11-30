@@ -18,7 +18,7 @@ You are working in the repository `unicornlines/aerobatics-logger`. Your job is 
 
 - Board outline **at most 100 x 100 mm**, plain rounded rectangle. No cut-outs or slots: the board takes repeated g-loads in aerobatics.
 - **At most 4 layers.** Keep the Rev A stack unless there is a documented reason: F.Cu signals + GND, In1 solid GND, In2 +3V3 pour, B.Cu signals + GND.
-- **Components on one side (top) preferred; two sides allowed** only where a part cannot fit on top. List every bottom-side part and give the reason.
+- **Components on one side (top) preferred, two sides allowed.** As soon as two-sided placement gives the better board (layout, RF, thermal, routing, size), switch to it and optimise the whole board for two sides. There is no need to justify each bottom-side part. Display, keys, patch and the edge connectors' mating faces stay where the case needs them. In the step-2 review, say in one paragraph which way you went and why.
 - **Layout W** (requirements D-8 and U-05):
   - **Centre column:** Sharp LS032B7DD02 in portrait. Outline 47.02 x 76.00 x 0.705 mm, active area 42.672 x 68.072 mm. Its FPC goes into the existing Panasonic AYF531035 socket. Only low parts under the panel; give the maximum height you allow.
   - **Under the display:** three softkeys SK1–SK3 in a row, about 15 mm pitch.

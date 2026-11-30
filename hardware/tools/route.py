@@ -2,6 +2,7 @@
 
     python3 pcb.py && python3 route.py /path/to/freerouting.jar      # tested with Freerouting 2.1.0
     python3 pcb.py && python3 route.py --import                       # re-import the last SES only
+    python3 pcb.py && python3 route.py --dsn                          # export the DSN only (ROUTE_WORK)
 
 1. Export Specctra DSN with only the In1 GND plane. In2 is a routing layer (the +3V3 pour fills
    around its tracks afterwards) and the high-current nets get a wider class.
@@ -24,9 +25,25 @@ WORK = os.environ.get("ROUTE_WORK", "/tmp/logger-route")
 # can fan out of 0.4-0.5 mm pitch pads.
 POWER_NETS = ["VBUS", "VSYS", "BUCK_SW", "VBAT", "BAT_CONN", "BAT_CELL", "BAT_NEG", "PROT_MID"]
 POWER_WIDTH_UM = 400
-RF_NETS = ["GNSS_RF_IN", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"]   # same list as kicad/logger.kicad_dru
+RF_NETS = ["GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"]   # as kicad/logger.kicad_dru
 RF_CLEARANCE_UM = 450
 PASSES = os.environ.get("PASSES", "25")
+
+
+def edge_keepouts(board, strip=0.4):
+    """Specctra keep-outs along the board edge on every routing layer: Freerouting keeps only its default clearance
+    from the boundary, KiCad wants 0.5 mm (copper to edge). The strip plus the 0.15 mm clearance gives 0.55 mm."""
+    import pcb as layout
+    um = lambda v: int(round(v * 1000))
+    x0, y0, x1, y1 = layout.OX, layout.OY, layout.OX + layout.W, layout.OY + layout.H
+    rects = [(x0, y0, x1, y0 + strip), (x0, y1 - strip, x1, y1), (x0, y0, x0 + strip, y1), (x1 - strip, y0, x1, y1)]
+    c = 1.2                                       # the 2 mm corner arcs: a square that covers what the arc leaves
+    rects += [(x0, y0, x0 + c, y0 + c), (x1 - c, y0, x1, y0 + c), (x0, y1 - c, x0 + c, y1), (x1 - c, y1 - c, x1, y1)]
+    out = ""
+    for L in ("F.Cu", "In2.3V3", "B.Cu"):
+        for ax, ay, bx, by in rects:
+            out += f'    (keepout "" (rect {L} {um(ax)} {um(-by)} {um(bx)} {um(-ay)}))\n'
+    return out
 
 
 def export_dsn(board, path):
@@ -52,14 +69,7 @@ def export_dsn(board, path):
     cls += (f'    (class rf {" ".join(rf)}\n      (circuit\n        (use_via {via})\n      )\n'
             f'      (rule\n        (width 340)\n        (clearance {RF_CLEARANCE_UM})\n      )\n    )\n')
     s = s.replace("    (class kicad_default", cls + "    (class kicad_default", 1)
-    # Freerouting ignores KiCad rule areas: spell the patch feed keep-out (nothing on In2 or B.Cu, In1 is a plane)
-    # out as Specctra keep-outs. DSN units are um, origin as the page, y up.
-    import pcb as layout
-    x0, y0, x1, y1 = layout.FEED_KEEPOUT
-    ko = "".join(f'    (keepout "" (rect {L} {(layout.OX + x0) * 1000:.0f} {-(layout.OY + y1) * 1000:.0f} '
-                 f'{(layout.OX + x1) * 1000:.0f} {-(layout.OY + y0) * 1000:.0f}))\n' for L in ("In2.3V3", "B.Cu"))
-    i = s.index("\n    (via ", s.index("  (structure")) + 1      # after the layers and the boundary
-    s = s[:i] + ko + s[i:]
+    s = s.replace("    (via ", edge_keepouts(board) + "    (via ", 1)
     open(path, "w").write(s)
     return strip
 
@@ -72,8 +82,8 @@ def main():
     export_dsn(board, dsn)
     if os.path.exists(ses):
         os.remove(ses)
-    cmd = ["java", "-Xmx6g", "-jar", jar, "-de", dsn, "-do", ses, "--gui.enabled=false",
-           f"--router.max_passes={PASSES}", "--router.fanout.enabled=true", "--router.optimizer.max_passes=20", f"--router.job_timeout={os.environ.get('JOB_TIMEOUT', '00:10:00')}",
+    cmd = ["java", f"-Xmx{os.environ.get('XMX', '6g')}", "-jar", jar, "-de", dsn, "-do", ses, "--gui.enabled=false",
+           f"--router.max_passes={PASSES}", f"--router.fanout.enabled={os.environ.get('FANOUT', 'true')}", "--router.optimizer.max_passes=20", f"--router.job_timeout={os.environ.get('JOB_TIMEOUT', '00:10:00')}",
            "--profile.allow_telemetry=false", "--usage_and_diagnostic_data.disable_analytics=true"]
     print(" ".join(cmd))
     # Freerouting 2.1's fanout pass sometimes dies on a null corner and the job then hangs forever; the run is
@@ -181,7 +191,7 @@ def read_ses(board, path):
 
 
 STITCH_PITCH = 3.0          # mm, GND stitching via grid
-STITCH_AVOID = ("J1", "J60", "J61", "SW1", "SW2", "SW3", "SW4")   # metal shells / FPC: no vias underneath
+STITCH_AVOID = ("J1", "J60", "J61", "J51", "U18")   # metal shells / FPC / RF parts: no stitching vias underneath
 MM = pcbnew.FromMM
 OUTER = (pcbnew.F_Cu, pcbnew.B_Cu)
 
@@ -196,7 +206,14 @@ class Copper:
         self.vias = [(v.GetPosition(), v.GetNetname()) for v in vias]
         fps = list(board.GetFootprints())
         self.avoid = [f.GetCourtyard(pcbnew.F_CrtYd) for f in fps if f.GetReference() in STITCH_AVOID]
-        self.avoid += [z.Outline() for f in fps for z in f.Zones() if z.GetIsRuleArea()]
+        self.no_track = []                          # footprint keep-outs (under the SHT40, the U.FL, the microSD)
+        for f in fps:
+            for z in f.Zones():
+                if z.GetIsRuleArea():
+                    o = pcbnew.SHAPE_POLY_SET(z.Outline()); o.Inflate(MM(0.35), 16)
+                    self.avoid.append(o)
+                    if z.GetDoNotAllowTracks():
+                        self.no_track.append(o)
         for z in board.Zones():                     # board-level keep-outs (the humidity sensor's copper-free island)
             if z.GetIsRuleArea():
                 o = pcbnew.SHAPE_POLY_SET(z.Outline()); o.Inflate(MM(0.6), 16); self.avoid.append(o)
@@ -234,6 +251,8 @@ class Copper:
     def track_fits(self, a, b, layer, own, w=MM(0.25)):
         net = own.GetNetname()
         seg = pcbnew.SHAPE_SEGMENT(a, b, w)
+        if any(o.Collide(seg, MM(0.05)) for o in self.no_track):
+            return False
         mid, R = (a + b) / 2, MM(4) + (a - b).EuclideanNorm() // 2
         for p in self.pads:
             if p is own or p.GetNetname() == net or not p.IsOnLayer(layer) or not self.near(p.GetPosition(), mid, R):
@@ -292,7 +311,8 @@ def maze_fanout(cu, c0, layer, p=None, label="", half=0.3, R=25, step=0.1, w=MM(
     def ok(i, j):
         if (i, j) not in free:
             dot = pcbnew.SHAPE_CIRCLE(pt(i, j), w // 2)
-            free[(i, j)] = not (any(q.GetEffectiveShape(layer).Collide(dot, MM(0.15)) for q in pads)
+            free[(i, j)] = not (any(o.Collide(dot, MM(0.05)) for o in cu.no_track)
+                                or any(q.GetEffectiveShape(layer).Collide(dot, MM(0.15)) for q in pads)
                                 or any(t.GetEffectiveShape().Collide(dot, MM(0.15)) for t in tracks)
                                 or any((pt(i, j) - v).EuclideanNorm() < MM(0.25 + 0.15) + w // 2 for v in vias))
         return free[(i, j)]
@@ -518,4 +538,10 @@ def import_ses():
 
 
 if __name__ == "__main__":
-    import_ses() if sys.argv[1:] == ["--import"] else main()
+    if sys.argv[1:] == ["--import"]:
+        import_ses()
+    elif sys.argv[1:] == ["--dsn"]:                  # export only, e.g. to run several Freerouting jobs side by side
+        os.makedirs(WORK, exist_ok=True)
+        export_dsn(pcbnew.LoadBoard(PCB), os.path.join(WORK, "logger.dsn"))
+    else:
+        main()

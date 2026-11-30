@@ -11,13 +11,15 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, "..", "kicad", "logger.kicad_pcb")
+if "--board" in sys.argv:                 # another board (DRC then runs without the project's custom rules)
+    i = sys.argv.index("--board"); PCB = sys.argv[i + 1]; del sys.argv[i:i + 2]
 LAYER = {"F.Cu": 0, "In2.3V3": 1, "B.Cu": 2}
 ITEM = re.compile(r"@\(([\d.]+) mm, ([\d.]+) mm\): (Pad (\S+) \[([^\]]*)\] of (\S+) on (\S+)|"
                   r"Track \[([^\]]*)\] on (\S+), length|Via \[([^\]]*)\])")
 
 
 def drc():
-    rpt = os.path.join(HERE, "..", "kicad", "finish-drc.rpt")
+    rpt = os.path.splitext(PCB)[0] + "-finish-drc.rpt"
     pcbnew.WriteDRCReport(pcbnew.LoadBoard(PCB), rpt, pcbnew.EDA_UNITS_MILLIMETRES, True)
     txt = open(rpt).read()
     os.remove(rpt)

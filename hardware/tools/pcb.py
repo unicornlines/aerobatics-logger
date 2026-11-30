@@ -312,7 +312,7 @@ LABELS = [
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
     ("BAT 1S", 13.6, 11.2, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", W - 9.0, YS + 11.6, 0, 0.8, "B"),
     ("I2C", W - 5.4, YC + 7.8, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
-    ("AEROBATICS LOGGER", 21.0, 50.2, 0, 1.2, "B"), ("rev B  2026-11", 21.0, 51.8, 0, 0.9, "B"),
+    ("INVENIAM VIAM AUT FACIAM", 21.0, 50.2, 0, 1.1, "B"), ("rev B  2026-11", 21.0, 51.8, 0, 0.9, "B"),
     ("PER PERFECTIONEM AD FELICITATEM", 22.0, 53.2, 0, 0.7, "B", True),
 ]
 LOGO = None   # the 9.5 mm Unicornlines logo and the front brand texts get a spot after routing, where space allows

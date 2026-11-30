@@ -337,11 +337,13 @@ LABELS = [
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
     ("BAT 1S", 13.6, 11.2, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     ("I2C", 44.0, YC + 1.4, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
-    ("INVENIAM VIAM AUT FACIAM", 21.0, 50.2, 0, 1.1, "B"), ("rev B  2026-11", 21.0, 51.8, 0, 0.9, "B"),
-    ("PER PERFECTIONEM AD FELICITATEM", 22.0, 53.2, 0, 0.7, "B", True),
+    # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
+    ("UNICORNLINES®", CX, 45.6, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 47.0, 0, 0.8, "B", True),
+    ("INVENIAM VIAM AUT FACIAM", CX, 50.2, 0, 0.9, "B"), ("rev B  2026-11", CX, 51.8, 0, 0.9, "B"),
+    ("PER PERFECTIONEM AD FELICITATEM", CX, 53.2, 0, 0.7, "B", True),
 ]
-LOGO = None   # the 9.5 mm Unicornlines logo and the front brand texts get a spot after routing, where space allows
-IMU_AXES = (CX - 10.2, YE - 3.2)   # left of the IMU (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
+LOGO = ("Unicornlines_Logo", CX, 39.0, "B")   # 9.5 mm, back, between the SWD pads and the brand texts
+IMU_AXES = (17.0, 31.0)            # right of the IMU U6 (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
 
 
 def tidy_refs(f, ref):
@@ -421,7 +423,7 @@ def silk_line(board, x1, y1, x2, y2, w=0.15):
     board.Add(s)
 
 
-def axes(board, x, y, L=3.0, a=0.6):
+def axes(board, x, y, L=2.4, a=0.5):
     silk_line(board, x, y, x + L, y); silk_line(board, x + L, y, x + L - a, y - a / 2); silk_line(board, x + L, y, x + L - a, y + a / 2)
     silk_line(board, x, y, x, y - L); silk_line(board, x, y - L, x - a / 2, y - L + a); silk_line(board, x, y - L, x + a / 2, y - L + a)
     text(board, "X", x + L + 0.9, y, 0, 0.8, "F"); text(board, "Y", x, y - L - 0.9, 0, 0.8, "F")
@@ -429,7 +431,7 @@ def axes(board, x, y, L=3.0, a=0.6):
     c.SetCenter(pcbnew.VECTOR2I(MM(OX + x), MM(OY + y))); c.SetEnd(pcbnew.VECTOR2I(MM(OX + x + 0.45), MM(OY + y)))
     board.Add(c)
     silk_line(board, x - 0.05, y, x + 0.05, y, 0.25)          # dot: Z points out of the board
-    text(board, "Z", x - 1.3, y, 0, 0.8, "F")
+    text(board, "Z", x, y + 1.3, 0, 0.8, "F")
 
 
 def passive_gnd_vias(board, taken):
@@ -637,6 +639,8 @@ def main():
     if LOGO:
         logo = load("logger:" + LOGO[0]); logo.SetReference("LOGO1"); logo.Reference().SetVisible(False)
         logo.SetPosition(pcbnew.VECTOR2I(MM(OX + LOGO[1]), MM(OY + LOGO[2]))); board.Add(logo)
+        if LOGO[3] == "B":
+            logo.Flip(logo.GetPosition(), False)
     outline(board)
     island(board, *SHT_ISLAND)
     if not place_only:

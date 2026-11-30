@@ -336,6 +336,8 @@ GNSS = dict(file="gnss.kicad_sch", title="GNSS: NEO-F10N, internal L1/L5 antenna
     # is off in software standby (LNA_EN low, data sheet table 11) and in backup mode; current limit by two PNPs.
     #   T1 = Q52 (P-MOSFET; AO3401A, already on the board, for u-blox's Si1016X P half), gate pulled to its source by
     #   R55 (R7, 100k); T2 = Q53 (2N7002 for the Si1016X N half) pulls the gate down while LNA_EN is high.
+    #   Added to fig. 22 (owner, 2026-11-30): Q56 (2N7002) in series with Q53, gate on ANT_SEL. The antenna is powered
+    #   only while LNA_EN is high AND the switch selects it, so it is off whenever the SMA is in use.
     #   T6 = Q54 pass PNP, base held on by R58 (R20, 2.2k); T7 = Q55 sense PNP across R56 (R17), through R57 (R18, 220R).
     #   R17 = 22 ohm instead of u-blox's 10 ohm: the limit is about (0.65 V + ~0.2 V on R18) / R17 = 38 mA, inside
     #   VCC_RF's 50 mA (10 ohm would allow about 80 mA). Drop at the antenna's 10 mA: 0.22 V + Vce(sat), so the antenna
@@ -346,7 +348,9 @@ GNSS = dict(file="gnss.kicad_sch", title="GNSS: NEO-F10N, internal L1/L5 antenna
          nets={"1": "ANT_INT_GATE", "2": "GNSS_VCC_RF", "3": "ANT_INT_SUP"}),
     R("R55", "100k", "GNSS_VCC_RF", "ANT_INT_GATE"),
     dict(ref="Q53", lib="Transistor_FET:2N7002", value="2N7002", mpn="2N7002", fp="Package_TO_SOT_SMD:SOT-23",
-         nets={"1": "GNSS_LNA_EN", "2": "GND", "3": "ANT_INT_GATE"}),
+         nets={"1": "GNSS_LNA_EN", "2": "ANT_INT_AND", "3": "ANT_INT_GATE"}),
+    dict(ref="Q56", lib="Transistor_FET:2N7002", value="2N7002", mpn="2N7002", fp="Package_TO_SOT_SMD:SOT-23",
+         nets={"1": "ANT_SEL", "2": "GND", "3": "ANT_INT_AND"}),
     R("R56", "22R", "ANT_INT_SUP", "ANT_INT_LIM"),
     R("R57", "220R", "ANT_INT_SUP", "ANT_INT_SNS"),
     dict(ref="Q55", lib="Transistor_BJT:BC857", value="BC857C", mpn="BC857C,215", fp="Package_TO_SOT_SMD:SOT-23",
@@ -388,7 +392,7 @@ GNSS = dict(file="gnss.kicad_sch", title="GNSS: NEO-F10N, internal L1/L5 antenna
 ], notes=[
     "RF lines (GNSS_RF_IN, ANT_COM, ANT_INT_SW, ANT_INT, ANT_EXT_SW, GNSS_EXT_RF): 50 ohm grounded coplanar waveguide on F.Cu over the In1 plane, GND via fence.",
     "Antenna select (firmware): at boot ANT_SEL is high (internal antenna) and the SMA feed is off. The MCU turns Q50 on and reads ANT_SENSE: 3-60 mA = external active antenna, ANT_SEL low (SMA); under 3 mA = none (or passive), stay internal; above 80 mA = short, feed off, retry every 5 s. Back to internal when the current drops under 3 mA.",
-    "Internal antenna supply: VCC_RF switched by LNA_EN (on in continuous mode, off in software standby), limited to about 38 mA; it stays on while the SMA is selected.",
+    "Internal antenna supply: VCC_RF, on only while LNA_EN is high (continuous mode; off in software standby) and ANT_SEL selects the internal antenna (Q56); limited to about 38 mA. With the SMA selected the internal antenna draws nothing.",
     "Firmware: set CFG-HW-RF_LNA_MODE to low gain (IM R04 4.3.1: required above 25 dB external gain, allowed to 35 dB; the Abracon has 28 +/- 3 dB). For an external antenna under 25 dB, normal mode is better (needs a receiver reset).",
     "TIMEPULSE shares its pin function with SAFEBOOT_N (1 kohm inside): nothing may pull GNSS_PPS low at start-up (IM R04 3.2.2.3), so no pull-down on the MCU's capture input.",
     "External antenna: active, 2.7-5 V, up to 30 mA (about 3.0 V at the jack at 15 mA). A passive antenna works too if chosen in setup.",

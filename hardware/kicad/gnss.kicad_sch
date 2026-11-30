@@ -3185,38 +3185,38 @@
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Transistor_FET:2N7002")
-    (at 48.26 106.68 0)
+    (at 48.26 114.3 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "e447d0c1-0a39-c26a-6844-43df794eb445")
     (property "Reference" "Q53"
-      (at 52.3 100.1 0)
+      (at 52.3 107.72 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "2N7002"
-      (at 52.3 102.6 0)
+      (at 52.3 110.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-      (at 48.26 106.68 0)
+      (at 48.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 48.26 106.68 0)
+      (at 48.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "2N7002"
-      (at 48.26 106.68 0)
+      (at 48.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3234,7 +3234,7 @@
           (unit 1)))))
   (global_label "GNSS_LNA_EN"
     (shape passive)
-    (at 43.18 106.68 180)
+    (at 43.18 114.3 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3242,13 +3242,13 @@
       (justify right))
     (uuid "170d2257-25cd-9b1d-0ffe-a9951838d582")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 43.18 106.68 0)
+      (at 43.18 114.3 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "GND"
+  (global_label "ANT_INT_AND"
     (shape passive)
-    (at 50.8 111.76 270)
+    (at 50.8 119.38 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3256,13 +3256,13 @@
       (justify right))
     (uuid "91f23ca8-c1e6-97ec-6146-ec30475fc01e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 50.8 111.76 0)
+      (at 50.8 119.38 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_GATE"
     (shape passive)
-    (at 50.8 101.6 90)
+    (at 50.8 109.22 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3270,38 +3270,129 @@
       (justify left))
     (uuid "3444cc84-c57b-5508-ad1a-67c20ad7e55a")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 50.8 101.6 0)
+      (at 50.8 109.22 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (symbol
+    (lib_id "Transistor_FET:2N7002")
+    (at 78.74 106.68 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "486837d6-31fb-e6ae-2ff0-23277d72c35e")
+    (property "Reference" "Q56"
+      (at 82.78 100.1 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "2N7002"
+      (at 82.78 102.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+      (at 78.74 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left) hide))
+    (property "Datasheet" ""
+      (at 78.74 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left) hide))
+    (property "MPN" "2N7002"
+      (at 78.74 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left) hide))
+    (pin "1"
+      (uuid "a204a9c0-1524-b536-d3fa-871fa97826fd"))
+    (pin "2"
+      (uuid "b0747755-2e9a-79f4-01a8-07ab75d292a4"))
+    (pin "3"
+      (uuid "3178aa91-baf4-a455-ce1c-30df40b19aa5"))
+    (instances
+      (project "logger"
+        (path "/dc76e9f0-c000-6e8f-919e-0c515c66dbba/f86b2138-94d4-c867-0ee1-582e947a7e1e"
+          (reference "Q56")
+          (unit 1)))))
+  (global_label "ANT_SEL"
+    (shape passive)
+    (at 73.66 106.68 180)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "0e9fdb4d-f27f-ff65-cba8-5c2bef9fefa7")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 73.66 106.68 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (global_label "GND"
+    (shape passive)
+    (at 81.28 111.76 270)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "e0db376c-524d-dfae-0817-ddeafd9ce4f3")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 81.28 111.76 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (global_label "ANT_INT_AND"
+    (shape passive)
+    (at 81.28 101.6 90)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left))
+    (uuid "958c3ae2-f314-cde7-5712-aa40367fda60")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 81.28 101.6 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 60.96 114.3 0)
+    (at 93.98 114.3 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "b21f04b7-0cac-5b53-9d0c-cefb427bee6b")
     (property "Reference" "R56"
-      (at 62.46 108.99 0)
+      (at 95.48 108.99 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "22R"
-      (at 62.46 111.49 0)
+      (at 95.48 111.49 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 60.96 114.3 0)
+      (at 93.98 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 60.96 114.3 0)
+      (at 93.98 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3317,7 +3408,7 @@
           (unit 1)))))
   (global_label "ANT_INT_SUP"
     (shape passive)
-    (at 60.96 110.49 90)
+    (at 93.98 110.49 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3325,13 +3416,13 @@
       (justify left))
     (uuid "2692ee66-451b-a5c8-dc3b-3972db82efe2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 60.96 110.49 0)
+      (at 93.98 110.49 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_LIM"
     (shape passive)
-    (at 60.96 118.11 270)
+    (at 93.98 118.11 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3339,38 +3430,38 @@
       (justify right))
     (uuid "12d1ea57-600f-0e87-f08c-9211572b33bd")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 60.96 118.11 0)
+      (at 93.98 118.11 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 73.66 114.3 0)
+    (at 104.14 114.3 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "1901d32c-bb78-d20f-5bdd-785aa957d3fc")
     (property "Reference" "R57"
-      (at 75.16 108.99 0)
+      (at 105.64 108.99 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "220R"
-      (at 75.16 111.49 0)
+      (at 105.64 111.49 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 73.66 114.3 0)
+      (at 104.14 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 73.66 114.3 0)
+      (at 104.14 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3386,7 +3477,7 @@
           (unit 1)))))
   (global_label "ANT_INT_SUP"
     (shape passive)
-    (at 73.66 110.49 90)
+    (at 104.14 110.49 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3394,13 +3485,13 @@
       (justify left))
     (uuid "e37cf63f-8fe0-6c7e-b43e-964775862cf2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 73.66 110.49 0)
+      (at 104.14 110.49 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_SNS"
     (shape passive)
-    (at 73.66 118.11 270)
+    (at 104.14 118.11 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3408,44 +3499,44 @@
       (justify right))
     (uuid "a7c44606-a3d0-a2f7-d8c3-59d3b0af4052")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 73.66 118.11 0)
+      (at 104.14 118.11 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Transistor_BJT:BC857")
-    (at 106.68 114.3 0)
+    (at 137.16 114.3 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "ea182014-af3e-6b43-f146-83866246dc5b")
     (property "Reference" "Q55"
-      (at 110.72 107.72 0)
+      (at 141.2 107.72 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "BC857C"
-      (at 110.72 110.22 0)
+      (at 141.2 110.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-      (at 106.68 114.3 0)
+      (at 137.16 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 106.68 114.3 0)
+      (at 137.16 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "BC857C,215"
-      (at 106.68 114.3 0)
+      (at 137.16 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3463,7 +3554,7 @@
           (unit 1)))))
   (global_label "ANT_INT_LIM"
     (shape passive)
-    (at 101.6 114.3 180)
+    (at 132.08 114.3 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3471,13 +3562,13 @@
       (justify right))
     (uuid "3f519e6c-2293-0ffb-e2db-8b3f11bf8c7e")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 101.6 114.3 0)
+      (at 132.08 114.3 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_SNS"
     (shape passive)
-    (at 109.22 119.38 270)
+    (at 139.7 119.38 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3485,13 +3576,13 @@
       (justify right))
     (uuid "fc04d84c-ee9a-94e3-64b3-919b60d1fb67")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 109.22 119.38 0)
+      (at 139.7 119.38 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_BASE"
     (shape passive)
-    (at 109.22 109.22 90)
+    (at 139.7 109.22 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3499,44 +3590,44 @@
       (justify left))
     (uuid "978b1ce4-9d3a-d545-57e4-6d7dfa791b39")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 109.22 109.22 0)
+      (at 139.7 109.22 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Transistor_BJT:BC857")
-    (at 144.78 114.3 0)
+    (at 175.26 114.3 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "d6649473-3609-ce0a-e2d8-3155d516e6ef")
     (property "Reference" "Q54"
-      (at 148.82 107.72 0)
+      (at 179.3 107.72 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "BC857C"
-      (at 148.82 110.22 0)
+      (at 179.3 110.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-      (at 144.78 114.3 0)
+      (at 175.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 144.78 114.3 0)
+      (at 175.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "BC857C,215"
-      (at 144.78 114.3 0)
+      (at 175.26 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3554,7 +3645,7 @@
           (unit 1)))))
   (global_label "ANT_INT_BASE"
     (shape passive)
-    (at 139.7 114.3 180)
+    (at 170.18 114.3 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3562,13 +3653,13 @@
       (justify right))
     (uuid "0811bd7e-0e09-4c58-e0ee-bffa0d549f6d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 139.7 114.3 0)
+      (at 170.18 114.3 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_LIM"
     (shape passive)
-    (at 147.32 119.38 270)
+    (at 177.8 119.38 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3576,13 +3667,13 @@
       (justify right))
     (uuid "00a7336f-24fe-0a89-1ff4-c3a058816923")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 147.32 119.38 0)
+      (at 177.8 119.38 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT_BIAS"
     (shape passive)
-    (at 147.32 109.22 90)
+    (at 177.8 109.22 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3590,38 +3681,38 @@
       (justify left))
     (uuid "c8f6b670-bb79-52a5-9d2b-c9cc6c881cbb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 147.32 109.22 0)
+      (at 177.8 109.22 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 157.48 104.14 0)
+    (at 190.5 104.14 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "90ac67e8-6997-eddc-0ffc-b3aee3ac6c7f")
     (property "Reference" "R58"
-      (at 158.98 98.83 0)
+      (at 192 98.83 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "2.2k"
-      (at 158.98 101.33 0)
+      (at 192 101.33 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 157.48 104.14 0)
+      (at 190.5 104.14 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 157.48 104.14 0)
+      (at 190.5 104.14 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3637,7 +3728,7 @@
           (unit 1)))))
   (global_label "ANT_INT_BASE"
     (shape passive)
-    (at 157.48 100.33 90)
+    (at 190.5 100.33 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3645,13 +3736,13 @@
       (justify left))
     (uuid "86e2dfbe-2a16-d6fc-5717-6eeeda1876d1")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 157.48 100.33 0)
+      (at 190.5 100.33 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 157.48 107.95 270)
+    (at 190.5 107.95 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3659,38 +3750,38 @@
       (justify right))
     (uuid "46b2512c-bb98-65ae-5e3f-ddb9f49d3a60")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 157.48 107.95 0)
+      (at 190.5 107.95 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:C")
-    (at 170.18 104.14 0)
+    (at 200.66 104.14 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "eeb75d86-51e0-9246-5246-4491cbf1dd98")
     (property "Reference" "C150"
-      (at 171.68 98.83 0)
+      (at 202.16 98.83 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "10n X7R"
-      (at 171.68 101.33 0)
+      (at 202.16 101.33 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-      (at 170.18 104.14 0)
+      (at 200.66 104.14 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 170.18 104.14 0)
+      (at 200.66 104.14 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3706,7 +3797,7 @@
           (unit 1)))))
   (global_label "ANT_INT_BIAS"
     (shape passive)
-    (at 170.18 100.33 90)
+    (at 200.66 100.33 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3714,13 +3805,13 @@
       (justify left))
     (uuid "64cc5548-8065-4648-85e1-c9253986fb7b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 170.18 100.33 0)
+      (at 200.66 100.33 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 170.18 107.95 270)
+    (at 200.66 107.95 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3728,44 +3819,44 @@
       (justify right))
     (uuid "6baafa7e-9e9d-28b3-98f3-cca9d941ff79")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 170.18 107.95 0)
+      (at 200.66 107.95 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:L")
-    (at 182.88 109.22 0)
+    (at 213.36 109.22 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "ae116782-26ea-eaa6-b8d5-31a085f4e002")
     (property "Reference" "L51"
-      (at 184.38 103.91 0)
+      (at 214.86 103.91 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "47n"
-      (at 184.38 106.41 0)
+      (at 214.86 106.41 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Inductor_SMD:L_0402_1005Metric"
-      (at 182.88 109.22 0)
+      (at 213.36 109.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 182.88 109.22 0)
+      (at 213.36 109.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "LQG15HS47NJ02D"
-      (at 182.88 109.22 0)
+      (at 213.36 109.22 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3781,7 +3872,7 @@
           (unit 1)))))
   (global_label "ANT_INT_BIAS"
     (shape passive)
-    (at 182.88 105.41 90)
+    (at 213.36 105.41 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3789,13 +3880,13 @@
       (justify left))
     (uuid "2917b952-4cdd-48a7-f19b-92b7b83b8bdb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 182.88 105.41 0)
+      (at 213.36 105.41 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_INT"
     (shape passive)
-    (at 182.88 113.03 270)
+    (at 213.36 113.03 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3803,44 +3894,44 @@
       (justify right))
     (uuid "5423bd30-2375-3fab-cbad-b7758a3df875")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 182.88 113.03 0)
+      (at 213.36 113.03 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:C")
-    (at 193.04 114.3 0)
+    (at 226.06 114.3 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "301854c2-9b06-9fa3-9466-cbd5b84e7078")
     (property "Reference" "C55"
-      (at 194.54 108.99 0)
+      (at 227.56 108.99 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "47p C0G"
-      (at 194.54 111.49 0)
+      (at 227.56 111.49 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-      (at 193.04 114.3 0)
+      (at 226.06 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 193.04 114.3 0)
+      (at 226.06 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "GRM1555C1H470JA01D"
-      (at 193.04 114.3 0)
+      (at 226.06 114.3 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3856,7 +3947,7 @@
           (unit 1)))))
   (global_label "ANT_EXT_SW"
     (shape passive)
-    (at 193.04 110.49 90)
+    (at 226.06 110.49 90)
     (fields_autoplaced)
     (effects
       (font
@@ -3864,13 +3955,13 @@
       (justify left))
     (uuid "d293acf4-d099-64eb-2a89-e431cefaa613")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 193.04 110.49 0)
+      (at 226.06 110.49 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GNSS_EXT_RF"
     (shape passive)
-    (at 193.04 118.11 270)
+    (at 226.06 118.11 270)
     (fields_autoplaced)
     (effects
       (font
@@ -3878,44 +3969,44 @@
       (justify right))
     (uuid "5f5b4ddd-be6d-e07a-de28-407a8b0f021d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 193.04 118.11 0)
+      (at 226.06 118.11 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:D_TVS")
-    (at 226.06 93.98 0)
+    (at 256.54 93.98 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "4e5b538a-6df1-0a50-3302-9657b7781499")
     (property "Reference" "D50"
-      (at 231.37 92.48 0)
+      (at 261.85 92.48 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "PESD0402-140"
-      (at 231.37 94.98 0)
+      (at 261.85 94.98 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Diode_SMD:D_0402_1005Metric"
-      (at 226.06 93.98 0)
+      (at 256.54 93.98 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 226.06 93.98 0)
+      (at 256.54 93.98 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "PESD0402-140"
-      (at 226.06 93.98 0)
+      (at 256.54 93.98 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -3931,7 +4022,7 @@
           (unit 1)))))
   (global_label "GNSS_EXT_RF"
     (shape passive)
-    (at 222.25 93.98 180)
+    (at 252.73 93.98 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3939,13 +4030,13 @@
       (justify right))
     (uuid "0d1dddd0-d69f-2d9d-a05b-6e6309edbdd2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 222.25 93.98 0)
+      (at 252.73 93.98 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 229.87 93.98 0)
+    (at 260.35 93.98 0)
     (fields_autoplaced)
     (effects
       (font
@@ -3953,44 +4044,44 @@
       (justify left))
     (uuid "04fb4b93-dff6-320b-5d3d-5e4072f39867")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 229.87 93.98 0)
+      (at 260.35 93.98 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Connector:Conn_Coaxial")
-    (at 269.24 101.6 0)
+    (at 302.26 101.6 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp yes)
     (uuid "f56e13b9-c922-8663-b32e-d39826cf95a4")
     (property "Reference" "J50"
-      (at 270.74 100.1 0)
+      (at 303.76 100.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "SMA edge"
-      (at 270.74 102.6 0)
+      (at 303.76 102.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Connector_Coaxial:SMA_Samtec_SMA-J-P-X-ST-EM1_EdgeMount"
-      (at 269.24 101.6 0)
+      (at 302.26 101.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 269.24 101.6 0)
+      (at 302.26 101.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "SMA-J-P-H-ST-EM1"
-      (at 269.24 101.6 0)
+      (at 302.26 101.6 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4006,7 +4097,7 @@
           (unit 1)))))
   (global_label "GNSS_EXT_RF"
     (shape passive)
-    (at 264.16 101.6 180)
+    (at 297.18 101.6 180)
     (fields_autoplaced)
     (effects
       (font
@@ -4014,13 +4105,13 @@
       (justify right))
     (uuid "b25351c1-dbd9-2281-4818-b92c6b849265")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 264.16 101.6 0)
+      (at 297.18 101.6 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 269.24 106.68 270)
+    (at 302.26 106.68 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4028,44 +4119,44 @@
       (justify right))
     (uuid "11d0d5be-ec9c-81da-8f91-a4b8f02fc205")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 269.24 106.68 0)
+      (at 302.26 106.68 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:Q_PMOS_GSD")
-    (at 302.26 106.68 0)
+    (at 332.74 106.68 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "2dbe62ff-2825-841f-0613-91aa7894d984")
     (property "Reference" "Q50"
-      (at 306.3 100.1 0)
+      (at 336.78 100.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "AO3401A"
-      (at 306.3 102.6 0)
+      (at 336.78 102.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-      (at 302.26 106.68 0)
+      (at 332.74 106.68 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 302.26 106.68 0)
+      (at 332.74 106.68 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "AO3401A"
-      (at 302.26 106.68 0)
+      (at 332.74 106.68 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4083,7 +4174,7 @@
           (unit 1)))))
   (global_label "ANT_PWR_N"
     (shape passive)
-    (at 297.18 106.68 180)
+    (at 327.66 106.68 180)
     (fields_autoplaced)
     (effects
       (font
@@ -4091,13 +4182,13 @@
       (justify right))
     (uuid "cdcce42a-95d5-c2e0-ca69-6aa3a9fdcdf3")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 297.18 106.68 0)
+      (at 327.66 106.68 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "+3V3"
     (shape passive)
-    (at 304.8 111.76 270)
+    (at 335.28 111.76 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4105,13 +4196,13 @@
       (justify right))
     (uuid "f9263501-0d63-71ea-f1b4-b0f6f1bb65cb")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 304.8 111.76 0)
+      (at 335.28 111.76 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_PWR"
     (shape passive)
-    (at 304.8 101.6 90)
+    (at 335.28 101.6 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4119,38 +4210,38 @@
       (justify left))
     (uuid "a6d6942f-0ff5-546e-1157-5e80a9a341d1")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 304.8 101.6 0)
+      (at 335.28 101.6 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 314.96 111.76 0)
+    (at 347.98 111.76 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "a26b76de-f28d-6764-d1d6-c8ec50744445")
     (property "Reference" "R54"
-      (at 316.46 106.45 0)
+      (at 349.48 106.45 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "100k"
-      (at 316.46 108.95 0)
+      (at 349.48 108.95 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 314.96 111.76 0)
+      (at 347.98 111.76 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 314.96 111.76 0)
+      (at 347.98 111.76 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4166,7 +4257,7 @@
           (unit 1)))))
   (global_label "+3V3"
     (shape passive)
-    (at 314.96 107.95 90)
+    (at 347.98 107.95 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4174,13 +4265,13 @@
       (justify left))
     (uuid "e72ee8f4-5f23-0040-ebde-91012a85c970")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 314.96 107.95 0)
+      (at 347.98 107.95 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_PWR_N"
     (shape passive)
-    (at 314.96 115.57 270)
+    (at 347.98 115.57 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4188,38 +4279,38 @@
       (justify right))
     (uuid "bc8ac247-edce-38cc-a146-57fbc24d3644")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 314.96 115.57 0)
+      (at 347.98 115.57 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 327.66 111.76 0)
+    (at 358.14 111.76 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "ad4b8f58-1fc1-ff77-a85e-36be4b514816")
     (property "Reference" "R51"
-      (at 329.16 106.45 0)
+      (at 359.64 106.45 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "1R 1%"
-      (at 329.16 108.95 0)
+      (at 359.64 108.95 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 327.66 111.76 0)
+      (at 358.14 111.76 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 327.66 111.76 0)
+      (at 358.14 111.76 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4235,7 +4326,7 @@
           (unit 1)))))
   (global_label "ANT_PWR"
     (shape passive)
-    (at 327.66 107.95 90)
+    (at 358.14 107.95 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4243,13 +4334,13 @@
       (justify left))
     (uuid "6d1ce35f-7c19-13ec-53f8-db2ef878493d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 327.66 107.95 0)
+      (at 358.14 107.95 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_BIAS_S"
     (shape passive)
-    (at 327.66 115.57 270)
+    (at 358.14 115.57 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4257,38 +4348,38 @@
       (justify right))
     (uuid "f871bf19-b9aa-1d80-e023-52aae359e04c")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 327.66 115.57 0)
+      (at 358.14 115.57 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 340.36 111.76 0)
+    (at 370.84 111.76 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "14418521-b411-6428-f694-22be0d682b84")
     (property "Reference" "R50"
-      (at 341.86 106.45 0)
+      (at 372.34 106.45 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "22R 0.75W"
-      (at 341.86 108.95 0)
+      (at 372.34 108.95 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_2010_5025Metric"
-      (at 340.36 111.76 0)
+      (at 370.84 111.76 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 340.36 111.76 0)
+      (at 370.84 111.76 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4304,7 +4395,7 @@
           (unit 1)))))
   (global_label "ANT_BIAS_S"
     (shape passive)
-    (at 340.36 107.95 90)
+    (at 370.84 107.95 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4312,13 +4403,13 @@
       (justify left))
     (uuid "9fd6191a-a7ef-9df6-eae8-ccf73bc3335d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 340.36 107.95 0)
+      (at 370.84 107.95 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_BIAS_R"
     (shape passive)
-    (at 340.36 115.57 270)
+    (at 370.84 115.57 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4326,44 +4417,44 @@
       (justify right))
     (uuid "41808cc3-fc75-4e5f-6523-3f3e4aff592d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 340.36 115.57 0)
+      (at 370.84 115.57 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:FerriteBead_Small")
-    (at 353.06 109.22 0)
+    (at 383.54 109.22 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "d6d2a1c7-eceb-cced-02af-e36ed865d60f")
     (property "Reference" "FB51"
-      (at 354.56 105.18 0)
+      (at 385.04 105.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "BLM15HB121SH1"
-      (at 354.56 107.68 0)
+      (at 385.04 107.68 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Inductor_SMD:L_0402_1005Metric"
-      (at 353.06 109.22 0)
+      (at 383.54 109.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 353.06 109.22 0)
+      (at 383.54 109.22 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "BLM15HB121SH1D"
-      (at 353.06 109.22 0)
+      (at 383.54 109.22 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4379,7 +4470,7 @@
           (unit 1)))))
   (global_label "ANT_BIAS_R"
     (shape passive)
-    (at 353.06 106.68 90)
+    (at 383.54 106.68 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4387,13 +4478,13 @@
       (justify left))
     (uuid "1c477266-ad97-282a-d925-2033aadb10d3")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 353.06 106.68 0)
+      (at 383.54 106.68 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_BIAS"
     (shape passive)
-    (at 353.06 111.76 270)
+    (at 383.54 111.76 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4401,38 +4492,38 @@
       (justify right))
     (uuid "d82dfb68-d6cb-992e-bae8-f201f16511b8")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 353.06 111.76 0)
+      (at 383.54 111.76 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:C")
-    (at 363.22 104.14 0)
+    (at 396.24 104.14 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "3e6f887c-20b4-8bff-ec54-9da42e63f9af")
     (property "Reference" "C52"
-      (at 364.72 98.83 0)
+      (at 397.74 98.83 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "100n"
-      (at 364.72 101.33 0)
+      (at 397.74 101.33 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-      (at 363.22 104.14 0)
+      (at 396.24 104.14 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 363.22 104.14 0)
+      (at 396.24 104.14 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4448,7 +4539,7 @@
           (unit 1)))))
   (global_label "ANT_BIAS"
     (shape passive)
-    (at 363.22 100.33 90)
+    (at 396.24 100.33 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4456,13 +4547,13 @@
       (justify left))
     (uuid "7ae932df-5fad-abb4-8e8b-30f49ebcb767")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 363.22 100.33 0)
+      (at 396.24 100.33 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 363.22 107.95 270)
+    (at 396.24 107.95 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4470,44 +4561,44 @@
       (justify right))
     (uuid "d5f8403f-bbd0-f275-bf67-9116df1c237c")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 363.22 107.95 0)
+      (at 396.24 107.95 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:L")
-    (at 375.92 114.3 0)
+    (at 25.4 170.18 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "34e02ed0-2afc-8676-fdbc-90301b70249a")
     (property "Reference" "L50"
-      (at 377.42 108.99 0)
+      (at 26.9 164.87 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "47n"
-      (at 377.42 111.49 0)
+      (at 26.9 167.37 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Inductor_SMD:L_0402_1005Metric"
-      (at 375.92 114.3 0)
+      (at 25.4 170.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 375.92 114.3 0)
+      (at 25.4 170.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "LQG15HS47NJ02D"
-      (at 375.92 114.3 0)
+      (at 25.4 170.18 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4523,7 +4614,7 @@
           (unit 1)))))
   (global_label "ANT_BIAS"
     (shape passive)
-    (at 375.92 110.49 90)
+    (at 25.4 166.37 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4531,13 +4622,13 @@
       (justify left))
     (uuid "e8d12897-6727-c64f-baa2-7afaf0d7f5c6")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 375.92 110.49 0)
+      (at 25.4 166.37 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GNSS_EXT_RF"
     (shape passive)
-    (at 375.92 118.11 270)
+    (at 25.4 173.99 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4545,44 +4636,44 @@
       (justify right))
     (uuid "7efd4240-c5c4-5597-d481-c96b46715ea2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 375.92 118.11 0)
+      (at 25.4 173.99 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Amplifier_Current:INA180A1")
-    (at 48.26 165.1 0)
+    (at 60.96 165.1 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "9d89b87e-9a9c-1868-4718-aadc01feacd5")
     (property "Reference" "U19"
-      (at 57.38 155.98 0)
+      (at 70.08 155.98 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "INA180A1"
-      (at 57.38 158.48 0)
+      (at 70.08 158.48 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
-      (at 48.26 165.1 0)
+      (at 60.96 165.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 48.26 165.1 0)
+      (at 60.96 165.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "MPN" "INA180A1IDBVR"
-      (at 48.26 165.1 0)
+      (at 60.96 165.1 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4604,7 +4695,7 @@
           (unit 1)))))
   (global_label "ANT_SENSE_RAW"
     (shape passive)
-    (at 55.88 165.1 0)
+    (at 68.58 165.1 0)
     (fields_autoplaced)
     (effects
       (font
@@ -4612,13 +4703,13 @@
       (justify left))
     (uuid "571555ac-be8c-72c8-b4f5-dafe202a24df")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 55.88 165.1 0)
+      (at 68.58 165.1 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 45.72 172.72 270)
+    (at 58.42 172.72 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4626,13 +4717,13 @@
       (justify right))
     (uuid "253ae811-3827-dfd7-e040-c7cd631e2ed1")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 45.72 172.72 0)
+      (at 58.42 172.72 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_PWR"
     (shape passive)
-    (at 40.64 162.56 180)
+    (at 53.34 162.56 180)
     (fields_autoplaced)
     (effects
       (font
@@ -4640,13 +4731,13 @@
       (justify right))
     (uuid "f37385c2-a681-ae13-bebc-d06719a29e63")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 40.64 162.56 0)
+      (at 53.34 162.56 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_BIAS_S"
     (shape passive)
-    (at 40.64 167.64 180)
+    (at 53.34 167.64 180)
     (fields_autoplaced)
     (effects
       (font
@@ -4654,13 +4745,13 @@
       (justify right))
     (uuid "a69ad12a-b240-2a56-03e4-ad4207860c1d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 40.64 167.64 0)
+      (at 53.34 167.64 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "+3V3"
     (shape passive)
-    (at 45.72 157.48 90)
+    (at 58.42 157.48 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4668,38 +4759,38 @@
       (justify left))
     (uuid "862e2e1d-bb77-e2ba-70e5-81ae42adc293")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 45.72 157.48 0)
+      (at 58.42 157.48 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:C")
-    (at 86.36 162.56 0)
+    (at 99.06 162.56 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "096cc6c8-2769-35a8-783d-2ad1118caf02")
     (property "Reference" "C56"
-      (at 87.86 157.25 0)
+      (at 100.56 157.25 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "100n"
-      (at 87.86 159.75 0)
+      (at 100.56 159.75 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-      (at 86.36 162.56 0)
+      (at 99.06 162.56 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 86.36 162.56 0)
+      (at 99.06 162.56 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4715,7 +4806,7 @@
           (unit 1)))))
   (global_label "+3V3"
     (shape passive)
-    (at 86.36 158.75 90)
+    (at 99.06 158.75 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4723,13 +4814,13 @@
       (justify left))
     (uuid "bb3a2a13-a2bf-c493-8b06-ba61619301f2")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 86.36 158.75 0)
+      (at 99.06 158.75 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 86.36 166.37 270)
+    (at 99.06 166.37 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4737,38 +4828,38 @@
       (justify right))
     (uuid "daf25e34-92b4-935a-a922-f86be6c3806f")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 86.36 166.37 0)
+      (at 99.06 166.37 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 99.06 167.64 0)
+    (at 111.76 167.64 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "c0b52877-fe0f-7790-0eec-e8118236fd81")
     (property "Reference" "R52"
-      (at 100.56 162.33 0)
+      (at 113.26 162.33 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "1k"
-      (at 100.56 164.83 0)
+      (at 113.26 164.83 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 99.06 167.64 0)
+      (at 111.76 167.64 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 99.06 167.64 0)
+      (at 111.76 167.64 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4784,7 +4875,7 @@
           (unit 1)))))
   (global_label "ANT_SENSE_RAW"
     (shape passive)
-    (at 99.06 163.83 90)
+    (at 111.76 163.83 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4792,13 +4883,13 @@
       (justify left))
     (uuid "0db7325e-af14-0da4-e3c2-0fc492920454")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 99.06 163.83 0)
+      (at 111.76 163.83 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "ANT_SENSE"
     (shape passive)
-    (at 99.06 171.45 270)
+    (at 111.76 171.45 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4806,38 +4897,38 @@
       (justify right))
     (uuid "bfbd6956-b23b-faa2-4331-262aa0b9e1ac")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 99.06 171.45 0)
+      (at 111.76 171.45 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:C")
-    (at 111.76 162.56 0)
+    (at 121.92 162.56 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "c1aafc58-773a-593e-b2ff-eaaf8366ee4d")
     (property "Reference" "C57"
-      (at 113.26 157.25 0)
+      (at 123.42 157.25 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "10n"
-      (at 113.26 159.75 0)
+      (at 123.42 159.75 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-      (at 111.76 162.56 0)
+      (at 121.92 162.56 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 111.76 162.56 0)
+      (at 121.92 162.56 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4853,7 +4944,7 @@
           (unit 1)))))
   (global_label "ANT_SENSE"
     (shape passive)
-    (at 111.76 158.75 90)
+    (at 121.92 158.75 90)
     (fields_autoplaced)
     (effects
       (font
@@ -4861,13 +4952,13 @@
       (justify left))
     (uuid "008db333-39f1-7501-30f6-c7e7c8268256")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 111.76 158.75 0)
+      (at 121.92 158.75 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 111.76 166.37 270)
+    (at 121.92 166.37 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4875,38 +4966,38 @@
       (justify right))
     (uuid "0e7a77ac-97f9-956b-8f92-607a4cbaccf9")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 111.76 166.37 0)
+      (at 121.92 166.37 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Connector:TestPoint")
-    (at 121.92 170.18 0)
+    (at 134.62 170.18 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "616da572-ec0e-5c42-9549-19a32a474299")
     (property "Reference" "TP50"
-      (at 123.42 168.68 0)
+      (at 136.12 168.68 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "SAFEBOOT"
-      (at 123.42 171.18 0)
+      (at 136.12 171.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
-      (at 121.92 170.18 0)
+      (at 134.62 170.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 121.92 170.18 0)
+      (at 134.62 170.18 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4920,7 +5011,7 @@
           (unit 1)))))
   (global_label "GNSS_SAFEBOOT_N"
     (shape passive)
-    (at 121.92 170.18 270)
+    (at 134.62 170.18 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4928,38 +5019,38 @@
       (justify right))
     (uuid "0a4b9f93-0c2b-986b-995a-fa8dc4b6bccd")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 121.92 170.18 0)
+      (at 134.62 170.18 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "power:PWR_FLAG")
-    (at 134.62 165.1 0)
+    (at 147.32 165.1 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "985278c7-315d-dfc6-b9b5-b7111e201b3d")
     (property "Reference" "#FLG50"
-      (at 136.12 163.6 0)
+      (at 148.82 163.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "PWR_FLAG"
-      (at 136.12 166.1 0)
+      (at 148.82 166.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" ""
-      (at 134.62 165.1 0)
+      (at 147.32 165.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 134.62 165.1 0)
+      (at 147.32 165.1 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -4973,7 +5064,7 @@
           (unit 1)))))
   (global_label "+3V3_GNSS"
     (shape passive)
-    (at 134.62 165.1 270)
+    (at 147.32 165.1 270)
     (fields_autoplaced)
     (effects
       (font
@@ -4981,7 +5072,7 @@
       (justify right))
     (uuid "3d7906bf-0d2d-af0f-a228-edea3136d0fc")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 134.62 165.1 0)
+      (at 147.32 165.1 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
@@ -5006,7 +5097,7 @@
         (size 1.27 1.27))
       (justify left))
     (uuid "ef2e7c92-b3c8-cb35-ef41-5f4a2d74271b"))
-  (text "Internal antenna supply: VCC_RF switched by LNA_EN (on in continuous mode, off in software standby), limited to about 38 mA; it stays on while the SMA is selected."
+  (text "Internal antenna supply: VCC_RF, on only while LNA_EN is high (continuous mode; off in software standby) and ANT_SEL selects the internal antenna (Q56); limited to about 38 mA. With the SMA selected the internal antenna draws nothing."
     (at 20 260.5 0)
     (effects
       (font

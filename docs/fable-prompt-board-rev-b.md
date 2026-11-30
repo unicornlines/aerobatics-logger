@@ -14,55 +14,85 @@ You are working in the repository `unicornlines/aerobatics-logger`. Your job is 
    - `pcb.py`: placement and hand-routed RF tracks
    - `seed.py`, `route.py`: routing, pours, DRC
 
+## The device (for orientation)
+
+A portrait handheld, used with one hand, also mounted in an aerobatic cockpit. On the face, top to bottom:
+
+1. Sharp LS032B7DD02 3.16" memory LCD (portrait).
+2. Three softkeys in a row.
+3. A cross with a centre push (OK), centred under them.
+
+A power key sits on the side edge. The internal L1/L5 active GNSS antenna sits in the top of the case on a U.FL cable. The cell sits behind the board.
+
 ## Hard constraints
 
-- Board outline **at most 100 x 100 mm**, plain rounded rectangle. No cut-outs or slots: the board takes repeated g-loads in aerobatics.
-- **At most 4 layers.** Keep the Rev A stack unless there is a documented reason: F.Cu signals + GND, In1 solid GND, In2 +3V3 pour, B.Cu signals + GND.
-- **Components on one side (top) preferred, two sides allowed.** As soon as two-sided placement gives the better board (layout, RF, thermal, routing, size), switch to it and optimise the whole board for two sides. There is no need to justify each bottom-side part. Display, keys, patch and the edge connectors' mating faces stay where the case needs them. In the step-2 review, say in one paragraph which way you went and why.
-- **Layout W** (requirements D-8 and U-05):
-  - **Centre column:** Sharp LS032B7DD02 in portrait. Outline 47.02 x 76.00 x 0.705 mm, active area 42.672 x 68.072 mm. Its FPC goes into the existing Panasonic AYF531035 socket. Only low parts under the panel; give the maximum height you allow.
-  - **Under the display:** three softkeys SK1–SK3 in a row, about 15 mm pitch.
-  - **Left column:** the Taoglas GVLB256.A L1/L5 patch (25 x 25 x 6 mm) at the top, then at least 10 mm clearance to any metal, then the cross. The cross is five switches: UP, DOWN, LEFT, RIGHT under one about 26 mm cross cap, and CENTRE under its pivot.
-  - **Right column:** the ESP32-C6-MINI-1 at the top edge (antenna keep-out on every layer, flush with the edge), then A (OK / PWR) and B (BACK).
-- **Hand-fitted parts:** the GVLB256.A patch (one through-hole feed pin) and the edge SMA J50 are on the board and in the BOM, but **not assembled by JLCPCB**. The owner hand-solders them. Mark them in the BOM/CPL as DNP for assembly, give their footprints courtyard and solder access, and say so in the README. Every other part must be assemblable by JLCPCB. Prefer LCSC stock and flag every part that needs global sourcing.
+- **Board size:** at most 100 x 100 mm and **as small as possible**. Less PCB area is better. Plain rounded outline, no cut-outs or slots: the board takes repeated g-loads in aerobatics.
+- **Layers:** at most 4. Keep the Rev A stack unless there is a documented reason: F.Cu signals + GND, In1 solid GND, In2 +3V3 pour, B.Cu signals + GND.
+- **Component sides:** one side preferred, two sides allowed. As soon as two-sided placement gives the better board (size, RF, thermal, routing), switch to it and optimise the whole board for two sides. There is no need to justify each bottom-side part. In the step-2 review, say in one paragraph which way you went and why.
+- **What the board must and need not carry:**
+  - The display connects by its FPC and the antenna by its cable, so neither has to sit on the board.
+  - The board must reach under the face keys and carry them on its front side: the four cross switches, the centre switch and SK1–SK3.
+  - It must hold the AYF531035 FPC socket where the LS032's FPC reaches it within Sharp's bending rules (LD-29205C p. 38 ff.; outline 47.02 x 76.00 x 0.705 mm, p. 13).
+  - Wherever the board sits under the display, give the maximum part height you allow there.
+- **Keys:**
+  - Cross: about 26 mm, four sealed tactile switches under one rocking cap.
+  - Centre: a separate switch under a raised 10–12 mm cap.
+  - Softkeys: about 15 mm pitch, directly under the display.
+  - Power key: on the side edge. A side-actuated sealed switch at the board edge, or a top switch reached through the case side; propose one.
+  - All keys are C&K KSC-series IP67 sealed switches. Pick the exact variants from the C&K datasheets (force, travel, height, side-actuated option, LCSC stock) and justify them.
 - **GNSS RF:**
-  - NEO-F10N to the BGS12WN6 switch to the patch and to the SMA, as 50 ohm grounded coplanar waveguide over In1, hand-routed and locked in `pcb.py` with a via fence, as in Rev A.
-  - Ground plane around the patch as large as the board allows (Taoglas tunes on 70 x 70 mm).
-  - Keep the Rev A external-antenna detection circuit (Q50, INA180A1, 1 + 22 ohm). Check from the Infineon datasheet whether the BGS12WN6 is specified at 1176 MHz (L5). If it is not, stop and report; do not choose a replacement yourself.
+  - NEO-F10N to the BGS12WN6 switch, then to the U.FL socket (internal antenna) and to the edge SMA J50 (external antenna). 50 ohm grounded coplanar waveguide over In1, hand-routed and locked in `pcb.py` with a via fence, as in Rev A.
+  - Both antennas are active, so both branches need a bias feed. Keep the Rev A external-antenna detection and short protection on the SMA branch (Q50, INA180A1, 1 + 22 ohm).
+  - The internal branch: 3.3 V, about 10 mA, switched off in receiver standby and short-protected. Follow u-blox integration manual R04 appendix B.2 (LNA_EN-controlled supply, current limit) and document the values.
+  - The internal antenna stays the hardware default (ANT_SEL pull-up as Rev A). Define how firmware switches to the SMA when an external antenna is detected.
+  - Check from the Infineon datasheet whether the BGS12WN6 is specified at 1176 MHz (L5). If it is not, stop and report; do not choose a replacement yourself.
+- **Radio:** ESP32-C6-MINI-1 antenna at a board edge, with its keep-out on every layer, flush with the edge. Nothing metal over it (display, cell). Do not put USB-C or the SMA on that edge.
+- **Hand-fitted and DNP parts:**
+  - The SMA J50 is on the board and in the BOM but **not assembled by JLCPCB**; the owner hand-solders it.
+  - The **front-light option** is DNP (Do Not Populate):
+    - Parts: a low-side MOSFET (SOT-23), resistors (0805, at least 0603) and a 2-pin LED connector (SMD with large pads, or through-hole).
+    - Driven by PWM from PB5 (TIM3_CH2).
+    - No leadless packages, room for a soldering iron, clear silkscreen.
+  - Mark all of these as DNP in the BOM/CPL and say so in the README. Every other part must be assemblable by JLCPCB. Prefer LCSC stock and flag every part that needs global sourcing.
 - **Keep the Rev A rules:**
-  - Magnetometer far from the buck, the inductors and the battery current paths.
+  - Magnetometer far from the buck, the inductors, the cell current paths and the front-light LED lines.
   - Barometer with its part-free seal ring for the case hood.
   - SHT40-AD1F and the top-port mic in one environmental chamber at a board edge.
-  - M3 corner holes with 7 mm copper rings.
+  - M3 mounting holes with 7 mm copper rings.
   - IMU axes on the silkscreen.
   - Logo and texts on the silkscreen as in Rev A, where space allows.
-- **Connectors at the board edges:**
+- **Connectors at the board edges,** placed so the case can seal each one:
   - USB-C: GCT USB4720, IP67.
   - microSD: the case puts a sealed door over it.
-  - Battery JST-PH, plugged from an edge: the cell sits behind the board.
-  - SMA, and Qwiic J63 (inside the case).
-  - Place them so that the case can seal each one. Do not put USB-C and the SMA on the same edge as the radio antenna.
+  - Battery JST-PH: the cell sits behind the board.
+  - SMA J50.
+  - Qwiic J63: inside the case.
 
 ## Changes from Rev A (details and datasheet references in the requirements, section 4)
 
-- **NEO-M9N becomes NEO-F10N.** Use the pin table from the data sheet UBX-23002117 R05, table 10, p. 9. It is UART only; pin 9 is VCC_RF (unused), pin 14 is LNA_EN (open). TIMEPULSE goes to the timer capture as GNSS_PPS was.
-- **SGGP.18.4.A.08 becomes GVLB256.A.** Make a new footprint from the Taoglas spec SPE-25-8-086-C (mechanical drawing p. 6, integration guide p. 7).
-- **LS027B7DH01 becomes LS032B7DD02.** The FPC pin order is the same (spec LD-29205C table 4-1, p. 14), and so are the socket and the TPS61222 5 V supply. Place the socket so the FPC folds as the spec allows (bend rules on p. 38 ff.).
+- **NEO-M9N becomes NEO-F10N.** Use the pin table from the data sheet UBX-23002117 R05, table 10, p. 9. It is UART only; pin 9 is VCC_RF, pin 14 is LNA_EN. TIMEPULSE goes to the timer capture as GNSS_PPS was. The receiver runs in low-gain LNA mode because of the active antennas (IM 4.3.1); note this for firmware.
+- **On-board SGGP.18.4.A.08 patch goes.** Add a U.FL socket for the internal Abracon APARC2511X-SG3L5 instead (datasheet rev. 08-27-25).
+- **LS027B7DH01 becomes LS032B7DD02.** The FPC pin order is the same (spec LD-29205C table 4-1, p. 14), and so are the AYF531035 socket and the TPS61222 5 V supply.
 - **SHT40-AD1B becomes SHT40-AD1F.** Confirm from the Sensirion SHT4x datasheet v7.3 that the land pattern is the same.
-- **Keys.** The Choc V1 keys and their hotswap sockets go; there are now 10 C&K KSC sealed SMD tactile switches, all on the top side. Pick the exact KSC variant from the C&K datasheet (actuation force, travel, height, LCSC availability) and justify it.
+- **Keys.** The Choc V1 keys and their hotswap sockets go; there are now 9 C&K KSC sealed switches (see above). There are no A/B keys. The power latch circuit stays as Rev A, with the side power key in place of the old OK key.
 - **USB-C becomes the GCT USB4720** (16-pin USB 2.0, IP67). Use GCT's drawing for the land pattern and the panel cut-out data for the case.
 - **J62 camera/marker socket is removed.** Camera and marker go over BLE.
-- **MCU pins (STM32H723VGT6, LQFP-100):**
+- **MCU pins (STM32H723VGT6, LQFP-100), from requirements 4.5:**
 
-  | Key | Pin | Port | Read |
-  | --- | --- | --- | --- |
-  | LEFT, RIGHT, BACK, CENTRE | 2 / 7 / 63 / 82 | PE3 / PC13 / PC6 / PD1 | EXTI3 / 13 / 6 / 1 |
-  | SK1 | 91 | PB5 | EXTI5 |
-  | SK2 | 77 | PA15 | EXTI15 |
-  | SK3 | 64 | PC7 | polled |
-  | UP, DOWN, OK/PWR | as Rev A | PE8 / PE9 / PD7 | |
+  | Function | Port | Read / use |
+  | --- | --- | --- |
+  | UP | PE8 | EXTI8 |
+  | DOWN | PE9 | EXTI9 |
+  | LEFT | PE3 | EXTI3 |
+  | RIGHT | PC13 | EXTI13 |
+  | CENTRE | PC6 | EXTI6 |
+  | Power key | PD7 / PWR_BTN | EXTI7 |
+  | SK1 | PA15 | EXTI15 |
+  | SK2 | PD1 | EXTI1 |
+  | SK3 | PC7 | polled |
+  | Front light | PB5 | TIM3_CH2 |
 
-  Decide which new key gets which of the four pins from the layout. Re-check every pin against DS13313 rev 5.
+  Re-check every pin against DS13313 rev 5. You may swap pins between keys of the same kind if the layout needs it.
 - **No PSRAM.** The 512 MB GD5F4GM8UE is the only memory chip, plus the microSD.
 
 ## Working rules
@@ -74,7 +104,7 @@ You are working in the repository `unicornlines/aerobatics-logger`. Your job is 
 - After each step: `check.py` clean, and, once routed, DRC with 0 errors and 0 unconnected.
 - Stop for owner review after each of these steps:
   1. Schematic changes in `design.py` and `mklib.py`, the pin map, `check.py` result.
-  2. Floor plan: placement only, with a top-view render and the mechanical table for the case (as in the Rev A README).
+  2. Floor plan: board outline and placement only, with a top-view render, the board area, and the mechanical table for the case (as in the Rev A README, incl. key centres, FPC socket, U.FL, SMA, USB-C, microSD, battery plug, mounting holes).
   3. Routed board: DRC report and renders.
   4. README update.
 - Commit in small, explained steps on your working branch. No pull request unless asked.
@@ -82,7 +112,7 @@ You are working in the repository `unicornlines/aerobatics-logger`. Your job is 
 ## Deliverables
 
 - Updated `hardware/tools/*.py`, regenerated KiCad files, `kicad/logger.pdf`.
-- DRC-clean board with BOM and CPL, the hand-fitted parts marked.
+- DRC-clean board with BOM and CPL, the hand-fitted and DNP parts marked.
 - Renders: top, bottom, hero.
 - An updated `hardware/README.md` with:
   - the mechanical data table for the case

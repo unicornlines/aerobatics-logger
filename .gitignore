@@ -4,3 +4,6 @@ _autosave-*
 fp-info-cache
 *.kicad_prl
 __pycache__/
+node_modules/
+hardware/tools/render/out/
+hardware/tools/render/package-lock.json

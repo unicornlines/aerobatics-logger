@@ -48,6 +48,7 @@ Priority: M = must, S = should, C = could.
 | --- | --- | --- |
 | N-01 | Offline vector maps (e.g. OpenStreetMap-derived) stored on microSD, rendered on the device | M |
 | N-02 | Waypoints, tracks, routes, track-back, go-to with bearing/distance | M |
+| N-02a | Point-to-point navigation to entered coordinates; optional snapping of a planned line or the position to a mapped road/trail. No automatic road routing (owner, 2026-11-30) | M / C (snap) |
 | N-03 | Tilt-compensated electronic compass (BMM350 + IMU), usable when stationary | M |
 | N-04 | Barometric altimeter fused with GNSS altitude, auto-calibration; barometer trend and storm alert | M |
 | N-05 | Trip computer, odometer, sun/moon times, area measurement | S |
@@ -197,7 +198,8 @@ The Rev A rules carry over:
 | D-5 | Centre push | yes |
 | D-6 | Cell | ≥ 2500 mAh, size from the case |
 | D-7 | Camera/marker | BLE only; J62 removed |
-| D-storage | Memory | one storage chip (the 512 MB NAND) plus microSD; no PSRAM |
+| D-storage | Memory | one storage chip (the 512 MB NAND) plus microSD; no PSRAM. Not needed for speed either: the display limits the frame rate (max 10 Hz frame frequency, min 100 ms vertical interval, SCLK max 2 MHz: LD-29205C p. 22), and without automatic routing the internal 564 KB RAM suffices |
+| D-display-tech | Faster display (transflective TFT) | no: stay with the Sharp memory LCD, UI designed for ≤ 10 updates/s |
 | D-8 | Layout | **W** (wide, handheld-console landscape style), see below |
 
 ### D-8: layout with the 3.16" portrait display

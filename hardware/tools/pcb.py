@@ -162,22 +162,24 @@ at("U12", MX + 3.5, MY + 4.2, 0, "B")
 row(["C90", "C91", "R90", "R91", "R92"], MX + 0.3, MY + 9.4, 1.5, 0, 90, "B")
 
 # Battery: JST PH 3-pin side entry on the back at the top edge, opening at the edge (the cell behind the board plugs in
-# from above); cell protection below it, charger beside it
+# from above); cell protection below it
 at("J2", 13.6, 5.2, 0, "B")
 at("F2", 9.0, 13.0, 90, "B")
 at("Q3", 12.8, 12.6, 0, "B"); at("Q4", 12.8, 16.4, 0, "B")
 at("U15", 16.8, 12.6, 0, "B"); row(["R113", "R112", "C109"], 15.6, 15.4, 1.4, 0, 90, "B")
 at("R111", 20.0, 12.0, 0, "B"); at("R110", 20.0, 13.4, 0, "B")
 at("Q1", 8.6, 19.2, 0, "B"); at("R105", 12.0, 19.8, 90, "B")
-CHX, CHY = 29.0, 4.4
+# Charger: back, centre, below the SWD pads. Not under the MCU: the back under and round the LQFP-100 stays free for
+# its escape vias. VBAT cap on the BAT side (pins 2/3), VSYS caps on the OUT side (10/11), input cap at IN (13);
+# ISET / ILIM / TMR resistors under it, the two current-step FETs below them.
+CHX, CHY = 23.6, 38.6
 at("U13", CHX, CHY, 0, "B")
-# VBAT cap on the VBAT side (pins 2/3), VSYS caps on the OUT side (pins 10/11), input cap left
-at("C106", 23.2, 2.0, 180, "B"); at("C2", 23.2, 6.6, 0, "B")
-at("C104", 32.3, 3.4, 90, "B"); at("C105", 35.4, 1.6, 0, "B")
-row(["R117", "R101", "R102", "R115", "R114"], 27.4, 8.6, 1.4, 0, 90, "B")
-at("Q5", 35.3, 5.5, 0, "B"); at("R103", 38.1, 5.5, 90, "B")
-at("Q6", 35.8, 9.0, 0, "B"); at("R116", 38.6, 9.0, 90, "B")
-at("R100", 26.6, 1.0, 0, "B"); at("R118", 31.4, 1.0, 0, "B")
+at("C106", CHX - 3.7, CHY, 90, "B")
+at("C104", CHX + 4.0, CHY - 2.6, 0, "B"); at("C105", CHX + 4.0, CHY - 0.6, 0, "B"); at("C2", CHX + 4.0, CHY + 1.6, 0, "B")
+row(["R117", "R101", "R102", "R115", "R114"], CHX - 2.6, CHY + 3.7, 1.4, 0, 90, "B")
+at("Q5", CHX - 3.4, CHY + 6.4, 0, "B"); at("R103", CHX - 1.0, CHY + 6.4, 90, "B")
+at("Q6", CHX + 1.4, CHY + 6.4, 0, "B"); at("R116", CHX + 4.0, CHY + 6.4, 90, "B")
+at("R100", CHX - 2.6, CHY - 2.8, 0, "B"); at("R118", CHX + 0.4, CHY - 2.8, 0, "B")
 
 # Power latch, power-fail comparator, VBAT divider, 3V3 power-good pull-up: back, right, under the buck
 at("D23", 41.0, 10.2, 0, "B"); at("D24", 45.2, 10.2, 0, "B")
@@ -343,11 +345,11 @@ LABELS = [
     ("BAT 1S", 13.6, 11.2, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     ("I2C", 44.0, YC + 1.4, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
-    ("UNICORNLINES®", CX, 45.6, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 47.0, 0, 0.8, "B", True),
-    ("INVENIAM VIAM AUT FACIAM", CX, 50.2, 0, 0.9, "B"), ("rev B  2026-11", CX, 51.8, 0, 0.9, "B"),
-    ("PER PERFECTIONEM AD FELICITATEM", CX, 53.2, 0, 0.7, "B", True),
+    ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),
+    ("INVENIAM VIAM AUT FACIAM", CX, 50.7, 0, 0.9, "B"), ("rev B  2026-11", CX, 52.1, 0, 0.9, "B"),
+    ("PER PERFECTIONEM AD FELICITATEM", CX, 53.4, 0, 0.7, "B", True),
 ]
-LOGO = ("Unicornlines_Logo", CX, 39.0, "B")   # 9.5 mm, back, between the SWD pads and the brand texts
+LOGO = ("Unicornlines_Logo", 6.0, 50.0, "B")  # 9.5 mm, back, left edge behind the environmental chamber
 IMU_AXES = (17.0, 31.0)            # right of the IMU U6 (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
 
 

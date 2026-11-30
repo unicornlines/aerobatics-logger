@@ -39,18 +39,26 @@ PARTS = {
         ("A3", "SCK", "input", "L"), ("A2", "SDA", "bidirectional", "L"), ("B2", "ADSEL", "input", "L"),
         ("B1", "GND", "power_in", "L"), ("C3", "BYPASS", "passive", "L"),
         ("A1", "INT", "output", "R"), ("C2", "CRST", "passive", "R")]),
-    # SOURCE: u-blox NEO-F10N datasheet UBX-23002117 R05, table 10.
-    # SOURCE: u-blox NEO-M9N data sheet UBX-19014285 R02, section 3 pin definition (cross-checked with SparkFun's symbol).
-    "NEO-M9N": dict(ref="U", fp="RF_GPS:ublox_NEO", desc="u-blox M9 GNSS module, 25 Hz, NEO footprint", pins=[
+    # SOURCE: u-blox NEO-F10N data sheet UBX-23002117 R05 (09-Oct-2025), section 3.1, table 10 (pp. 9-10).
+    # UART only. Pins 2, 5, 6, 7, 15-19 are "Reserved / Not connected". SAFEBOOT_N is tied to TIMEPULSE inside the
+    # module through 1 kohm (footnote 14). VCC_RF = VCC - 0.1 V, max 50 mA (table 13, p. 11).
+    "NEO-F10N": dict(ref="U", fp="RF_GPS:ublox_NEO", desc="u-blox F10 L1/L5 GNSS module, UART, NEO footprint", pins=[
         ("23", "VCC", "power_in", "L"), ("22", "V_BCKP", "power_in", "L"),
-        ("21", "RXD1", "input", "L"), ("20", "TXD1", "output", "L"), ("8", "RESET_N", "input", "L"),
-        ("1", "SAFEBOOT_N", "input", "L"), ("4", "EXTINT", "input", "L"), ("2", "D_SEL", "input", "L"),
+        ("21", "RXD", "input", "L"), ("20", "TXD", "output", "L"), ("8", "RESET_N", "input", "L"),
+        ("1", "SAFEBOOT_N", "bidirectional", "L"), ("4", "EXTINT", "input", "L"),
         ("10", "GND", "power_in", "L"), ("12", "GND", "passive", "L"), ("13", "GND", "passive", "L"), ("24", "GND", "passive", "L"),
         ("11", "RF_IN", "input", "R"), ("9", "VCC_RF", "power_out", "R"), ("14", "LNA_EN", "output", "R"),
-        ("3", "TIMEPULSE", "output", "R"), ("7", "VDD_USB", "power_in", "R"),
-        ("5", "USB_DM", "bidirectional", "R"), ("6", "USB_DP", "bidirectional", "R"),
-        ("18", "SDA", "bidirectional", "R"), ("19", "SCL", "bidirectional", "R"),
-        ("15", "RSVD", "no_connect", "R"), ("16", "RSVD", "no_connect", "R"), ("17", "RSVD", "no_connect", "R")]),
+        ("3", "TIMEPULSE", "output", "R"),
+        ("2", "RSVD", "no_connect", "R"), ("5", "RSVD", "no_connect", "R"), ("6", "RSVD", "no_connect", "R"),
+        ("7", "RSVD", "no_connect", "R"), ("15", "RSVD", "no_connect", "R"), ("16", "RSVD", "no_connect", "R"),
+        ("17", "RSVD", "no_connect", "R"), ("18", "RSVD", "no_connect", "R"), ("19", "RSVD", "no_connect", "R")]),
+    # SOURCE: Skyworks SKY13351-378LF data sheet 201132I (Sept 8, 2017), table 1 (pins), table 5 (truth table),
+    # fig. 12 (PCB layout) and fig. 14 (package). GaAs SPDT, 0.02-6.0 GHz; every RF port must be DC blocked.
+    # VCTL1 = 1, VCTL2 = 0: INPUT-OUTPUT2; VCTL1 = 0, VCTL2 = 1: INPUT-OUTPUT1 ("1" = 1.8-5 V, "0" = 0-0.2 V).
+    # The exposed pad is part of the pin-2 GND land (fig. 12).
+    "SKY13351-378LF": dict(ref="U", fp="logger:Skyworks_DFN-6_1x1mm_SKY13351-378LF", desc="SPDT RF switch, 0.02-6 GHz, two-line control", pins=[
+        ("5", "INPUT", "passive", "L"), ("6", "VCTL1", "input", "L"), ("4", "VCTL2", "input", "L"), ("2", "GND", "power_in", "L"),
+        ("1", "OUTPUT1", "passive", "R"), ("3", "OUTPUT2", "passive", "R")]),
     # SOURCE: Espressif ESP32-C6-MINI-1/MINI-1U datasheet v1.5, table 3-1 (pin definitions) and section 4 (strapping).
     "ESP32-C6-MINI-1": dict(ref="U", fp="logger:ESP32-C6-MINI-1", desc="Wi-Fi 6 + BLE 5 module, PCB antenna", pins=[
         ("3", "3V3", "power_in", "L"),
@@ -73,9 +81,6 @@ PARTS = {
         ("1", "VDD", "power_in", "L"), ("2", "LR", "input", "L"), ("3", "CLK", "input", "L"),
         ("5", "GND", "power_in", "L")] + [(n, "GND", "passive", "L+") for n in ["6", "7", "8"]] + [
         ("4", "DOUT", "output", "R")]),
-    # SOURCE: Taoglas SGGP.18.4.A.08 datasheet (feed pad and ground pads; RHCP, 3.02 dBic on a 50 x 50 mm ground).
-    "SGGP.18.4.A.08": dict(ref="AE", fp="logger:Taoglas_SGGP.18.4.A.08", desc="GNSS ceramic patch antenna, 18 x 18 x 4 mm, L1", pins=[
-        ("1", "FEED", "passive", "R"), ("2", "GND", "passive", "L")]),
 }
 
 LOADED = {}

@@ -1,14 +1,17 @@
-"""Aerobatics Flight Logger, rev A schematic as code.
+"""Aerobatics Flight Logger, rev B schematic as code (requirements: docs/requirements-rev-b.md).
 
 Every part lists every pin's net. "NC" puts a no-connect flag on the pin.
 Pin numbers follow the KiCad library symbol (or mklib.py for project parts).
 """
-REV = "A-draft"
+REV = "B-draft"
 
 R0402 = "Resistor_SMD:R_0402_1005Metric"
 C0402 = "Capacitor_SMD:C_0402_1005Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
+# DNP parts (front-light option) are fitted by hand: 0805 with hand-solder pads, SOT-23 with long pads
+R0805_HAND = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+SOT23_HAND = "Package_TO_SOT_SMD:SOT-23_Handsoldering"
 
 
 def R(ref, value, a, b, fp=R0402, **kw):
@@ -25,8 +28,11 @@ def FLAG(ref, net):
 
 # ---------------------------------------------------------------- power
 POWER = dict(file="power.kicad_sch", title="Power: USB-C, Li-ion charger, cell protection, 3.3 V", paper="A2", parts=[
-    dict(ref="J1", lib="Connector:USB_C_Receptacle_USB2.0_16P", value="USB-C",
-         fp="Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+    # USB-C: GCT USB4730-GF-A-KIT, USB 2.0, 16 pins, top mount, IP67 with the USBTJ-04 gasket in the kit (drawing rev A3,
+    # 31/03/26). Owner 2026-11-30: instead of the mid-mount USB4720, which needs a 9.05 x 5.03 mm board-edge cut-out and
+    # a 0.6 mm board. Pin-out (A1/A4/A5... B12, shell = GND) as the drawing's pin table.
+    dict(ref="J1", lib="Connector:USB_C_Receptacle_USB2.0_16P", value="USB-C IP67", mpn="USB4730-GF-A-KIT",
+         fp="logger:GCT_USB4730-GF-A_USB-C_16P_TopMnt_Horizontal",
          nets={"A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
                "A1": "GND", "A12": "GND", "B1": "GND", "B12": "GND",
                "A5": "USB_CC1", "B5": "USB_CC2",
@@ -73,8 +79,8 @@ POWER = dict(file="power.kicad_sch", title="Power: USB-C, Li-ion charger, cell p
     dict(ref="D22", lib="Device:LED", value="orange", fp="LED_SMD:LED_0603_1608Metric",
          nets={"2": "CHG_LED_A", "1": "CHG_STAT_N"}),
     R("R118", "100k", "CHG_STAT_N", "+3V3"),
-    # Soft power latch on the 3.3 V buck's EN: the OK key (SW2, on the IO sheet, from VSYS to PWR_KEY), the MCU's hold
-    # line or USB power turns it on.
+    # Soft power latch on the 3.3 V buck's EN: the side power key (SW9, on the IO sheet, from VSYS to PWR_KEY), the
+    # MCU's hold line or USB power turns it on.
     # 1M / 1u keeps EN up for about 2 s, so a firmware reset never drops power. USB enters through 100k so EN
     # stays below VSYS (about 4.3 V).
     dict(ref="D23", lib="Diode:BAT54C", value="BAT54C", mpn="BAT54C", fp="Package_TO_SOT_SMD:SOT-23",
@@ -153,7 +159,7 @@ POWER = dict(file="power.kicad_sch", title="Power: USB-C, Li-ion charger, cell p
     "Input limit: 0.44 A by hardware; Q6 raises it to 1.39 A when CC_SENSE shows a 1.5 A or 3 A source.",
     "No supercap hold-up (owner decision 2026-11-26): with a cell fitted the cell rides through USB loss. Without one, a pulled cable loses only the log not yet flushed (the log is written power-loss-safe, flushed every 0.1 s).",
     "PWR_FAIL_N goes low when VBUS falls below about 4.3 V. With a cell fitted the firmware keeps logging and watches VBAT_SENSE instead.",
-    "On: hold OK (it is also the power key), or plug in USB. The MCU then drives PWR_HOLD high. Off: hold OK about 3 s (read on PWR_BTN), firmware releases PWR_HOLD; ignored while logging.",
+    "On: hold the side power key (SW9), or plug in USB. The MCU then drives PWR_HOLD high. Off: hold it about 3 s (read on PWR_BTN, PD7 / EXTI7), firmware releases PWR_HOLD; ignored while logging.",
 ])
 
 # ---------------------------------------------------------------- MCU
@@ -169,9 +175,9 @@ MCU_NETS = {
     # barometer on SPI2
     "51": "BARO_CS", "52": "BARO_SCK", "53": "BARO_MISO", "54": "BARO_MOSI",
     # I2C1: magnetometer (0x14) and temperature / humidity (SHT40, 0x44)
-    "92": "I2C1_SCL", "93": "I2C1_SDA", "95": "EXP_SCL", "96": "EXP_SDA", "77": "MARKER",
-    # GNSS on USART2 (names from the module's side)
-    "24": "GNSS_RXD", "25": "GNSS_TXD", "15": "GNSS_RESET_N",
+    "92": "I2C1_SCL", "93": "I2C1_SDA", "95": "EXP_SCL", "96": "EXP_SDA",
+    # GNSS on USART2 (names from the module's side); EXTINT on PE7 (pin 37, a free GPIO) for time aiding / wake-up
+    "24": "GNSS_RXD", "25": "GNSS_TXD", "15": "GNSS_RESET_N", "37": "GNSS_EXTINT",
     # microSD on SDMMC1
     "65": "SD_D0", "66": "SD_D1", "78": "SD_D2", "79": "SD_D3", "80": "SD_CLK", "83": "SD_CMD", "84": "SD_DET",
     # SPI4: memory LCD and the radio share SCK/MOSI; LCD chip select is active high (SCS). MISO (PE13) is the radio's only.
@@ -184,14 +190,19 @@ MCU_NETS = {
     # RADIO_EN_MCU on PC3_C: a static enable line, so it runs as a GPIO through the closed PC3 analog
     # switch (firmware clears SYSCFG_PMCR.PC3SO); until then the pin floats and the radio's own EN RC holds it.
     "18": "RADIO_EN_MCU", "61": "RADIO_BOOT", "55": "RADIO_RXD", "56": "RADIO_TXD",
-    # buttons, power fail, camera sync, LED
-    # keys: UP on PE8 (EXTI8), DOWN on PE9 (EXTI9); OK is the power key and is read on PD7 (PWR_BTN, EXTI7).
-    # Every EXTI line has one pin only: PWR_FAIL_N on PA10 (EXTI10), marker PA15 (EXTI15), IMU INT2 PC4 (EXTI4).
-    "38": "BTN_UP", "39": "BTN_DOWN", "69": "PWR_FAIL_N",
+    # Keys (requirements 4.5, checked against DS13313 rev 5 pin table pp. 57-70): cross UP PE8 (38, EXTI8),
+    # DOWN PE9 (39, EXTI9), LEFT PE3 (2, EXTI3), RIGHT PC13 (7, EXTI13, backup domain, input only here); centre OK PC6
+    # (63, EXTI6); softkeys SK1 PA15 (77, EXTI15; resets as JTDI, SWD only so firmware frees it), SK2 PD1 (82, EXTI1),
+    # SK3 PC7 (64, polled: EXTI7 belongs to PD7). The side power key is read on PD7 (PWR_BTN, EXTI7).
+    # One pin per EXTI line: PD3 (SD_DET) and PD6 (CHG_STAT_N) share lines 3 / 6 with LEFT / OK, so they are polled.
+    # PWR_FAIL_N on PA10 (EXTI10), IMU INT2 PC4 (EXTI4), radio IRQ PE14 (EXTI14).
+    "38": "BTN_UP", "39": "BTN_DOWN", "2": "BTN_LEFT", "7": "BTN_RIGHT", "63": "BTN_CENTRE",
+    "77": "BTN_SK1", "82": "BTN_SK2", "64": "BTN_SK3", "69": "PWR_FAIL_N",
     # power latch and charger: PD4 hold, PD7 button sense, PD6 CHG status, PD5 / PD0 charge and input current steps
     "85": "PWR_HOLD", "88": "PWR_BTN", "87": "CHG_STAT_N", "86": "ISET_HI", "81": "ILIM_HI",
     # ADC: battery voltage (PC1, ADC1_INP11) and the USB-C CC level (PC5, ADC12_INP8)
-    "16": "VBAT_SENSE", "33": "CC_SENSE", "91": "CAM_SYNC", "40": "LED_STATUS",   # camera sync on PB5 = TIM3_CH2
+    # front-light PWM (DNP option) on PB5 = TIM3_CH2 (AF2, DS13313 table 8 p. 74); TIM3 is free since the camera sync went
+    "16": "VBAT_SENSE", "33": "CC_SENSE", "91": "FL_PWM", "40": "LED_STATUS",
     # GNSS antenna: RF switch select on PE1 and feed switch on PE0 (top-left corner, toward Q50; low = on),
     # feed current on PC2_C (ADC3_INP0)
     "98": "ANT_SEL", "97": "ANT_PWR_N", "17": "ANT_SENSE",
@@ -261,7 +272,10 @@ SENSORS = dict(file="sensors.kicad_sch", title="Sensors: IMU, barometer, magneto
     # Temperature and humidity for density altitude: Sensirion SHT40 (I2C 0x44) at the left board edge, in the case's
     # vented side chamber. No slot (the board takes repeated g loads): a copper-free island and thin traces keep the
     # board's heat away.
-    dict(ref="U17", lib="Sensor_Humidity:SHT4x", value="SHT40-AD1B", mpn="SHT40-AD1B-R3",
+    # SHT40-AD1F: SHT40-AD1B with the on-package polyimide filter membrane (Sensirion SHT4x v7.3, section 6.1, IP68).
+    # Same pins (table, section 5.4) and land pattern (fig. 17, p. 16: one pattern for the family; fig. 15 / 16 show the
+    # same underside, 0.63 instead of 0.54 mm high).
+    dict(ref="U17", lib="Sensor_Humidity:SHT4x", value="SHT40-AD1F", mpn="SHT40-AD1F-R2",
          fp="Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad",
          nets={"1": "I2C1_SDA", "2": "I2C1_SCL", "3": "+3V3", "4": "GND"}),
     C("C49", "100n", "+3V3", "GND"),
@@ -276,38 +290,79 @@ SENSORS = dict(file="sensors.kicad_sch", title="Sensors: IMU, barometer, magneto
     "IMU: TDK ICM-45686 on SPI. RESV pins 2, 3, 7, 10, 11 left open (datasheet: NC, VDDIO or GND); keep their internal pull-ups on.",
     "INT2 can also take an external clock (CLKIN) or FSYNC if the firmware wants it.",
     "BMM350 I2C address 0x14 (ADSEL low). BYPASS (C3) to GND, CRST 2.2 uF to GND per the datasheet pin table.",
-    "SHT40-AD1B: I2C address 0x44, shares I2C1 and its 2.2k pull-ups with the BMM350. Centre pad left unsoldered (Sensirion allows it).",
+    "SHT40-AD1F (filter membrane): I2C address 0x44, shares I2C1 and its 2.2k pull-ups with the BMM350. No copper under the centre pad (Sensirion v7.3 fig. 17). Reflow per Sensirion's handling instructions to keep the membrane intact.",
     "MP34DT06J (ST DS12698 rev 3): PDM, 1.6-3.6 V, clock 1.2-3.25 MHz from DFSDM1_CKOUT (PB0) through 33R into DFSDM1 channel 1 (PB1). LR to GND = left channel: DOUT valid while CLK is low (table 6), so DFSDM samples on the rising edge.",
 ])
 
 # ---------------------------------------------------------------- GNSS
-# Built-in antenna plus an optional external one (owner, 2026-11-26: no pre-fitted pigtail, no fragile connector).
-# Built-in: Taoglas SGGP.18.4.A.08 18 x 18 mm ceramic patch on the board's left end. External: SMA jack soldered
-# on the left board edge, through the case wall. An RF switch picks one: the internal patch by hardware default; the
-# firmware switches to the jack when an active antenna draws bias current.
-GNSS = dict(file="gnss.kicad_sch", title="GNSS: NEO-M9N, built-in patch and external SMA", paper="A3", parts=[
-    dict(ref="U10", lib="logger:NEO-M9N", value="NEO-M9N", fp="RF_GPS:ublox_NEO", mpn="NEO-M9N-00B",
+# Rev B (requirements 4.2, owner D-1): u-blox NEO-F10N (L1/L5), two active antennas. Internal: Abracon
+# APARC2511X-SG3L5 L1/L5 stacked patch in the top of the case on a 100 mm U.FL cable (J51). External: SMA jack on the
+# board edge (J50, hand-fitted), with the Rev A feed switch, current sense and short limit. An RF switch picks one: the
+# internal antenna by hardware default; the firmware switches to the SMA when an active antenna draws bias current.
+GNSS = dict(file="gnss.kicad_sch", title="GNSS: NEO-F10N, internal L1/L5 antenna on U.FL, external SMA", paper="A3", parts=[
+    # NEO-F10N pin table: data sheet UBX-23002117 R05, table 10 (pp. 9-10). Reserved pins 2, 5, 6, 7, 15-19 open
+    # (pin 7 was VDD_USB on the NEO-M9N and grounded; on the F10N it must stay open).
+    dict(ref="U10", lib="logger:NEO-F10N", value="NEO-F10N", fp="RF_GPS:ublox_NEO", mpn="NEO-F10N-00B",
          nets={"23": "+3V3_GNSS", "22": "VBAT_BKP", "21": "GNSS_RXD", "20": "GNSS_TXD", "8": "GNSS_RESET_N",
-               "1": "GNSS_SAFEBOOT_N", "4": "NC", "10": "GND", "12": "GND", "13": "GND", "24": "GND",
-               "11": "GNSS_RF_IN", "9": "NC", "14": "NC", "3": "GNSS_PPS", "7": "GND", "2": "NC", "5": "NC", "6": "NC", "18": "NC", "19": "NC"}),
+               "1": "GNSS_SAFEBOOT_N", "3": "GNSS_PPS", "4": "GNSS_EXTINT",
+               "10": "GND", "12": "GND", "13": "GND", "24": "GND",
+               "11": "GNSS_RF_IN", "9": "GNSS_VCC_RF", "14": "GNSS_LNA_EN",
+               "2": "NC", "5": "NC", "6": "NC", "7": "NC", "15": "NC", "16": "NC", "17": "NC", "18": "NC", "19": "NC"}),
     dict(ref="FB2", lib="Device:FerriteBead_Small", value="600R@100MHz", fp="Inductor_SMD:L_0603_1608Metric",
          nets={"1": "+3V3", "2": "+3V3_GNSS"}),
     C("C50", "10u 10V", "+3V3_GNSS", "GND", fp=C0603), C("C51", "100n", "+3V3_GNSS", "GND"),
-    # Antenna switch: Infineon BGS12WN6 (SPDT, 0.19 dB loss / 39 dB isolation at 1.2-2.2 GHz, 1.65-3.6 V, 63 uA).
-    # CTRL high (R53 pull-up, also while the MCU is in reset) = RF2 = built-in patch; CTRL low = RF1 = SMA.
-    # No DC allowed on its RF ports.
-    dict(ref="U18", lib="RF_Switch:BGS12WN6E6327", value="BGS12WN6", mpn="BGS12WN6E6327XTSA1",
-         fp="Package_LGA:Infineon_PG-TSNP-6-10_0.7x1.1mm_0.7x1.1mm_P0.4mm",
-         nets={"5": "GNSS_RF_IN", "1": "ANT_INT", "3": "ANT_EXT_SW", "2": "GND", "4": "+3V3", "6": "ANT_SEL"}),
-    C("C58", "100n", "+3V3", "GND"),
+    # Antenna switch: Skyworks SKY13351-378LF (data sheet 201132I, table 3: 0.02-3.0 GHz IL 0.35 dB typ / 0.50 max,
+    # isolation 22 dB min, return loss 25 dB typ, so specified at L5 1176 MHz and L1 1575 MHz). Replaces the BGS12WN6,
+    # whose data sheet (rev 2.9, tables 4 and 5) specifies nothing between 960 and 1200 MHz (owner, 2026-11-30).
+    # Pin-compatible second source: SKY13323-378LF. Every RF port must be DC blocked: C59, C54, C55 (47 pF C0G).
+    # Control (truth table 5): VCTL1 = ANT_SEL, VCTL2 = its inverse from Q51, so the two lines can never be equal.
+    # ANT_SEL high (R53 pull-up, also while the MCU is in reset) = OUTPUT2 = internal antenna; low = OUTPUT1 = SMA.
+    dict(ref="U18", lib="logger:SKY13351-378LF", value="SKY13351-378LF", mpn="SKY13351-378LF",
+         fp="logger:Skyworks_DFN-6_1x1mm_SKY13351-378LF",
+         nets={"5": "ANT_COM", "1": "ANT_EXT_SW", "3": "ANT_INT_SW", "2": "GND", "6": "ANT_SEL", "4": "ANT_SEL_N"}),
+    C("C59", "47p C0G", "GNSS_RF_IN", "ANT_COM", mpn="GRM1555C1H470JA01D"),
     R("R53", "100k", "+3V3", "ANT_SEL"),
-    dict(ref="AE1", lib="logger:SGGP.18.4.A.08", value="SGGP.18.4.A.08", mpn="SGGP.18.4.A.08",
-         fp="logger:Taoglas_SGGP.18.4.A.08", nets={"1": "ANT_INT", "2": "GND"}),
-    # External branch: DC block to the switch, then the bias tee and ESD at the jack.
+    dict(ref="Q51", lib="Transistor_FET:2N7002", value="2N7002", mpn="2N7002", fp="Package_TO_SOT_SMD:SOT-23",
+         nets={"1": "ANT_SEL", "2": "GND", "3": "ANT_SEL_N"}),
+    R("R59", "100k", "+3V3", "ANT_SEL_N"),
+    # RF bypass on the control lines, as on Skyworks' evaluation board (fig. 10: 33 pF)
+    C("C58", "33p C0G", "ANT_SEL", "GND"), C("C151", "33p C0G", "ANT_SEL_N", "GND"),
+    # Internal antenna: U.FL receptacle (Hirose U.FL-R-SMT-1(80), LCSC C88374) for the Abracon's 100 mm cable.
+    C("C54", "47p C0G", "ANT_INT_SW", "ANT_INT", mpn="GRM1555C1H470JA01D"),
+    dict(ref="J51", lib="Connector:Conn_Coaxial", value="U.FL", mpn="U.FL-R-SMT-1(80)",
+         fp="Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", nets={"1": "ANT_INT", "2": "GND"}),
+    # Internal antenna supply after u-blox NEO-F10N integration manual R04, appendix B.2, fig. 22 (pp. 66-67), values
+    # from C.2-C.5 (pp. 68-69): VCC_RF (VCC - 0.1 V, max 50 mA, data sheet table 13) switched by LNA_EN, so the antenna
+    # is off in software standby (LNA_EN low, data sheet table 11) and in backup mode; current limit by two PNPs.
+    #   T1 = Q52 (P-MOSFET; AO3401A, already on the board, for u-blox's Si1016X P half), gate pulled to its source by
+    #   R55 (R7, 100k); T2 = Q53 (2N7002 for the Si1016X N half) pulls the gate down while LNA_EN is high.
+    #   T6 = Q54 pass PNP, base held on by R58 (R20, 2.2k); T7 = Q55 sense PNP across R56 (R17), through R57 (R18, 220R).
+    #   R17 = 22 ohm instead of u-blox's 10 ohm: the limit is about (0.65 V + ~0.2 V on R18) / R17 = 38 mA, inside
+    #   VCC_RF's 50 mA (10 ohm would allow about 80 mA). Drop at the antenna's 10 mA: 0.22 V + Vce(sat), so the antenna
+    #   sees about 2.9 V (Abracon 2.7-3.3-5.0 V, 10 mA at 3.3 V, datasheet rev 08-27-25 p. 3). A dead short dissipates
+    #   about 0.12 W in Q54 (BC857C 250 mW).
+    #   Bias tee: L51 47 nH LQG15HS47NJ02 (L4, >500 ohm at L1 and L5) and C150 10 nF X7R (C14).
+    dict(ref="Q52", lib="Device:Q_PMOS_GSD", value="AO3401A", mpn="AO3401A", fp="Package_TO_SOT_SMD:SOT-23",
+         nets={"1": "ANT_INT_GATE", "2": "GNSS_VCC_RF", "3": "ANT_INT_SUP"}),
+    R("R55", "100k", "GNSS_VCC_RF", "ANT_INT_GATE"),
+    dict(ref="Q53", lib="Transistor_FET:2N7002", value="2N7002", mpn="2N7002", fp="Package_TO_SOT_SMD:SOT-23",
+         nets={"1": "GNSS_LNA_EN", "2": "GND", "3": "ANT_INT_GATE"}),
+    R("R56", "22R", "ANT_INT_SUP", "ANT_INT_LIM"),
+    R("R57", "220R", "ANT_INT_SUP", "ANT_INT_SNS"),
+    dict(ref="Q55", lib="Transistor_BJT:BC857", value="BC857C", mpn="BC857C,215", fp="Package_TO_SOT_SMD:SOT-23",
+         nets={"1": "ANT_INT_LIM", "2": "ANT_INT_SNS", "3": "ANT_INT_BASE"}),
+    dict(ref="Q54", lib="Transistor_BJT:BC857", value="BC857C", mpn="BC857C,215", fp="Package_TO_SOT_SMD:SOT-23",
+         nets={"1": "ANT_INT_BASE", "2": "ANT_INT_LIM", "3": "ANT_INT_BIAS"}),
+    R("R58", "2.2k", "ANT_INT_BASE", "GND"),
+    C("C150", "10n X7R", "ANT_INT_BIAS", "GND"),
+    dict(ref="L51", lib="Device:L", value="47n", fp="Inductor_SMD:L_0402_1005Metric", mpn="LQG15HS47NJ02D",
+         nets={"1": "ANT_INT_BIAS", "2": "ANT_INT"}),
+    # External branch (Rev A): DC block to the switch, then the bias tee and ESD at the jack.
     C("C55", "47p C0G", "ANT_EXT_SW", "GNSS_EXT_RF", mpn="GRM1555C1H470JA01D"),
     dict(ref="D50", lib="Device:D_TVS", value="PESD0402-140", mpn="PESD0402-140", fp="Diode_SMD:D_0402_1005Metric",
          nets={"1": "GNSS_EXT_RF", "2": "GND"}),
-    dict(ref="J50", lib="Connector:Conn_Coaxial", value="SMA edge", mpn="SMA-J-P-H-ST-EM1",
+    # Edge SMA: on the board and in the BOM, but hand-fitted by the owner (DNP at JLCPCB assembly).
+    dict(ref="J50", lib="Connector:Conn_Coaxial", value="SMA edge", mpn="SMA-J-P-H-ST-EM1", dnp=True,
          fp="Connector_Coaxial:SMA_Samtec_SMA-J-P-X-ST-EM1_EdgeMount", nets={"1": "GNSS_EXT_RF", "2": "GND"}),
     # Active antenna feed, switched and measured: +3V3 -> Q50 (MCU, off by default) -> 1R sense -> 22R limit ->
     # ferrite + 100n -> 47 nH bias tee (>500 ohm at 1.2-1.6 GHz) onto the jack. A dead short draws 140 mA
@@ -331,16 +386,17 @@ GNSS = dict(file="gnss.kicad_sch", title="GNSS: NEO-M9N, built-in patch and exte
          nets={"1": "GNSS_SAFEBOOT_N"}),
     FLAG("#FLG50", "+3V3_GNSS"),
 ], notes=[
-    "RF lines (GNSS_RF_IN, ANT_INT, ANT_EXT_SW, GNSS_EXT_RF): 50 ohm grounded coplanar waveguide on F.Cu over the In1 plane, 0.34 mm wide, 0.45 mm gaps, GND via fence.",
-    "Antenna select (firmware): at boot ANT_SEL is high (built-in patch) and the bias is off. The MCU turns Q50 on and reads ANT_SENSE: 3-60 mA = external active antenna, ANT_SEL low (SMA); under 3 mA = none (or passive), stay on the patch; above 80 mA = short, bias off, retry every 5 s.",
+    "RF lines (GNSS_RF_IN, ANT_COM, ANT_INT_SW, ANT_INT, ANT_EXT_SW, GNSS_EXT_RF): 50 ohm grounded coplanar waveguide on F.Cu over the In1 plane, GND via fence.",
+    "Antenna select (firmware): at boot ANT_SEL is high (internal antenna) and the SMA feed is off. The MCU turns Q50 on and reads ANT_SENSE: 3-60 mA = external active antenna, ANT_SEL low (SMA); under 3 mA = none (or passive), stay internal; above 80 mA = short, feed off, retry every 5 s. Back to internal when the current drops under 3 mA.",
+    "Internal antenna supply: VCC_RF switched by LNA_EN (on in continuous mode, off in software standby), limited to about 38 mA; it stays on while the SMA is selected.",
+    "Firmware: set CFG-HW-RF_LNA_MODE to low gain (IM R04 4.3.1: required above 25 dB external gain, allowed to 35 dB; the Abracon has 28 +/- 3 dB). For an external antenna under 25 dB, normal mode is better (needs a receiver reset).",
+    "TIMEPULSE shares its pin function with SAFEBOOT_N (1 kohm inside): nothing may pull GNSS_PPS low at start-up (IM R04 3.2.2.3), so no pull-down on the MCU's capture input.",
     "External antenna: active, 2.7-5 V, up to 30 mA (about 3.0 V at the jack at 15 mA). A passive antenna works too if chosen in setup.",
-    "VCC_RF (pin 9) unused: the bias comes from Q50 so the firmware can switch and measure it.",
-    "VDD_USB (pin 7) to GND: USB unused (u-blox: connect V_USB to ground when USB is not used). D_SEL open = UART1 + I2C.",
-    "Standard NEO footprint: the NEO-F9P (L1/L5 RTK) drops in with the same pins and wiring (the patch is L1 only; use the SMA for L5).",
+    "J50 (SMA) is hand-fitted by the owner: DNP at JLCPCB assembly, but in the BOM.",
 ])
 
 # ---------------------------------------------------------------- IO
-IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys, camera sync", parts=[
+IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys, front-light option, Qwiic", paper="A3", parts=[
     # Main flight log: 4 Gbit (512 MB) SPI NAND on OCTOSPI1 (quad), 3.3 V, -40 to 85 C. Stocked at JLCPCB (C41420154). The microSD is the backup copy, update and export path.
     dict(ref="U12", lib="logger:GD5F4GM8UE", value="GD5F4GM8UEYIG", mpn="GD5F4GM8UEYIG", fp="Package_SON:WSON-8-1EP_8x6mm_P1.27mm_EP3.4x4.3mm",
          nets={"1": "FLASH_CS", "2": "FLASH_IO1", "3": "FLASH_IO2", "4": "GND", "5": "FLASH_IO0", "6": "FLASH_CLK",
@@ -354,9 +410,11 @@ IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys, 
     R("R60", "47k", "SD_CMD", "+3V3"), R("R61", "47k", "SD_D0", "+3V3"), R("R62", "47k", "SD_D1", "+3V3"),
     R("R63", "47k", "SD_D2", "+3V3"), R("R64", "47k", "SD_D3", "+3V3"), R("R65", "100k", "SD_DET", "+3V3"),
     C("C60", "10u", "+3V3", "GND", fp=C0805), C("C61", "100n", "+3V3", "GND"),
-    # Sharp LS027B7DH01 2.7" memory LCD (400 x 240, -20 to +70 C) on Sharp's recommended socket, Panasonic Y5B AYF531035
-    # (10 pins, 0.5 mm, top and bottom contact). Pin table from Sharp LD-28305A table 4-1; EXTMODE high = VCOM from EXTCOMIN.
-    dict(ref="J61", lib="Connector_Generic:Conn_01x10", value="LS027B7DH01", mpn="AYF531035",
+    # Sharp LS032B7DD02 3.16" memory LCD (336 x 536, portrait, -20 to +70 C) on Sharp's recommended socket, Panasonic Y5B
+    # AYF531035 (10 pins, 0.5 mm, top and bottom contact; spec LD-29205C table 8-1). Pin table LD-29205C table 4-1 (p. 14):
+    # 1 SCLK, 2 SI, 3 SCS, 4 EXTCOMIN, 5 DISP, 6 VDDA, 7 VDD, 8 EXTMODE, 9 VSS, 10 VSSA, the LS027B7DH01's order.
+    # EXTMODE high = VCOM from EXTCOMIN.
+    dict(ref="J61", lib="Connector_Generic:Conn_01x10", value="LS032B7DD02", mpn="AYF531035",
          fp="logger:Panasonic_AYF531035_1x10-1MP_P0.50mm_Horizontal",
          nets={"1": "SPI4_SCK", "2": "SPI4_MOSI", "3": "LCD_SCS", "4": "LCD_EXTCOMIN", "5": "LCD_DISP",
                "6": "+5V_LCD", "7": "+5V_LCD", "8": "+5V_LCD", "9": "GND", "10": "GND"}),
@@ -371,23 +429,32 @@ IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys, 
          nets={"1": "+3V3", "2": "LCD_SW"}),
     FLAG("#FLG60", "LCD_SW"),   # KiCad's symbol calls the L pin a power input; the inductor drives it
     C("C62", "10u", "+3V3", "GND", fp=C0603), C("C63", "10u", "+5V_LCD", "GND", fp=C0603),
-    # Keys: three Kailh Choc V1 tactile switches (brown, CPG135001D02) with printed caps, pressed from the front. The board
-    # carries only the Kailh hotswap sockets (CPG135001S30, JLCPCB C5333465, SMD on the back); the switches are pressed in at
-    # case assembly and the case front holds them as the plate.
-    # OK is also the power key: it pulls PWR_KEY to VSYS (latch on the power sheet) and is read on PWR_BTN.
-    dict(ref="SW1", lib="Switch:SW_Push", value="UP", mpn="CPG135001S30",
-         fp="logger:SW_Kailh_Choc_V1_Hotswap", nets={"1": "BTN_UP", "2": "GND"}),
-    dict(ref="SW2", lib="Switch:SW_Push", value="OK / PWR", mpn="CPG135001S30",
-         fp="logger:SW_Kailh_Choc_V1_Hotswap", nets={"1": "VSYS", "2": "PWR_KEY"}),
-    dict(ref="SW3", lib="Switch:SW_Push", value="DOWN", mpn="CPG135001S30",
-         fp="logger:SW_Kailh_Choc_V1_Hotswap", nets={"1": "BTN_DOWN", "2": "GND"}),
-    R("R66", "100R", "CAM_SYNC", "CAM_SYNC_OUT"),
-    # Camera sync out and the pilot's marker button share one socket: 1 sync out, 2 GND, 3 marker (button to GND).
-    # JST SUR, 0.8 mm pitch, side entry, 1.75 mm high (JLCPCB C265338): the lead stays inside the case.
-    dict(ref="J62", lib="Connector_Generic:Conn_01x03", value="CAM / MARK", mpn="SM03B-SURS-TF(LF)(SN)",
-         fp="logger:JST_SUR_SM03B-SURS-TF_1x03-1MP_P0.80mm_Horizontal",
-         nets={"1": "CAM_SYNC_OUT", "2": "GND", "3": "MARKER_IN"}),
-    R("R68", "1k", "MARKER_IN", "MARKER"), R("R69", "10k", "MARKER", "+3V3"), C("C72", "100n", "MARKER", "GND"),
+    # Keys (requirements 2.3, 4.2): nine C&K KSC441G70SHLFS sealed tactile switches, IP67, 6.2 x 6.2 mm, 5.2 mm soft
+    # actuator, 4 +/- 1 N, 0.75 mm travel, 300k operations, gull-wing terminals (C&K KSC catalogue p. B-54 and the
+    # termination page; LCSC C221747). One part for every key, so all of them feel the same: the longest travel and
+    # highest force of the stocked KSC parts, for gloves and against false presses under g load.
+    # Cross: UP / DOWN / LEFT / RIGHT under one rocking cap, the centre OK switch under its own raised cap. Softkeys
+    # SK1-SK3 under the display. All to GND, read with the MCU's internal pull-ups; debounce in firmware.
+    # Side power key SW9: the same top-actuated switch at the board's side edge, pressed by a lever or plunger in the case
+    # side (C&K's side-actuated KSC4V2 is pin-in-paste, not stocked and listed as discontinued). It pulls PWR_KEY to
+    # VSYS (latch on the power sheet) and is read on PWR_BTN.
+    *[dict(ref=r, lib="Switch:SW_Push", value=v, mpn="KSC441G70SHLFS", fp="logger:SW_CK_KSC4xxG_6.2x6.2mm_Gullwing",
+           nets={"1": n, "2": "GND"}) for r, v, n in (
+        ("SW1", "UP", "BTN_UP"), ("SW2", "DOWN", "BTN_DOWN"), ("SW3", "LEFT", "BTN_LEFT"), ("SW4", "RIGHT", "BTN_RIGHT"),
+        ("SW5", "OK", "BTN_CENTRE"), ("SW6", "SK1", "BTN_SK1"), ("SW7", "SK2", "BTN_SK2"), ("SW8", "SK3", "BTN_SK3"))],
+    dict(ref="SW9", lib="Switch:SW_Push", value="POWER", mpn="KSC441G70SHLFS", fp="logger:SW_CK_KSC4xxG_6.2x6.2mm_Gullwing",
+         nets={"1": "VSYS", "2": "PWR_KEY"}),
+    # Front-light option (requirements 4.4, owner D-4): DNP, fitted by hand when needed. Low-side AO3400A (SOT-23, logic
+    # level) switched by PWM from PB5 (TIM3_CH2), LED fed from VSYS through R75 into a 2-pin JST PH socket (J64; a
+    # 3-pin battery plug cannot go in). R75 sets the LED current: 330R gives about 3 mA at VSYS 4.0 V and Vf 2.9 V;
+    # change it to suit the front light chosen. 0805 parts with hand-solder pads, no leadless parts.
+    R("R73", "100R", "FL_PWM", "FL_GATE", fp=R0805_HAND, dnp=True),
+    R("R74", "100k", "FL_GATE", "GND", fp=R0805_HAND, dnp=True),
+    dict(ref="Q70", lib="Device:Q_NMOS_GSD", value="AO3400A", mpn="AO3400A", fp=SOT23_HAND, dnp=True,
+         nets={"1": "FL_GATE", "2": "GND", "3": "FL_LED_K"}),
+    R("R75", "330R", "VSYS", "FL_LED_A", fp=R0805_HAND, dnp=True),
+    dict(ref="J64", lib="Connector_Generic:Conn_01x02", value="FRONT LIGHT", mpn="S2B-PH-SM4-TB(LF)(SN)", dnp=True,
+         fp="Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", nets={"1": "FL_LED_A", "2": "FL_LED_K"}),
     # Expansion: Qwiic / STEMMA QT pin order (1 GND, 2 3V3, 3 SDA, 4 SCL) on I2C4, e.g. for an airspeed sensor
     dict(ref="J63", lib="Connector_Generic:Conn_01x04", value="I2C EXP (Qwiic)",
          fp="Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal", mpn="SM04B-SRSS-TB",
@@ -395,17 +462,18 @@ IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys, 
     dict(ref="F1", lib="Device:Polyfuse_Small", value="PTC 100mA", fp="Fuse:Fuse_0603_1608Metric",
          nets={"1": "+3V3", "2": "+3V3_EXP"}),
     R("R70", "2.2k", "EXP_SDA", "+3V3"), R("R71", "2.2k", "EXP_SCL", "+3V3"),
-    # ESD on the outside-world lines of J62 and J63 (IEC 61000-4-2 / DO-160 section 25); VP also clamps the fused rail
+    # ESD on the outside-world lines of J63 (IEC 61000-4-2 / DO-160 section 25); VP also clamps the fused rail.
+    # I/O 1 and 2 are free since the camera / marker socket went.
     dict(ref="U14", lib="Power_Protection:SRV05-4", value="SRV05-4", mpn="SRV05-4", fp="Package_TO_SOT_SMD:SOT-23-6",
-         nets={"1": "CAM_SYNC_OUT", "2": "GND", "3": "MARKER_IN", "4": "EXP_SDA", "5": "+3V3_EXP", "6": "EXP_SCL"}),
+         nets={"1": "NC", "2": "GND", "3": "NC", "4": "EXP_SDA", "5": "+3V3_EXP", "6": "EXP_SCL"}),
 ], notes=[
-    "LCD: Sharp LS027B7DH01, 2.7 in, 400 x 240, reflective, -20 to +70 C. SPI write-only, LSB first, SCS active high, up to 1-2 MHz (LD-28305A table 6-3-1).",
-    "LCD VCOM: EXTMODE high, TIM15_CH1 toggles EXTCOMIN at 1-20 Hz, below the frame rate (remark 6-3). Logic from 3.3 V (VIH min 2.7 V).",
-    "LCD 5 V from a TPS61222 boost (4.82-5.13 V); the panel draws 50-350 uW. EN low would still leave 3.3 V on VOUT (body diode), so EN stays high.",
-    "LCD FPC: 9.5 mm wide, about 12.9 mm long, centred on the panel; it folds 180 deg under the glass (never toward the front polariser) into J61.",
-    "Keys: three Kailh Choc V1 tactile switches (3 mm travel, 1.5 mm to actuation, 50 gf) with printed caps, in SMD hotswap sockets on the back; the case front is the switch plate (13.8 mm square cut-outs). UP / DOWN use the MCU's internal pull-ups; debounce in firmware.",
-    "OK doubles as the power key (latch on the power sheet). While logging, any key is a marker; the external marker on J62 stays.",
-    "Marker input: 1k series, 10k pull-up, 100 nF (1 ms) against cable noise; EXTI15 on PA15, timestamped from TIM2.",
+    "LCD: Sharp LS032B7DD02, 3.16 in, 336 x 536 portrait, reflective, -20 to +70 C. SPI write-only, SCLK 1 MHz typ / 2 MHz max, SCS active high (LD-29205C p. 22).",
+    "LCD VCOM: EXTMODE high, TIM15_CH1 toggles EXTCOMIN at 1-10 Hz (LD-29205C p. 22). Logic from 3.3 V (high level 2.7-3.0 V min, p. 18).",
+    "LCD 5 V from a TPS61222 boost (4.82-5.13 V); panel 4.8-5.5 V, 30 uW hold / 250 uW updating (table 6-4). EN low would still leave 3.3 V on VOUT (body diode), so EN stays high.",
+    "LCD FPC: bend only 0.8-6.0 mm from the glass edge, inner radius 0.45 mm or more, never toward the front polariser, 3 bends at most (LD-29205C p. 39).",
+    "Keys: nine C&K KSC441G70SHLFS (IP67, 4 N, 0.75 mm travel). Cross and centre on their own EXTI lines, softkeys SK1/SK2 too, SK3 polled. Any key can be the in-flight marker; camera and marker otherwise over BLE.",
+    "Side power key SW9 also turns the logger on (latch on the power sheet).",
+    "Front-light option (R73-R75, Q70, J64): DNP. PWM on PB5 (TIM3_CH2). Fit by hand with the front light; set R75 for its LED.",
     "Expansion 3V3 goes through a 100 mA PTC so a shorted cable cannot pull down the logger.",
 ])
 

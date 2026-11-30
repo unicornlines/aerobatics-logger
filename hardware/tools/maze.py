@@ -15,7 +15,7 @@ import numpy as np, cv2, pcbnew
 RES = 0.05                       # mm per cell
 MM = pcbnew.FromMM
 W_TR, CLR, V_D = 0.15, 0.15, 0.5
-RF = {"GNSS_RF_IN", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
+RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
 board = pcbnew.LoadBoard(sys.argv[1])

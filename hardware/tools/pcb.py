@@ -71,13 +71,13 @@ at("U5", MX, MY)
 at("C24", MX - 6.9, 2.0, 0); at("C25", MX - 4.1, 2.0, 0); at("R20", MX - 1.1, 2.0, 0)   # top: pins 99/100, BOOT0 (94)
 at("C22", MX + 9.5, 7.0, 90); at("C26", MX + 10.9, 9.6, 90)                            # right: pins 74/75, VCAP 73
 at("C27", MX + 10.1, 18.0, 90); at("C23", MX + 10.1, 21.0, 90)                         # VCAP 48, pins 49/50
-XTX = 17.3                                                                              # crystal column at pins 8/9, 12/13
-at("C32", XTX, 6.9, 0); at("Y2", XTX, 9.0, 90); at("C33", XTX, 11.1, 0)
-at("Y1", XTX, 14.4, 90); at("C30", 20.3, 13.2, 90); at("C31", 20.3, 15.6, 90)
-at("C29", 20.3, 7.6, 90); at("C20", 20.3, 10.4, 90); at("C21", 20.3, 18.4, 90)        # NRST, pins 10/11, 19/20
-at("FB1", 16.3, 18.8, 90); at("C10", 17.9, 18.8, 90); at("C11", 17.9, 21.2, 90); at("C28", 19.2, 21.2, 90)   # VDDA
-# --- IMU between the NEO and J61, near the board's middle
-at("U6", CX - 6.6, YE - 5.6, 0); at("C40", CX - 7.8, YE - 2.6, 90); at("C41", CX - 5.8, YE - 2.6, 90)
+XTX = 19.9                                                                              # crystal column at pins 8/9, 12/13
+at("C32", XTX, 3.9, 0); at("Y2", XTX, 6.0, 0); at("C33", XTX, 7.9, 0)
+at("C30", XTX, 9.0, 0); at("Y1", XTX, 11.8, 90); at("C31", XTX, 14.6, 0); at("C20", XTX, 15.9, 0)   # pins 10/11
+at("C10", 18.9, 18.6, 90); at("FB1", 20.6, 18.6, 90); at("C11", 18.9, 21.2, 90); at("C28", 20.6, 21.0, 0)   # VDDA
+at("C29", 22.6, 12.6, 90, "B"); at("C21", 22.6, 15.4, 90, "B")                         # NRST, pins 19/20: behind
+# --- IMU below the NEO, near the board's middle
+at("U6", 14.5, 29.6, 0); at("C40", 13.0, 32.6, 90); at("C41", 15.0, 32.6, 90)
 
 # --- 3.3 V buck (front, right of the MCU, under the display) ---------------------------------------------------------------
 at("C5", 45.0, 9.0, 0); at("C6", 45.0, 11.4, 0)                                         # VSYS in
@@ -88,22 +88,25 @@ row(["C7", "R7", "R8"], 42.0, 12.3, 0, 1.95, 90)
 # --- GNSS (front, left, under the display) --------------------------------------------------------------------------------
 # NEO-F10N with RF_IN (pin 11) at its bottom-left; the RF switch, DC blocks and the internal antenna's U.FL in the strip
 # between the module and the softkeys; the SMA line runs down the left edge to J50. RF lines: 50 ohm GCPWG on F.Cu.
-NEO = (7.9, 18.6)
+# The RF_IN pad (pin 11) faces the left edge with 2.9 mm to spare, so the line leaves it outward and turns down, as in
+# u-blox's layout (IM R04 fig. 14, p. 54).
+NEO = (9.9, 18.6)
 at("U10", *NEO, 0)
-at("FB2", 9.0, 8.9, 0); at("C50", 12.1, 8.9, 0); at("C51", 14.6, 8.9, 0)               # VCC filter above the module
-at("U18", 2.4, 30.6, 90)                                   # SKY13351: INPUT top, OUTPUT1 (SMA) bottom-left, OUTPUT2 bottom-right
-at("C59", 2.4, 28.5, 90)                                   # DC block NEO -> switch INPUT
-at("C58", 4.4, 28.6, 90); at("C151", 5.6, 28.6, 90)        # control-line RF bypass
-at("C55", 2.05, 32.8, 90)                                  # DC block switch OUTPUT1 -> SMA
-at("C54", 4.6, 31.1, 0)                                    # DC block switch OUTPUT2 -> internal antenna
+at("FB2", 11.0, 8.9, 0); at("C50", 14.1, 8.9, 0); at("C51", 16.6, 8.9, 0)              # VCC filter above the module
+SWX, SWY = 2.2, 30.4
+at("U18", SWX, SWY, 90)                                    # SKY13351: INPUT top, OUTPUT1 (SMA) bottom-left, OUTPUT2 bottom-right
+at("C59", SWX, 28.0, 270)                                  # DC block NEO -> switch INPUT
+at("C58", 1.3, 32.3, 90, "B"); at("C151", 3.4, 32.6, 90, "B")  # control-line RF bypass, at the control vias
+at("C55", 1.85, 32.4, 270)                                 # DC block switch OUTPUT1 -> SMA
+at("C54", 4.1, 31.1, 0)                                    # DC block switch OUTPUT2 -> internal antenna
 at("J51", 9.0, 31.6, 0)                                    # U.FL to the internal antenna (cable to the case top)
-at("L51", 6.4, 33.0, 90); at("C150", 4.6, 33.6, 0)         # internal antenna bias tee
+at("L51", 6.0, 32.6, 90); at("C150", 5.2, 34.0, 180)         # internal antenna bias tee
 # SMA branch: edge SMA at the bottom-left corner (all plug connectors on the bottom edge). The RF line runs down the
 # left edge (x ~2) and turns in above the jack, where its bias tee and ESD sit; the switched feed and the current
 # sense in the left column between the environmental chamber and the jack.
 SMA_X = 6.0
 at("J50", SMA_X, H - 2.1, 0)
-at("D50", 3.6, H - 6.6, 0); at("L50", 7.8, H - 5.4, 0); at("C52", 7.0, H - 7.6, 90); at("FB51", 9.0, H - 7.6, 90)
+at("D50", 2.9, H - 6.8, 0); at("L50", 7.0, H - 5.2, 180); at("C52", 8.6, H - 6.6, 90); at("FB51", 9.6, H - 7.6, 90)
 at("R50", 8.4, YC - 0.6, 90); at("R51", 5.0, YC - 2.6, 90); at("C56", 5.0, YC + 0.4, 90)
 at("Q50", 6.0, YC + 4.6, 0); at("R54", 9.0, YC + 4.6, 90)
 at("U19", 6.0, YC + 8.8, 90); at("R52", 9.0, YC + 7.6, 90); at("C57", 9.0, YC + 9.8, 90)
@@ -184,9 +187,9 @@ row(["R1", "R2", "R3", "C1", "R108", "R109", "C108"], 35.0, YS + 20.6, 0, 1.2, 0
 
 # GNSS antenna switch control and the internal antenna's switched, current-limited supply: back, under the module
 # (clear of the U.FL's all-layer keep-out)
-row(["Q51", "Q53", "Q55", "Q54"], 2.9, 23.2, 4.1, 0, 0, "B")
-row(["Q52", "Q56"], 2.9, 27.0, 4.1, 0, 0, "B")
-row(["R53", "R59", "R55", "R56", "R57", "R58"], 10.0, 27.0, 1.4, 0, 90, "B")
+row(["Q51", "Q53", "Q55", "Q54"], 6.4, 22.6, 4.1, 0, 0, "B")      # clear of the vias round the NEO's RF_IN pad
+row(["Q52", "Q56"], 6.4, 26.4, 4.1, 0, 0, "B")
+row(["R53", "R59", "R55", "R56", "R57", "R58"], 13.6, 26.4, 1.4, 0, 90, "B")
 
 # MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land in the part-free
 # FPC strip on the front), mic clock resistor at PB0, SAFEBOOT pad
@@ -199,7 +202,7 @@ at("J63", 44.0, YC - 3.4, 90, "B")
 at("U14", 38.6, YC - 2.4, 90, "B"); row(["F1", "R70", "R71"], 38.4, YC + 1.0, 0, 1.3, 0, "B")
 
 # Front-light option (DNP, hand-fitted): back, left, 0805 / SOT-23 with room for the iron round them
-at("J64", 5.4, 37.0, 90, "B")
+at("J64", 5.4, 38.6, 90, "B")
 at("Q70", 15.8, 34.0, 0, "B"); at("R73", 15.8, 37.2, 0, "B"); at("R74", 15.8, 39.6, 0, "B"); at("R75", 15.8, 42.0, 0, "B")
 
 def set_model(f, name, rz):
@@ -285,13 +288,33 @@ HOLE_KEEPOUT = 7.0             # mm: hole pad diameter, so parts, tracks and via
 #   RF_TRACKS (net, points, width) on F.Cu; TRACKS (net, points, side, width); HAND_VIAS (net, x, y);
 #   FANOUT (ref, pad or net, dx, dy) -> GND via at pad + (dx, dy); FANOUT_INWARD / FANOUT_AXIAL; PREROUTE pad-to-pad.
 RF_NETS = ["GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"]
-RF_TRACKS = []
-TRACKS = []
-HAND_VIAS = []
-FANOUT = []
-FANOUT_INWARD = []
-FANOUT_AXIAL = []
-PREROUTE = []
+# GNSS RF, board coordinates: (net, points, width). 50 ohm GCPWG on F.Cu over In1 (0.34 mm, 0.45 mm gaps); 0.2 mm only
+# where the lines meet the 0.35 mm-pitch switch. NEO RF_IN leaves outward and turns down (u-blox IM R04 fig. 14),
+# the SMA line runs down the left edge and turns in above the jack.
+RF_TRACKS = [
+    ("GNSS_RF_IN", [(3.9, 24.5), (2.6, 24.5), (2.2, 24.9), (2.2, 27.52)], 0.34),
+    ("ANT_COM", [(2.2, 28.48), (2.2, 29.2)], 0.34), ("ANT_COM", [(2.2, 29.2), (2.2, 29.915)], 0.2),
+    ("ANT_EXT_SW", [(1.85, 30.885), (1.85, 31.92)], 0.2),
+    ("GNSS_EXT_RF", [(1.85, 32.88), (1.85, 72.4), (2.25, 72.8), (5.6, 72.8), (6.0, 73.2), (6.0, 74.6)], 0.34),
+    ("GNSS_EXT_RF", [(1.85, 71.2), (2.415, 71.2)], 0.3), ("GNSS_EXT_RF", [(6.0, 72.8), (6.515, 72.8)], 0.3),
+    ("ANT_INT_SW", [(2.55, 30.885), (2.55, 31.1), (2.9, 31.1)], 0.2), ("ANT_INT_SW", [(2.9, 31.1), (3.62, 31.1)], 0.34),
+    ("ANT_INT", [(4.58, 31.1), (5.08, 31.6), (7.95, 31.6)], 0.34), ("ANT_INT", [(6.0, 31.6), (6.0, 32.115)], 0.25),
+]
+# Switch control and ground: control lines to vias (bypass caps and the logic sit on the back), the switch's ground
+# strip out to a via on each side; GND vias right beside the NEO's RF_IN pad (pins 10 and 12).
+TRACKS = [("ANT_SEL", [(1.85, 29.915), (1.4, 29.915), (1.0, 29.515), (1.0, 29.3)], "F", 0.15),
+          ("ANT_SEL_N", [(2.55, 29.915), (3.0, 29.915), (3.4, 29.515), (3.4, 29.3)], "F", 0.15),
+          ("GND", [(1.6, 30.4), (0.9, 30.4)], "F", 0.15), ("GND", [(2.8, 30.4), (3.6, 30.4)], "F", 0.15),
+          ("GND", [(3.0, 23.4), (2.4, 23.4)], "F", 0.2), ("GND", [(3.9, 25.6), (4.0, 26.6)], "F", 0.2)]
+HAND_VIAS = [("ANT_SEL", 1.0, 29.3), ("ANT_SEL_N", 3.4, 29.3), ("GND", 0.9, 30.4), ("GND", 3.6, 30.35),
+             ("GND", 2.4, 23.4), ("GND", 4.0, 26.6)]
+# Hand fanouts, locked before autorouting: (ref, pad or net, dx, dy) -> via at pad + (dx, dy) mm. Crystal load caps get
+# their GND via on the far side from the crystal; corner balls and boxed-in ground pins get theirs straight out.
+FANOUT = [("U9", "C3", 0.55, 0.55), ("C30", "GND", 0.0, -0.95), ("C31", "GND", 0.0, 0.95),
+          ("U6", "6", 0.0, 0.9), ("U7", "9", 0.75, 0.0)]
+FANOUT_INWARD = ["U5"]
+FANOUT_AXIAL = [("U10", "24", -1)]
+PREROUTE = [("U16", "1", "U16", "6", "F", 0.25)]   # LCD boost: VIN and EN tied straight across the package
 PREROUTE_PATH = []
 
 # 3D models that KiCad 7 doesn't ship or ships turned the wrong way, from kicad/3d/: ref -> (file, rotation about z).

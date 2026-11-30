@@ -6,7 +6,7 @@ Nets are joined with global labels; unused pins get a no-connect flag.
 
 Run:  python3 gen.py   (writes ../kicad/*.kicad_sch)
 """
-import os, uuid, hashlib
+import os, uuid, hashlib, textwrap
 from sexpr import Sym, dump, find, first, fmt
 from libs import symbol, pins
 import design
@@ -123,11 +123,17 @@ def build_sheet(sheet, root_uuid, sheet_uuid, page):
                               font(justify=just), [Sym("uuid"), tag],
                               [Sym("property"), "Intersheetrefs", "${INTERSHEET_REFS}",
                                [Sym("at"), sx, sy, 0], font(hide=True)]])
-    for i, note in enumerate(sheet.get("notes", [])):
-        items.append([Sym("text"), note, [Sym("at"), 20, PAPER_H - 40 + i * 5, 0],
+    # Notes: wrapped to stay left of the title block (about 110 mm wide at the bottom right), stacked up from the bottom.
+    lines = []
+    for note in sheet.get("notes", []):
+        w = textwrap.wrap(note, width=int((PAPER_W - 150) / 1.1))
+        lines += [w[0]] + ["    " + x for x in w[1:]]
+    ny = PAPER_H - 14 - 4.5 * len(lines)
+    for i, line in enumerate(lines):
+        items.append([Sym("text"), line, [Sym("at"), 20, ny + i * 4.5, 0],
                       font(justify="left"), [Sym("uuid"), uid(sheet["file"], "note", str(i))]])
-    if y0 + row_h > PAPER_H - 45:
-        raise SystemExit(f"sheet {sheet['file']} overflows {sheet.get('paper', 'A3')}: {y0 + row_h:.0f} mm")
+    if y0 + row_h > ny - 5:
+        raise SystemExit(f"sheet {sheet['file']} overflows {sheet.get('paper', 'A3')}: {y0 + row_h:.0f} mm, notes from {ny:.0f} mm")
     return lib_syms, items
 
 

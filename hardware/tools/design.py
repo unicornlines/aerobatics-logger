@@ -483,7 +483,10 @@ IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys, 
 
 # ---------------------------------------------------------------- radio
 RADIO = dict(file="radio.kicad_sch", title="Radio: ESP32-C6 (Wi-Fi 6, BLE 5)", parts=[
-    dict(ref="U11", lib="logger:ESP32-C6-MINI-1", value="ESP32-C6-MINI-1-N4", fp="logger:ESP32-C6-MINI-1",
+    # ESP32-C6-MINI-1U (owner, 2026-11-30): the MINI-1 with an MHF III (W.FL) connector instead of the PCB antenna, so
+    # the 2.4 GHz antenna sits in the top of the case, away from the hand, the cell and the keys, and no board edge has
+    # to stay free for it (all plug connectors go to the bottom edge). Same pins and land pattern as the MINI-1.
+    dict(ref="U11", lib="logger:ESP32-C6-MINI-1U", value="ESP32-C6-MINI-1U-N4", mpn="ESP32-C6-MINI-1U-N4", fp="logger:ESP32-C6-MINI-1U",
          nets={"3": "+3V3", "8": "RADIO_EN", "23": "RADIO_BOOT", "22": "RADIO_IO8", "20": "RADIO_IO15",
                "31": "RADIO_TXD_ESP", "30": "RADIO_RXD", "18": "RADIO_USB_DM", "17": "RADIO_USB_DP",
                "15": "SPI4_SCK", "16": "SPI4_MOSI", "5": "RADIO_MISO", "24": "RADIO_CS", "25": "RADIO_IRQ",
@@ -503,11 +506,11 @@ RADIO = dict(file="radio.kicad_sch", title="Radio: ESP32-C6 (Wi-Fi 6, BLE 5)", p
     dict(ref="TP81", lib="Connector:TestPoint", value="USB_D+", fp="TestPoint:TestPoint_Pad_D1.0mm",
          nets={"1": "RADIO_USB_DP"}),
 ], notes=[
-    "ESP32-C6-MINI-1 pin table: Espressif datasheet v1.5, table 3-1. Footprint from Espressif's KiCad library.",
+    "ESP32-C6-MINI-1U pin table: Espressif datasheet v1.5, table 3-1 (same as the MINI-1). Footprint from Espressif's KiCad library.",
     "EN is pulled low: the radio stays off until the MCU turns it on (through R84). Set RADIO_BOOT high before EN rises and hold it 3 ms.",
     "Strapping: IO9 high = boot from flash; the MCU pulls RADIO_BOOT low with EN to enter the UART bootloader.",
     "IO8 must be high for download mode; IO15 must not float. Data: SPI slave on SPI4 (up to 40 MHz).",
-    "Peak TX current about 0.38 A from +3V3. Antenna over the board edge, no copper under it; case wall there must be plastic.",
+    "Peak TX current about 0.38 A from +3V3. External 2.4 GHz antenna on the module's MHF III connector, in the top of the case (a few cm from the GNSS antenna). Espressif's RF certificate covers its own monopole up to 2.33 dBi (data sheet v1.5).",
     "USB_D-/D+ test pads: USB-Serial-JTAG for bench debugging of the radio firmware.",
 ])
 

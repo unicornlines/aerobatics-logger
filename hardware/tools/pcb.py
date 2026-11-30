@@ -98,58 +98,58 @@ at("C55", 2.05, 32.8, 90)                                  # DC block switch OUT
 at("C54", 4.6, 31.1, 0)                                    # DC block switch OUTPUT2 -> internal antenna
 at("J51", 9.0, 31.6, 0)                                    # U.FL to the internal antenna (cable to the case top)
 at("L51", 6.4, 33.0, 90); at("C150", 4.6, 33.6, 0)         # internal antenna bias tee
-# SMA branch: edge SMA on the left edge below SK1; its bias tee and ESD where the RF line turns in, the switched feed
-# and current sense in the cross's upper-left corner
-SMA_Y = YS + 10.0
-at("J50", 2.1, SMA_Y, 270)
-at("D50", 3.3, YS + 4.1, 0); at("L50", 3.3, YS + 5.2, 0); at("C52", 5.6, YS + 5.2, 0); at("FB51", 7.6, YS + 5.2, 0)
-at("R50", 12.6, YS + 5.4, 0)
-at("Q50", 8.9, YS + 9.2, 0); at("R54", 11.6, YS + 9.2, 90); at("R51", 14.2, YS + 8.6, 0)
-at("U19", 14.8, YS + 11.6, 0); at("C56", 11.6, YS + 12.0, 90)
-at("R52", 9.0, YS + 12.2, 90); at("C57", 10.2, YS + 12.2, 90)
+# SMA branch: edge SMA at the bottom-left corner (all plug connectors on the bottom edge). The RF line runs down the
+# left edge (x ~2) and turns in above the jack, where its bias tee and ESD sit; the switched feed and the current
+# sense in the left column between the environmental chamber and the jack.
+SMA_X = 6.0
+at("J50", SMA_X, H - 2.1, 0)
+at("D50", 3.6, H - 6.6, 0); at("L50", 7.8, H - 5.4, 0); at("C52", 7.0, H - 7.6, 90); at("FB51", 9.0, H - 7.6, 90)
+at("R50", 8.4, YC - 0.6, 90); at("R51", 5.0, YC - 2.6, 90); at("C56", 5.0, YC + 0.4, 90)
+at("Q50", 6.0, YC + 4.6, 0); at("R54", 9.0, YC + 4.6, 90)
+at("U19", 6.0, YC + 8.8, 90); at("R52", 9.0, YC + 7.6, 90); at("C57", 9.0, YC + 9.8, 90)
 
-# --- Left edge, key region: SMA (above), USB-C (below), environmental chamber (bottom) ----------------------------------
-USB_Y = YC + 0.2
-at("J1", 4.5, USB_Y, 270)                                  # GCT USB4730: plug from the left edge
-# Environmental chamber at the left edge (nothing else within 1.2 mm): the case walls it off and vents it through the
-# left side wall. SHT40 on a copper-free island (no pour on any layer, thin traces), mic beside it.
-at("U17", 2.6, 66.0, 0); at("C49", 2.6, 68.4, 0)
-at("MK1", 6.8, 67.6, 90); at("C53", 3.6, 69.6, 0)
-SHT_ISLAND = (1.1, 64.8, 4.1, 67.2)
-CHAMBER = (0.5, 64.4, 9.6, 70.4)
+# --- Bottom edge: SMA (left), microSD (centre, on the back), USB-C (right): every plug connector in one wall -----------
+USB_X = 40.7
+at("J1", USB_X, H - 4.5, 0)                                # GCT USB4730: plug from the bottom edge
+# Environmental chamber at the left edge under SK1 (nothing else within 1.2 mm): the case walls it off and vents it
+# through the left side wall. SHT40 on a copper-free island (no pour on any layer, thin traces), mic beside it. The
+# SMA's RF line runs under the chamber along the edge (x ~2), outside the island.
+at("U17", 5.6, 45.0, 0); at("C49", 8.6, 45.0, 90)
+at("MK1", 6.4, 48.3, 0); at("C53", 9.6, 48.3, 90)
+SHT_ISLAND = (4.0, 43.8, 7.2, 46.2)
+CHAMBER = (0.5, 42.6, 10.3, 50.6)
 
 # --- Right edge, key region: power key (above), barometer with its seal ring, magnetometer -----------------------------
 # Barometer: the case seals a hood onto the front round it (cockpit air, or a hose to the static port), so the front
 # keeps a part-free ring of 1.8 mm round its courtyard; its caps sit just outside.
-BARO = (42.0, YC + 2.0)
+BARO = (42.0, YC + 0.6)
 at("U7", *BARO, 0)
-at("C42", BARO[0] - 0.8, BARO[1] + 4.3, 90); at("C43", BARO[0] + 0.6, BARO[1] + 4.3, 90)
+at("C42", BARO[0] + 4.7, BARO[1] - 1.4, 90); at("C43", BARO[0] + 4.7, BARO[1] + 1.0, 90)
 # Magnetometer: in the cross's lower-right corner, far from the buck, the inductors, the cell and its currents, and the
 # front-light lines; its 1.8 V LDO and the I2C pull-ups beside it
-at("U9", 34.0, YC + 10.6, 0)
-at("C46", 32.0, YC + 12.6, 0); at("C47", 34.4, YC + 12.6, 0); at("C48", 35.9, YC + 10.6, 90)
-at("U8", 38.6, YC + 8.6, 90); at("C44", 38.6, YC + 5.4, 0); at("C45", 41.2, YC + 11.0, 90)
-row(["R40", "R41"], 31.6, YC + 8.0, 1.6, 0, 90)
+at("U9", 33.0, YC + 9.2, 0)
+at("C46", 31.4, YC + 11.4, 0); at("C47", 33.6, YC + 11.4, 0); at("C48", 35.0, YC + 8.8, 90)
+at("U8", 38.0, YC + 9.0, 90)
+row(["C44", "C45", "R40", "R41"], 38.4, YC + 8.0, 0, 1.6, 0, "B")                       # LDO caps and I2C pull-ups behind it
 # Status and charge LEDs in the cross's upper-right corner (visible through the case face)
 at("D21", 33.0, YS + 6.0, 0); at("R22", 33.0, YS + 7.8, 0)
 at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
-# RTC / GNSS backup supercap (5.4 mm tall): front, cross's lower-left corner
-at("C34", 14.1, YC + 10.4, 90)
+# RTC / GNSS backup supercap (5.4 mm tall): front, cross's upper-left corner
+at("C34", 14.1, YC - 11.4, 90)
 
 # ------------------------------------------------------------------------------------------------------------ the back
-# Radio: ESP32-C6-MINI-1 on the back, centred on the bottom edge, antenna end flush with it (copper keep-out on every
-# layer under the antenna, from its footprint). Nothing metal over it: the DOWN key ends 0.9 mm above the keep-out,
-# the case keeps the cell, screws and plates off it.
-at("U11", CX, H - 8.53, 0, "B")
-at("C80", 15.4, 63.0, 90, "B"); row(["C81", "R80", "C82", "R84"], 15.4, 65.8, 0, 1.9, 90, "B")
-row(["R83", "R82", "R81"], 32.6, 62.4, 0, 1.5, 0, "B"); at("R85", 32.6, 67.4, 0, "B")
-row(["TP81", "TP80"], 20.8, 57.6, 2.4, 0, 0, "B")
-at("D20", 11.4, 66.6, 90, "B"); at("R21", 11.4, 69.6, 90, "B")                          # backup cap charge diode and 1k
+# Radio: ESP32-C6-MINI-1U on the back, right (no edge needed: its 2.4 GHz antenna sits in the top of the case on the
+# module's MHF III connector)
+at("U11", 39.6, YS + 3.6, 0, "B")
+at("C80", 30.8, YS + 0.4, 90, "B"); row(["C81", "R80", "C82", "R84"], 30.8, YS + 3.4, 0, 1.9, 90, "B")
+row(["R83", "R82", "R81"], 37.4, YS + 11.4, 1.5, 0, 90, "B"); at("R85", 42.4, YS + 11.4, 90, "B")
+row(["TP81", "TP80"], 44.6, YS + 11.6, 2.0, 0, 0, "B")
+at("D20", 12.0, 46.0, 90, "B"); at("R21", 12.0, 49.0, 90, "B")                          # backup cap charge diode and 1k
 
-# microSD: back, right edge, card in through the right side wall (the case puts a sealed door over it)
-at("J60", W - 9.0, YS + 3.0, 270, "B")
-row(["R60", "R61", "R62", "R63", "R64", "R65"], 28.8, YS - 3.4, 0, 1.5, 0, "B")
-at("C60", 26.2, YS + 0.2, 90, "B"); at("C61", 26.6, YS - 2.8, 0, "B")
+# microSD: back, centred on the bottom edge, card in through the bottom wall (the case puts a sealed door over it)
+at("J60", CX + 1.2, H - 9.0, 180, "B")
+row(["R60", "R61", "R62", "R63", "R64", "R65"], 13.4, 55.6, 0, 1.25, 0, "B")
+at("C60", 10.6, 57.6, 90, "B"); at("C61", 10.6, 60.6, 90, "B")
 
 # Log flash: back, under the MCU's OCTOSPI corner (pins 36-41 and 58-60), its decoupling and pull-ups below it
 at("U12", MX + 3.5, MY + 4.2, 0, "B")
@@ -178,9 +178,9 @@ at("U4", 43.4, 18.2, 90, "B"); row(["C12", "C13"], 46.6, 17.2, 0, 2.0, 90, "B")
 row(["R10", "R11", "R12"], 40.2, 16.8, 0, 1.4, 0, "B")
 row(["R106", "R107", "C107", "R9"], 40.2, 22.6, 1.5, 0, 90, "B")
 
-# USB-C protection, CC pull-downs and CC sense: back, behind the receptacle (clear of its shell slots at x 1-5)
-at("U1", 9.6, USB_Y - 2.4, 90, "B"); at("D1", 9.6, USB_Y + 2.6, 90, "B")
-row(["R1", "R2", "R3", "C1", "R108", "R109", "C108"], 12.8, USB_Y - 4.8, 0, 1.2, 0, "B")
+# USB-C protection, CC pull-downs and CC sense: back, behind the receptacle (clear of its shell slots)
+at("U1", 35.0, YS + 12.4, 90, "B"); at("D1", 35.0, YS + 17.2, 90, "B")
+row(["R1", "R2", "R3", "C1", "R108", "R109", "C108"], 35.0, YS + 20.6, 0, 1.2, 0, "B")
 
 # GNSS antenna switch control and the internal antenna's switched, current-limited supply: back, under the module
 # (clear of the U.FL's all-layer keep-out)
@@ -194,9 +194,9 @@ at("J20", CX, 31.2, 0, "B")
 at("R42", 26.6, 23.6, 0, "B")
 at("TP50", 1.8, 9.2, 0, "B")
 
-# Qwiic socket (cable inside the case) with its PTC, pull-ups and ESD: back, right, below the microSD
-at("J63", 42.6, 62.0, 90, "B")
-row(["F1", "R70", "R71"], 37.2, 57.8, 0, 1.5, 0, "B"); at("U14", 37.2, 63.8, 90, "B")
+# Qwiic socket (cable inside the case) with its PTC, pull-ups and ESD: back, right, below the radio
+at("J63", 44.0, YC - 3.4, 90, "B")
+at("U14", 38.6, YC - 2.4, 90, "B"); row(["F1", "R70", "R71"], 38.4, YC + 1.0, 0, 1.3, 0, "B")
 
 # Front-light option (DNP, hand-fitted): back, left, 0805 / SOT-23 with room for the iron round them
 at("J64", 5.4, 37.0, 90, "B")
@@ -276,7 +276,9 @@ def zone(board, net, layer, inset=0.3):
 
 
 # ------------------------------------------------------------------------------------------------ holes, hand copper
-HOLES = [(4.0, 4.0), (W - 4.0, 4.0), (4.0, H - 4.0), (W - 4.0, H - 4.0)]   # board coordinates
+# Top corners; the bottom pair moved in, since the bottom edge carries the plug connectors: one in the cross's lower-left
+# corner, one at the right edge above the USB-C.
+HOLES = [(4.0, 4.0), (W - 4.0, 4.0), (13.8, YC + 10.4), (W - 4.0, YC + 8.0)]   # board coordinates
 HOLE_KEEPOUT = 7.0             # mm: hole pad diameter, so parts, tracks and vias stay off it on every layer; the case bosses clamp here
 
 # Hand copper, locked before autorouting (filled in for the routing step; empty for the floor plan):
@@ -308,10 +310,10 @@ LABELS = [
     ("UP", CX + 4.4, YC - ARM - 2.8, 0, 0.8, "F"), ("DOWN", CX + 5.0, YC + ARM + 2.8, 0, 0.8, "F"),
     ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK", CX + 4.4, YC + 2.8, 0, 0.8, "F"),
     ("POWER", W - 3.5, YC - 2.0, 0, 0.8, "F"),
-    ("USB", 9.0, USB_Y + 5.4, 0, 0.8, "F"), ("GNSS EXT", 6.8, SMA_Y + 3.8, 0, 0.7, "F"), ("GNSS INT", 9.2, 28.4, 0, 0.7, "F"),
+    ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS EXT", SMA_X + 7.6, H - 1.4, 0, 0.7, "F"), ("GNSS INT", 9.2, 28.4, 0, 0.7, "F"),
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
-    ("BAT 1S", 13.6, 11.2, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", W - 9.0, YS + 11.6, 0, 0.8, "B"),
-    ("I2C", W - 5.4, YC + 7.8, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
+    ("BAT 1S", 13.6, 11.2, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
+    ("I2C", 44.0, YC + 1.4, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
     ("INVENIAM VIAM AUT FACIAM", 21.0, 50.2, 0, 1.1, "B"), ("rev B  2026-11", 21.0, 51.8, 0, 0.9, "B"),
     ("PER PERFECTIONEM AD FELICITATEM", 22.0, 53.2, 0, 0.7, "B", True),
 ]
@@ -334,7 +336,7 @@ def tidy_refs(f, ref):
 
 def drawings(board):
     """Dwgs.User (for the case design): the display module, its active area, the FPC and its fold zone, the key caps,
-    the power-key lever and the radio antenna's metal-free zone."""
+    the power-key lever, the environmental chamber and the baro seal ring."""
     def seg(a, b):
         sh = pcbnew.PCB_SHAPE(board); sh.SetShape(pcbnew.SHAPE_T_SEGMENT); sh.SetLayer(pcbnew.Dwgs_User); sh.SetWidth(MM(0.1))
         sh.SetStart(pcbnew.VECTOR2I(MM(OX + a[0]), MM(OY + a[1]))); sh.SetEnd(pcbnew.VECTOR2I(MM(OX + b[0]), MM(OY + b[1])))
@@ -369,8 +371,6 @@ def drawings(board):
     circle(CX, YC, 5.5)                                                                       # 11 mm centre cap (OK)
     rect(W - 0.0, YC - 9.5 - 4.0, W + 2.5, YC - 9.5 + 4.0)                                    # power-key button in the side wall
     note("POWER (side)", W + 1.2, YC - 9.5 - 5.0, 0.8)
-    rect(CX - 6.6, H - 5.63, CX + 6.6, H)                                                     # radio antenna: no metal over/under it
-    note("radio antenna: no metal", CX, H - 2.8, 0.8)
     x0, y0, x1, y1 = CHAMBER
     rect(x0, y0, x1, y1)
     note("env. chamber", (x0 + x1) / 2, y0 - 0.8, 0.6)

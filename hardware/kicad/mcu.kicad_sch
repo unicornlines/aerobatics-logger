@@ -2504,187 +2504,61 @@
             (effects
               (font
                 (size 1.27 1.27)))))))
-    (symbol "Device:D_Schottky"
-      (pin_numbers hide)
-      (pin_names
-        (offset 1.016) hide)
-      (in_bom yes)
-      (on_board yes)
-      (property "Reference" "D"
-        (at 0 2.54 0)
-        (effects
-          (font
-            (size 1.27 1.27))))
-      (property "Value" "D_Schottky"
-        (at 0 -2.54 0)
-        (effects
-          (font
-            (size 1.27 1.27))))
-      (property "Footprint" ""
-        (at 0 0 0)
-        (effects
-          (font
-            (size 1.27 1.27)) hide))
-      (property "Datasheet" "~"
-        (at 0 0 0)
-        (effects
-          (font
-            (size 1.27 1.27)) hide))
-      (property "ki_keywords" "diode Schottky"
-        (at 0 0 0)
-        (effects
-          (font
-            (size 1.27 1.27)) hide))
-      (property "ki_description" "Schottky diode"
-        (at 0 0 0)
-        (effects
-          (font
-            (size 1.27 1.27)) hide))
-      (property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
-        (at 0 0 0)
-        (effects
-          (font
-            (size 1.27 1.27)) hide))
-      (symbol "D_Schottky_0_1"
-        (polyline
-          (pts
-            (xy 1.27 0)
-            (xy -1.27 0))
-          (stroke
-            (width 0)
-            (type default))
-          (fill
-            (type none)))
-        (polyline
-          (pts
-            (xy 1.27 1.27)
-            (xy 1.27 -1.27)
-            (xy -1.27 0)
-            (xy 1.27 1.27))
-          (stroke
-            (width 0.254)
-            (type default))
-          (fill
-            (type none)))
-        (polyline
-          (pts
-            (xy -1.905 0.635)
-            (xy -1.905 1.27)
-            (xy -1.27 1.27)
-            (xy -1.27 -1.27)
-            (xy -0.635 -1.27)
-            (xy -0.635 -0.635))
-          (stroke
-            (width 0.254)
-            (type default))
-          (fill
-            (type none))))
-      (symbol "D_Schottky_1_1"
-        (pin passive line
-          (at -3.81 0 0)
-          (length 2.54)
-          (name "K"
-            (effects
-              (font
-                (size 1.27 1.27))))
-          (number "1"
-            (effects
-              (font
-                (size 1.27 1.27)))))
-        (pin passive line
-          (at 3.81 0 180)
-          (length 2.54)
-          (name "A"
-            (effects
-              (font
-                (size 1.27 1.27))))
-          (number "2"
-            (effects
-              (font
-                (size 1.27 1.27)))))))
-    (symbol "Device:C_Polarized"
-      (pin_numbers hide)
+    (symbol "Regulator_Linear:XC6206PxxxMR"
       (pin_names
         (offset 0.254))
       (in_bom yes)
       (on_board yes)
-      (property "Reference" "C"
-        (at 0.635 2.54 0)
+      (property "Reference" "U"
+        (at -3.81 3.175 0)
+        (effects
+          (font
+            (size 1.27 1.27))))
+      (property "Value" "XC6206PxxxMR"
+        (at 0 3.175 0)
         (effects
           (font
             (size 1.27 1.27))
           (justify left)))
-      (property "Value" "C_Polarized"
-        (at 0.635 -2.54 0)
+      (property "Footprint" "Package_TO_SOT_SMD:SOT-23-3"
+        (at 0 5.715 0)
         (effects
           (font
-            (size 1.27 1.27))
-          (justify left)))
-      (property "Footprint" ""
-        (at 0.9652 -3.81 0)
-        (effects
-          (font
-            (size 1.27 1.27)) hide))
-      (property "Datasheet" "~"
+            (size 1.27 1.27) italic) hide))
+      (property "Datasheet" "https://www.torexsemi.com/file/xc6206/XC6206.pdf"
         (at 0 0 0)
         (effects
           (font
             (size 1.27 1.27)) hide))
-      (property "ki_keywords" "cap capacitor"
+      (property "ki_keywords" "Torex LDO Voltage Regulator Fixed Positive"
         (at 0 0 0)
         (effects
           (font
             (size 1.27 1.27)) hide))
-      (property "ki_description" "Polarized capacitor"
+      (property "ki_description" "Positive 60-250mA Low Dropout Regulator, Fixed Output, SOT-23"
         (at 0 0 0)
         (effects
           (font
             (size 1.27 1.27)) hide))
-      (property "ki_fp_filters" "CP_*"
+      (property "ki_fp_filters" "SOT?23?3*"
         (at 0 0 0)
         (effects
           (font
             (size 1.27 1.27)) hide))
-      (symbol "C_Polarized_0_1"
+      (symbol "XC6206PxxxMR_0_1"
         (rectangle
-          (start -2.286 0.508)
-          (end 2.286 1.016)
+          (start -5.08 1.905)
+          (end 5.08 -5.08)
           (stroke
-            (width 0)
+            (width 0.254)
             (type default))
           (fill
-            (type none)))
-        (polyline
-          (pts
-            (xy -1.778 2.286)
-            (xy -0.762 2.286))
-          (stroke
-            (width 0)
-            (type default))
-          (fill
-            (type none)))
-        (polyline
-          (pts
-            (xy -1.27 2.794)
-            (xy -1.27 1.778))
-          (stroke
-            (width 0)
-            (type default))
-          (fill
-            (type none)))
-        (rectangle
-          (start 2.286 -0.508)
-          (end -2.286 -1.016)
-          (stroke
-            (width 0)
-            (type default))
-          (fill
-            (type outline))))
-      (symbol "C_Polarized_1_1"
-        (pin passive line
-          (at 0 3.81 270)
-          (length 2.794)
-          (name "~"
+            (type background))))
+      (symbol "XC6206PxxxMR_1_1"
+        (pin power_in line
+          (at 0 -7.62 90)
+          (length 2.54)
+          (name "GND"
             (effects
               (font
                 (size 1.27 1.27))))
@@ -2692,14 +2566,25 @@
             (effects
               (font
                 (size 1.27 1.27)))))
-        (pin passive line
-          (at 0 -3.81 90)
-          (length 2.794)
-          (name "~"
+        (pin power_out line
+          (at 7.62 0 180)
+          (length 2.54)
+          (name "VO"
             (effects
               (font
                 (size 1.27 1.27))))
           (number "2"
+            (effects
+              (font
+                (size 1.27 1.27)))))
+        (pin power_in line
+          (at -7.62 0 0)
+          (length 2.54)
+          (name "VI"
+            (effects
+              (font
+                (size 1.27 1.27))))
+          (number "3"
             (effects
               (font
                 (size 1.27 1.27)))))))
@@ -3410,20 +3295,9 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "ANT_SENSE"
-    (shape passive)
-    (at 93.98 142.24 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "32319d32-6fd7-7aee-14a9-6a5b583498d0")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 93.98 142.24 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 93.98 142.24)
+    (uuid "32319d32-6fd7-7aee-14a9-6a5b583498d0"))
   (global_label "RADIO_EN_MCU"
     (shape passive)
     (at 93.98 144.78 0)
@@ -4085,20 +3959,9 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "BTN_CENTRE"
-    (shape passive)
-    (at 93.98 152.4 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "c8d65f73-95a8-00c3-623f-7991acdb82be")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 93.98 152.4 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 93.98 152.4)
+    (uuid "c8d65f73-95a8-00c3-623f-7991acdb82be"))
   (global_label "BTN_SK3"
     (shape passive)
     (at 93.98 154.94 0)
@@ -4472,20 +4335,9 @@
   (no_connect
     (at 93.98 104.14)
     (uuid "7b1b9bbd-7bb2-4adf-3729-0e259dad3d0c"))
-  (global_label "FL_PWM"
-    (shape passive)
-    (at 93.98 106.68 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "e78850f8-bb57-a81e-5ab6-a169a0191b0b")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 93.98 106.68 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 93.98 106.68)
+    (uuid "e78850f8-bb57-a81e-5ab6-a169a0191b0b"))
   (global_label "I2C1_SCL"
     (shape passive)
     (at 93.98 109.22 0)
@@ -4528,62 +4380,18 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "EXP_SCL"
-    (shape passive)
-    (at 93.98 114.3 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "4e883c67-1ff7-fe4c-aa5b-a5f51506badb")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 93.98 114.3 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
-  (global_label "EXP_SDA"
-    (shape passive)
-    (at 93.98 116.84 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "9a63c1e9-1add-a941-1ec2-649daab67e68")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 93.98 116.84 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
-  (global_label "ANT_PWR_N"
-    (shape passive)
-    (at 43.18 73.66 180)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify right))
-    (uuid "b9c319a0-60ef-26c1-bd9b-9bfbcd0fc473")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 43.18 73.66 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
-  (global_label "ANT_SEL"
-    (shape passive)
-    (at 43.18 76.2 180)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify right))
-    (uuid "90dedc70-fa96-8dc3-fa27-388baee86510")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 43.18 76.2 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 93.98 114.3)
+    (uuid "4e883c67-1ff7-fe4c-aa5b-a5f51506badb"))
+  (no_connect
+    (at 93.98 116.84)
+    (uuid "9a63c1e9-1add-a941-1ec2-649daab67e68"))
+  (no_connect
+    (at 43.18 73.66)
+    (uuid "b9c319a0-60ef-26c1-bd9b-9bfbcd0fc473"))
+  (no_connect
+    (at 43.18 76.2)
+    (uuid "90dedc70-fa96-8dc3-fa27-388baee86510"))
   (symbol
     (lib_id "Device:C")
     (at 124.46 48.26 0)
@@ -5790,240 +5598,262 @@
         (font
           (size 1.27 1.27)) hide)))
   (symbol
-    (lib_id "Device:D_Schottky")
-    (at 401.32 38.1 0)
+    (lib_id "Regulator_Linear:XC6206PxxxMR")
+    (at 403.86 43.18 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "1fa58b69-20d6-217f-b8f3-0cfa17309858")
-    (property "Reference" "D20"
-      (at 406.63 36.6 0)
+    (uuid "b66ab94f-7048-f281-b8e2-f7321fad5644")
+    (property "Reference" "U20"
+      (at 412.98 41.68 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "BAT54J"
-      (at 406.63 39.1 0)
+    (property "Value" "XC6206P332MR"
+      (at 412.98 44.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Footprint" "Diode_SMD:D_SOD-323F"
-      (at 401.32 38.1 0)
+    (property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+      (at 403.86 43.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 401.32 38.1 0)
+      (at 403.86 43.18 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left) hide))
+    (property "MPN" "XC6206P332MR-G"
+      (at 403.86 43.18 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (pin "1"
-      (uuid "7e263c24-5c32-2d1d-c793-753115edefa2"))
+      (uuid "6929bb04-3c7f-eedb-0a6b-e8e3b0d64308"))
     (pin "2"
-      (uuid "6215ef14-b738-9568-3bed-6e7bc147eff7"))
+      (uuid "06e71dc2-79dd-e651-7cae-a72e7c815805"))
+    (pin "3"
+      (uuid "ff98b200-b95f-dac2-59d4-a08b9eb6b677"))
     (instances
       (project "logger"
         (path "/dc76e9f0-c000-6e8f-919e-0c515c66dbba/7d44ccb4-e9da-36c2-4125-246b8de7e588"
-          (reference "D20")
+          (reference "U20")
           (unit 1)))))
-  (global_label "BKP_CHG"
+  (global_label "GND"
     (shape passive)
-    (at 397.51 38.1 180)
+    (at 403.86 50.8 270)
     (fields_autoplaced)
     (effects
       (font
         (size 1.27 1.27))
       (justify right))
-    (uuid "bc7829dd-b466-397a-25ed-296d5a7efc49")
+    (uuid "8bc58c56-029a-4346-42b2-bd741b49f11d")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 397.51 38.1 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
-  (global_label "+3V3"
-    (shape passive)
-    (at 405.13 38.1 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "61db4e0d-fe40-40e7-92f0-283a0f28961b")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 405.13 38.1 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
-  (symbol
-    (lib_id "Device:R")
-    (at 426.72 53.34 0)
-    (unit 1)
-    (in_bom yes)
-    (on_board yes)
-    (dnp no)
-    (uuid "43745890-a5d0-d27f-b711-779ac4fb8e3e")
-    (property "Reference" "R21"
-      (at 428.22 48.03 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (justify left)))
-    (property "Value" "1k"
-      (at 428.22 50.53 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (justify left)))
-    (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 426.72 53.34 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (justify left) hide))
-    (property "Datasheet" ""
-      (at 426.72 53.34 0)
-      (effects
-        (font
-          (size 1.27 1.27))
-        (justify left) hide))
-    (pin "1"
-      (uuid "4d4236c3-120b-4441-04d1-ec7b486d7456"))
-    (pin "2"
-      (uuid "d519ad93-d30f-2b1d-3985-e429f23c2d08"))
-    (instances
-      (project "logger"
-        (path "/dc76e9f0-c000-6e8f-919e-0c515c66dbba/7d44ccb4-e9da-36c2-4125-246b8de7e588"
-          (reference "R21")
-          (unit 1)))))
-  (global_label "BKP_CHG"
-    (shape passive)
-    (at 426.72 49.53 90)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "efda21e6-4ee6-bf9d-8cbe-c7d0f76ab8f1")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 426.72 49.53 0)
+      (at 403.86 50.8 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "VBAT_BKP"
     (shape passive)
-    (at 426.72 57.15 270)
+    (at 411.48 43.18 0)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left))
+    (uuid "ab8b1572-21b8-29bc-e1f2-b9c43afcbadc")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 411.48 43.18 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (global_label "VSYS"
+    (shape passive)
+    (at 396.24 43.18 180)
     (fields_autoplaced)
     (effects
       (font
         (size 1.27 1.27))
       (justify right))
-    (uuid "cd08af64-6d98-f5cc-85d0-05f1efb9df76")
+    (uuid "78a3904a-7ee8-bf13-9538-023c44e3c21f")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 426.72 57.15 0)
+      (at 396.24 43.18 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
-    (lib_id "Device:C_Polarized")
-    (at 439.42 48.26 0)
+    (lib_id "Device:C")
+    (at 434.34 48.26 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
-    (uuid "b4205fd2-ca76-1dfc-a3da-d0d6aad36375")
-    (property "Reference" "C34"
-      (at 440.92 42.95 0)
+    (uuid "f459b808-09e6-3dbf-be4d-f73815e4bc59")
+    (property "Reference" "C35"
+      (at 435.84 42.95 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Value" "0.1F 3.3V"
-      (at 440.92 45.45 0)
+    (property "Value" "1u"
+      (at 435.84 45.45 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
-    (property "Footprint" "Capacitor_SMD:CP_Elec_5x5.4"
-      (at 439.42 48.26 0)
+    (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+      (at 434.34 48.26 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 439.42 48.26 0)
+      (at 434.34 48.26 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (pin "1"
-      (uuid "93dee4e2-8cad-e8ba-e9ab-d292ed8a609a"))
+      (uuid "b9dcfb23-384e-f78b-38fb-bb01b4f0bd94"))
     (pin "2"
-      (uuid "a02e4c01-e60b-1e15-29ed-474d336da440"))
+      (uuid "916c21a1-dda0-4496-c6a8-0037e30cddf8"))
     (instances
       (project "logger"
         (path "/dc76e9f0-c000-6e8f-919e-0c515c66dbba/7d44ccb4-e9da-36c2-4125-246b8de7e588"
-          (reference "C34")
+          (reference "C35")
           (unit 1)))))
-  (global_label "VBAT_BKP"
+  (global_label "VSYS"
     (shape passive)
-    (at 439.42 44.45 90)
+    (at 434.34 44.45 90)
     (fields_autoplaced)
     (effects
       (font
         (size 1.27 1.27))
       (justify left))
-    (uuid "91f9174c-99fb-2625-82bb-8cd381cbad51")
+    (uuid "3fdca47f-a04e-ff1d-6469-8a7e0c348db7")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 439.42 44.45 0)
+      (at 434.34 44.45 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 439.42 52.07 270)
+    (at 434.34 52.07 270)
     (fields_autoplaced)
     (effects
       (font
         (size 1.27 1.27))
       (justify right))
-    (uuid "3608050c-97db-3a6a-89a6-4e11fe6cad38")
+    (uuid "71c0125b-41c2-9173-d4f0-4c7f938defec")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 439.42 52.07 0)
+      (at 434.34 52.07 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (symbol
+    (lib_id "Device:C")
+    (at 447.04 48.26 0)
+    (unit 1)
+    (in_bom yes)
+    (on_board yes)
+    (dnp no)
+    (uuid "de31d192-99db-082a-92bc-270fa4fd36ae")
+    (property "Reference" "C36"
+      (at 448.54 42.95 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Value" "1u"
+      (at 448.54 45.45 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left)))
+    (property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+      (at 447.04 48.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left) hide))
+    (property "Datasheet" ""
+      (at 447.04 48.26 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left) hide))
+    (pin "1"
+      (uuid "43f8ce06-bed5-8440-8515-59893585b04b"))
+    (pin "2"
+      (uuid "daa1ad7c-affd-32bf-a1ea-78442b8fd613"))
+    (instances
+      (project "logger"
+        (path "/dc76e9f0-c000-6e8f-919e-0c515c66dbba/7d44ccb4-e9da-36c2-4125-246b8de7e588"
+          (reference "C36")
+          (unit 1)))))
+  (global_label "VBAT_BKP"
+    (shape passive)
+    (at 447.04 44.45 90)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left))
+    (uuid "ab83bc2f-2a7e-9eb9-cb21-353ab858fc13")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 447.04 44.45 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (global_label "GND"
+    (shape passive)
+    (at 447.04 52.07 270)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify right))
+    (uuid "7036bbf0-4c56-6c1e-7153-bf5b1fe830f9")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 447.04 52.07 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "power:PWR_FLAG")
-    (at 449.58 50.8 0)
+    (at 459.74 50.8 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "f9ec9bf5-8921-49df-518e-c7fcac114638")
     (property "Reference" "#FLG20"
-      (at 451.08 49.3 0)
+      (at 461.24 49.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "PWR_FLAG"
-      (at 451.08 51.8 0)
+      (at 461.24 51.8 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" ""
-      (at 449.58 50.8 0)
+      (at 459.74 50.8 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 449.58 50.8 0)
+      (at 459.74 50.8 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -6037,7 +5867,7 @@
           (unit 1)))))
   (global_label "VBAT_BKP"
     (shape passive)
-    (at 449.58 50.8 270)
+    (at 459.74 50.8 270)
     (fields_autoplaced)
     (effects
       (font
@@ -6045,38 +5875,38 @@
       (justify right))
     (uuid "61f0a27d-aef8-3aae-35e9-9623f19762ae")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 449.58 50.8 0)
+      (at 459.74 50.8 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "power:PWR_FLAG")
-    (at 462.28 50.8 0)
+    (at 472.44 50.8 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "775b9015-a558-85f6-770e-d7258e4acf3b")
     (property "Reference" "#FLG21"
-      (at 463.78 49.3 0)
+      (at 473.94 49.3 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "PWR_FLAG"
-      (at 463.78 51.8 0)
+      (at 473.94 51.8 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" ""
-      (at 462.28 50.8 0)
+      (at 472.44 50.8 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 462.28 50.8 0)
+      (at 472.44 50.8 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -6090,7 +5920,7 @@
           (unit 1)))))
   (global_label "VCAP_CORE"
     (shape passive)
-    (at 462.28 50.8 270)
+    (at 472.44 50.8 270)
     (fields_autoplaced)
     (effects
       (font
@@ -6098,38 +5928,38 @@
       (justify right))
     (uuid "bea65789-76b3-2b21-cd37-f15126fd6244")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 462.28 50.8 0)
+      (at 472.44 50.8 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Connector_Generic:Conn_02x03_Odd_Even")
-    (at 487.68 40.64 0)
+    (at 497.84 40.64 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "4e6c9fa6-6e3f-4bdf-ed87-11cb199ac8b0")
     (property "Reference" "J20"
-      (at 496.8 36.6 0)
+      (at 506.96 36.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "SWD (TC2030)"
-      (at 496.8 39.1 0)
+      (at 506.96 39.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical"
-      (at 487.68 40.64 0)
+      (at 497.84 40.64 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 487.68 40.64 0)
+      (at 497.84 40.64 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -6153,7 +5983,7 @@
           (unit 1)))))
   (global_label "+3V3"
     (shape passive)
-    (at 482.6 38.1 180)
+    (at 492.76 38.1 180)
     (fields_autoplaced)
     (effects
       (font
@@ -6161,13 +5991,13 @@
       (justify right))
     (uuid "b0e36b6b-fa4c-5061-16b1-044ed4106571")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 482.6 38.1 0)
+      (at 492.76 38.1 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "SWDIO"
     (shape passive)
-    (at 495.3 38.1 0)
+    (at 505.46 38.1 0)
     (fields_autoplaced)
     (effects
       (font
@@ -6175,13 +6005,13 @@
       (justify left))
     (uuid "4855fd7e-5d91-c1da-902f-9f0aa6d1c0be")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 495.3 38.1 0)
+      (at 505.46 38.1 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "NRST"
     (shape passive)
-    (at 482.6 40.64 180)
+    (at 492.76 40.64 180)
     (fields_autoplaced)
     (effects
       (font
@@ -6189,13 +6019,13 @@
       (justify right))
     (uuid "de83c69c-aae7-4fe5-49ec-7c805a12813b")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 482.6 40.64 0)
+      (at 492.76 40.64 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "SWCLK"
     (shape passive)
-    (at 495.3 40.64 0)
+    (at 505.46 40.64 0)
     (fields_autoplaced)
     (effects
       (font
@@ -6203,13 +6033,13 @@
       (justify left))
     (uuid "ae8e80ae-a9a0-294e-b984-125c46f40fc4")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 495.3 40.64 0)
+      (at 505.46 40.64 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "GND"
     (shape passive)
-    (at 482.6 43.18 180)
+    (at 492.76 43.18 180)
     (fields_autoplaced)
     (effects
       (font
@@ -6217,13 +6047,13 @@
       (justify right))
     (uuid "2d91c6e0-90dd-1499-5026-81b05ba93944")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 482.6 43.18 0)
+      (at 492.76 43.18 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "SWO"
     (shape passive)
-    (at 495.3 43.18 0)
+    (at 505.46 43.18 0)
     (fields_autoplaced)
     (effects
       (font
@@ -6231,38 +6061,38 @@
       (justify left))
     (uuid "fc42c15f-6d20-2ac4-13c6-7687231384f9")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 495.3 43.18 0)
+      (at 505.46 43.18 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:R")
-    (at 518.16 50.8 0)
+    (at 525.78 50.8 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "b1cf65d9-4827-3efe-d40f-06576e80d235")
     (property "Reference" "R22"
-      (at 519.66 45.49 0)
+      (at 527.28 45.49 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "1k"
-      (at 519.66 47.99 0)
+      (at 527.28 47.99 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-      (at 518.16 50.8 0)
+      (at 525.78 50.8 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 518.16 50.8 0)
+      (at 525.78 50.8 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -6278,7 +6108,7 @@
           (unit 1)))))
   (global_label "LED_STATUS"
     (shape passive)
-    (at 518.16 46.99 90)
+    (at 525.78 46.99 90)
     (fields_autoplaced)
     (effects
       (font
@@ -6286,13 +6116,13 @@
       (justify left))
     (uuid "26d19b3e-589e-1038-e535-c4d12a5fe9ca")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 518.16 46.99 0)
+      (at 525.78 46.99 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "LED_A"
     (shape passive)
-    (at 518.16 54.61 270)
+    (at 525.78 54.61 270)
     (fields_autoplaced)
     (effects
       (font
@@ -6300,38 +6130,38 @@
       (justify right))
     (uuid "60f6148b-fcb0-2bce-1f08-e5cf0383a234")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 518.16 54.61 0)
+      (at 525.78 54.61 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (symbol
     (lib_id "Device:LED")
-    (at 541.02 38.1 0)
+    (at 548.64 38.1 0)
     (unit 1)
     (in_bom yes)
     (on_board yes)
     (dnp no)
     (uuid "88f09eed-323f-7d1f-ebe1-324217a69373")
     (property "Reference" "D21"
-      (at 546.33 36.6 0)
+      (at 553.95 36.6 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Value" "green"
-      (at 546.33 39.1 0)
+      (at 553.95 39.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left)))
     (property "Footprint" "LED_SMD:LED_0603_1608Metric"
-      (at 541.02 38.1 0)
+      (at 548.64 38.1 0)
       (effects
         (font
           (size 1.27 1.27))
         (justify left) hide))
     (property "Datasheet" ""
-      (at 541.02 38.1 0)
+      (at 548.64 38.1 0)
       (effects
         (font
           (size 1.27 1.27))
@@ -6347,7 +6177,7 @@
           (unit 1)))))
   (global_label "GND"
     (shape passive)
-    (at 537.21 38.1 180)
+    (at 544.83 38.1 180)
     (fields_autoplaced)
     (effects
       (font
@@ -6355,13 +6185,13 @@
       (justify right))
     (uuid "73402c23-0358-fa26-faf4-7e1f50d0c320")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 537.21 38.1 0)
+      (at 544.83 38.1 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))
   (global_label "LED_A"
     (shape passive)
-    (at 544.83 38.1 0)
+    (at 552.45 38.1 0)
     (fields_autoplaced)
     (effects
       (font
@@ -6369,7 +6199,7 @@
       (justify left))
     (uuid "37132acd-c3ab-28f2-775a-2508ee580eb1")
     (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 544.83 38.1 0)
+      (at 552.45 38.1 0)
       (effects
         (font
           (size 1.27 1.27)) hide)))

@@ -25,7 +25,7 @@ CLR = float(os.environ.get("MAZE_CLR", "0.1"))
 V_D, V_DRILL = 0.5, 0.25
 MARGIN = float(os.environ.get("NEG_MARGIN", "0.015"))   # grid rounding allowance on every clearance
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
-RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
+RF = {"GNSS_RF_IN", "ANT_INT"}
 VIA_COST, IN2_COST = 60.0, 0.3     # in cells (RES)
 
 

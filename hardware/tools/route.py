@@ -32,7 +32,7 @@ PASSES = os.environ.get("PASSES", "25")
 
 def edge_keepouts(board, strip=0.4):
     """Specctra keep-outs along the board edge on every routing layer: Freerouting keeps only its default clearance
-    from the boundary, KiCad wants 0.5 mm (copper to edge). The strip plus the 0.15 mm clearance gives 0.55 mm."""
+    from the boundary, KiCad wants 0.5 mm (copper to edge). The strip plus the 0.127 mm clearance gives 0.53 mm."""
     import pcb as layout
     um = lambda v: int(round(v * 1000))
     x0, y0, x1, y1 = layout.OX, layout.OY, layout.OX + layout.W, layout.OY + layout.H

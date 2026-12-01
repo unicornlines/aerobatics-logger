@@ -22,6 +22,7 @@ SYSFP = "/usr/share/kicad/footprints"
 OX, OY = 100.0, 100.0          # board top-left on the page
 W, H = 48.0, 78.0
 MM = pcbnew.FromMM
+SIG = 0.127                    # signal track width and clearance (default net class)
 
 # Extra pads the footprint has but the symbol doesn't.
 EXTRA_PADS = {("J60", "11"): "GND", ("J61", "MP"): "GND", ("J63", "MP"): "GND", ("J2", "MP"): "GND", ("J64", "MP"): "GND"}
@@ -543,7 +544,9 @@ def main():
     ds.m_ViasMinSize = MM(0.45); ds.m_MinThroughDrill = MM(0.2)
     ds.m_HoleClearance = MM(0.15)
     nc = ds.m_NetSettings.m_DefaultNetClass
-    nc.SetTrackWidth(MM(0.15)); nc.SetClearance(MM(0.15)); nc.SetViaDiameter(MM(0.5)); nc.SetViaDrill(MM(0.25))
+    # 0.127 mm (5 mil) signal tracks and clearance: well inside JLCPCB's standard 4-layer process (0.09 mm), and the
+    # board does not route at 0.15 mm (the middle between the MCU and the bottom edge fills up)
+    nc.SetTrackWidth(MM(SIG)); nc.SetClearance(MM(SIG)); nc.SetViaDiameter(MM(0.5)); nc.SetViaDrill(MM(0.25))
     board.SetLayerName(pcbnew.In1_Cu, "In1.GND"); board.SetLayerName(pcbnew.In2_Cu, "In2.3V3")
 
     nets = {}

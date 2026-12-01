@@ -7,16 +7,16 @@ another net first, for a pin swap that the schematic (design.py) must then repea
 Used after route.py when Freerouting leaves a few links open. Paths are string-pulled into 45-degree segments.
 Refill zones and run DRC with the board inside hardware/kicad afterwards (the DRU rules only load there).
 
-Each job: route NET from the first item to the second on F.Cu / In2 / B.Cu, 0.15 mm tracks, 0.5/0.25 vias,
-0.15 mm clearance (0.45 to RF nets), keep-outs respected; MAZE_W / MAZE_CLR change track width and clearance. Writes the board back with the new copper locked."""
+Each job: route NET from the first item to the second on F.Cu / In2 / B.Cu, 0.127 mm tracks, 0.5/0.25 vias,
+0.127 mm clearance (0.45 to RF nets), keep-outs respected; MAZE_W / MAZE_CLR change track width and clearance. Writes the board back with the new copper locked."""
 import heapq, sys, math
 import numpy as np, cv2, pcbnew
 
 RES = 0.05                       # mm per cell
 MM = pcbnew.FromMM
 import os
-W_TR = float(os.environ.get("MAZE_W", "0.15"))    # track width
-CLR = float(os.environ.get("MAZE_CLR", "0.15"))   # clearance
+W_TR = float(os.environ.get("MAZE_W", "0.127"))    # track width
+CLR = float(os.environ.get("MAZE_CLR", "0.127"))   # clearance
 V_D = 0.5
 GRID_MARGIN = 0.03               # the 0.05 mm grid rounds positions: keep this much extra so DRC never sees CLR - 0.025
 RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}

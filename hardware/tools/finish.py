@@ -83,6 +83,8 @@ def main():
         else:
             stale += 1
         if not ripup and n >= last:
+            if os.environ.get("FINISH_RIPUP", "1") == "0":
+                break
             ripup, stale = True, 0
         elif ripup and stale >= 2:
             break

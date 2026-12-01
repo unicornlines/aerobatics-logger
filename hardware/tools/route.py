@@ -3,6 +3,7 @@
     python3 pcb.py && python3 route.py /path/to/freerouting.jar      # tested with Freerouting 2.1.0
     python3 pcb.py && python3 route.py --import                       # re-import the last SES only
     python3 pcb.py && python3 route.py --dsn                          # export the DSN only (ROUTE_WORK)
+    python3 route.py --import --no-stitch && python3 finish.py && python3 route.py --stitch   # maze before stitching
 
 1. Export Specctra DSN with only the In1 GND plane. In2 is a routing layer (the +3V3 pour fills
    around its tracks afterwards) and the high-current nets get a wider class.
@@ -516,6 +517,15 @@ def import_ses():
     tracks += [t for t in pre if t.GetClass() == "PCB_TRACK"]; vias += [t for t in pre if t.GetClass() == "PCB_VIA"]
     cu = Copper(board, tracks, vias)
     fanout(cu)
+    if "--no-stitch" in sys.argv:       # leave the room to finish.py / maze.py; run --stitch afterwards
+        board.Save(PCB)
+        print("imported without stitching; next: finish.py, then route.py --stitch")
+        return
+    stitch_and_check(board, cu)
+
+
+def stitch_and_check(board, cu):
+    """Stitching vias, pour islands, fills, DRC and repair (the second half of the import)."""
     stitch(cu)
     for z in board.Zones():
         if z.GetLayer() in (pcbnew.F_Cu, pcbnew.B_Cu):
@@ -539,8 +549,12 @@ def import_ses():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--import"]:
+    if sys.argv[1:2] == ["--import"]:
         import_ses()
+    elif sys.argv[1:] == ["--stitch"]:              # after finish.py on a board imported with --no-stitch
+        b = pcbnew.LoadBoard(PCB)
+        items = list(b.GetTracks())
+        stitch_and_check(b, Copper(b, [t for t in items if t.GetClass() == "PCB_TRACK"], [t for t in items if t.GetClass() == "PCB_VIA"]))
     elif sys.argv[1:] == ["--dsn"]:                  # export only, e.g. to run several Freerouting jobs side by side
         os.makedirs(WORK, exist_ok=True)
         export_dsn(pcbnew.LoadBoard(PCB), os.path.join(WORK, "logger.dsn"))

@@ -177,7 +177,7 @@ def route(net, a_spec, b_spec):
                 g[v] = ng; prev[v] = u
                 heapq.heappush(pq, (ng + math.hypot(v[1] - tx, v[2] - ty), ng, v))
     if not end:
-        print(net, "NO PATH"); return False
+        print(net, "NO PATH", a_spec, b_spec, "explored", len(g), "cells"); return False
     path = [end]
     while path[-1] in prev:
         path.append(prev[path[-1]])

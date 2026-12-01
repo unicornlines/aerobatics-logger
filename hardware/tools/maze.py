@@ -10,16 +10,16 @@ Refill zones and run DRC with the board inside hardware/kicad afterwards (the DR
 Each job: route NET from the first item to the second on F.Cu / In2 / B.Cu, 0.127 mm tracks, 0.5/0.25 vias,
 0.127 mm clearance (0.45 to RF nets), keep-outs respected; MAZE_W / MAZE_CLR change track width and clearance. Writes the
 board back; the new copper is unlocked (MAZE_LOCK=1 locks it, as pcb.py's hand copper is)."""
-import heapq, sys, math
+import heapq, os, sys, math
 import numpy as np, cv2, pcbnew
 
-RES = 0.05                       # mm per cell
+RES = float(os.environ.get("MAZE_RES", "0.05"))     # mm per cell
 MM = pcbnew.FromMM
 import os
 W_TR = float(os.environ.get("MAZE_W", "0.127"))    # track width
 CLR = float(os.environ.get("MAZE_CLR", "0.127"))   # clearance
 V_D = 0.5
-GRID_MARGIN = 0.03               # the 0.05 mm grid rounds positions: keep this much extra so DRC never sees CLR - 0.025
+GRID_MARGIN = float(os.environ.get("MAZE_MARGIN", "0.03"))   # the grid rounds positions: keep this much extra so DRC never sees CLR - RES / 2
 # Rip-up (MAZE_RIPUP=1): the autorouter's unlocked copper of ordinary signal nets is soft. A path may cross it at a
 # cost; the nets it crosses lose all their unlocked copper and are routed again in finish.py's next round.
 RIPUP = os.environ.get("MAZE_RIPUP", "0") in ("1", "seg")

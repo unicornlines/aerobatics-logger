@@ -52,13 +52,6 @@ PARTS = {
         ("2", "RSVD", "no_connect", "R"), ("5", "RSVD", "no_connect", "R"), ("6", "RSVD", "no_connect", "R"),
         ("7", "RSVD", "no_connect", "R"), ("15", "RSVD", "no_connect", "R"), ("16", "RSVD", "no_connect", "R"),
         ("17", "RSVD", "no_connect", "R"), ("18", "RSVD", "no_connect", "R"), ("19", "RSVD", "no_connect", "R")]),
-    # SOURCE: Skyworks SKY13351-378LF data sheet 201132I (Sept 8, 2017), table 1 (pins), table 5 (truth table),
-    # fig. 12 (PCB layout) and fig. 14 (package). GaAs SPDT, 0.02-6.0 GHz; every RF port must be DC blocked.
-    # VCTL1 = 1, VCTL2 = 0: INPUT-OUTPUT2; VCTL1 = 0, VCTL2 = 1: INPUT-OUTPUT1 ("1" = 1.8-5 V, "0" = 0-0.2 V).
-    # The exposed pad is part of the pin-2 GND land (fig. 12).
-    "SKY13351-378LF": dict(ref="U", fp="logger:Skyworks_DFN-6_1x1mm_SKY13351-378LF", desc="SPDT RF switch, 0.02-6 GHz, two-line control", pins=[
-        ("5", "INPUT", "passive", "L"), ("6", "VCTL1", "input", "L"), ("4", "VCTL2", "input", "L"), ("2", "GND", "power_in", "L"),
-        ("1", "OUTPUT1", "passive", "R"), ("3", "OUTPUT2", "passive", "R")]),
     # SOURCE: Espressif ESP32-C6-MINI-1/MINI-1U datasheet v1.5, table 3-1 (pin definitions) and section 4 (strapping).
     "ESP32-C6-MINI-1": dict(ref="U", fp="logger:ESP32-C6-MINI-1", desc="Wi-Fi 6 + BLE 5 module, PCB antenna", pins=[
         ("3", "3V3", "power_in", "L"),

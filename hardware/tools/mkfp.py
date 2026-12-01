@@ -93,31 +93,6 @@ def usb4730():
     fp.write()
 
 
-def sky13351():
-    """SOURCE: Skyworks SKY13351-378LF data sheet 201132I (Sept 8, 2017), fig. 12 'PCB Layout Footprint' (p. 7) and
-    fig. 14 'Package Dimensions' (p. 8). 1 x 1 mm, 6 pins at 0.35 mm pitch, counter-clockwise from pin 1 top-left.
-      Lands 0.33 x 0.15, outer edges 0.65 from the centre (land centres +-0.485). Exposed soldering area: a strip
-      0.15 wide and 1.29 long on the centre line, widened to -0.10 / +0.13 over the middle 0.5 mm, and joined to the
-      pin-2 land by a neck from 0.21 left of centre. Fillets (R0.075) are left out; the copper is all GND (pin 2)."""
-    fp = FP("Skyworks_DFN-6_1x1mm_SKY13351-378LF",
-            "Skyworks 378LF DFN-6 1x1 mm, SKY13351-378LF / SKY13323-378LF; data sheet 201132I fig. 12",
-            "Skyworks DFN-6 SPDT RF switch")
-    p = 0.35
-    for n, x, y in (("1", -0.485, -p), ("3", -0.485, p), ("4", 0.485, p), ("5", 0.485, 0), ("6", 0.485, -p)):
-        fp.smd(n, x, y, 0.33, 0.15)
-    fp.smd("2", -0.485, 0, 0.33, 0.15)
-    fp.smd("2", -0.1975, 0, 0.245, 0.15, paste=False)          # neck from the pin-2 land into the strip
-    fp.smd("2", 0, 0, 0.15, 1.29, paste=True)                  # exposed pad strip
-    fp.smd("2", 0.015, 0, 0.23, 0.50, paste=False)             # widened middle (-0.10 ... +0.13)
-    fp.rect(-0.5, -0.5, 0.5, 0.5, "F.Fab", 0.05)
-    fp.line(-0.5, -0.3, -0.3, -0.5, "F.Fab", 0.05)
-    fp.rect(-0.95, -0.9, 0.95, 0.9, "F.CrtYd", 0.05)
-    fp.circle(-0.85, -0.62, 0.05, "F.SilkS", 0.1)
-    fp.text("reference", "REF**", 0, -1.3, "F.SilkS", 0.6)
-    fp.text("value", "SKY13351-378LF", 0, 1.3, "F.Fab", 0.4)
-    fp.write()
-
-
 def ksc4g():
     """SOURCE: C&K KSC series catalogue (LCSC copy of C&K's KSC datasheet, 2018 edition), termination page
     'G GULLWING / PAD LAYOUT' and KSC4 page B-54. Body 6.2 x 6.2 (+0.3), terminals 10 across, 0.7 wide, 4.0 apart.
@@ -145,5 +120,4 @@ def ksc4g():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     usb4730()
-    sky13351()
     ksc4g()

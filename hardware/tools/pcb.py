@@ -31,7 +31,7 @@ SIG = 0.127                    # signal track width (default net class)
 SIG_CLR = 0.1                  # signal clearance and narrowest track (maze.py's finishing runs; JLCPCB 4-layer: 0.09)
 
 # Extra pads the footprint has but the symbol doesn't.
-EXTRA_PADS = {("J60", "11"): "GND", ("J61", "MP"): "GND", ("J63", "MP"): "GND", ("J2", "MP"): "GND", ("J64", "MP"): "GND"}
+EXTRA_PADS = {("J60", "11"): "GND", ("J61", "MP"): "GND", ("J2", "MP"): "GND"}
 
 # ref: (x, y, rotation, side) in board coordinates; side "F" or "B"
 P = {}
@@ -53,15 +53,13 @@ ARM = 10.0                         # cross switches under the arms, 10 mm from t
 LCD = dict(w=47.02, h=76.0, aa_w=42.672, aa_h=68.072, aa_c=39.784, fpc_w=9.47, fpc_l=13.63, stiff=4.5)  # LD-29205C fig. 14-1
 UNDER_LCD_MAX = 2.9                # tallest front part under the display (glass back at 3.5 mm or more above F.Cu)
 
-# --- Keys: nine C&K KSC441G (6.2 x 6.2, 5.2 mm high) on the front --------------------------------------------------------
+# --- Keys: eight C&K KSC441G (6.2 x 6.2, 5.2 mm high) on the front --------------------------------------------------------
 KEYS = {"SW6": (CX - 15, YS, 0), "SW7": (CX, YS, 0), "SW8": (CX + 15, YS, 0),            # SK1, SK2, SK3
         "SW1": (CX, YC - ARM, 0), "SW2": (CX, YC + ARM, 0),                                # UP, DOWN
         "SW3": (CX - ARM, YC, 90), "SW4": (CX + ARM, YC, 90), "SW5": (CX, YC, 0)}          # LEFT, RIGHT, OK
 for r, (x, y, rot) in KEYS.items():
     at(r, x, y, rot)
-# Side power key: the same top-actuated switch near the right edge (actuator 3.5 mm from it), pressed by a lever or
-# plunger in the case side wall.
-at("SW9", W - 3.5, YC - 9.5, 90)
+# No separate power key (owner, 2026-12-01): OK (SW5) is the power key.
 
 # --- Display connector J61: the FPC (13.63 mm from the glass edge) folds back under the glass; its tip ends about 6.4 mm
 # inside the glass edge, so the socket's entry is 3.2 mm inside it. FPC strip and fold (x CX +- 4.75, y J61 .. YE + 3)
@@ -102,50 +100,34 @@ at("C7", 46.6, 10.4, 90)                                                        
 at("R7", 47.05, 13.6, 270); at("R8", 47.05, 15.5, 270)                                    # FB divider, FB node at pin 5
 
 # --- GNSS (front, left, under the display) --------------------------------------------------------------------------------
-# NEO-F10N with RF_IN (pin 11) at its bottom-left; the RF switch, DC blocks and the internal antenna's U.FL in the strip
-# between the module and the softkeys; the SMA line runs down the left edge to J50. RF lines: 50 ohm GCPWG on F.Cu.
+# NEO-F10N with RF_IN (pin 11) at its bottom-left; the DC block, bias tee and the antenna's U.FL in the strip between the
+# module and the softkeys. RF lines: 50 ohm GCPWG on F.Cu. (The RF switch and the SMA path were cut on 2026-12-01.)
 # The RF_IN pad (pin 11) faces the left edge with 2.9 mm to spare, so the line leaves it outward and turns down, as in
 # u-blox's layout (IM R04 fig. 14, p. 54).
 NEO = (9.9, 18.6)
 at("U10", *NEO, 0)
 at("FB2", 5.0, 8.9, 0); at("C50", 8.1, 8.9, 0); at("C51", 10.6, 8.9, 0)               # VCC filter above the module
-SWX, SWY = 2.2, 30.4
-at("U18", SWX, SWY, 90)                                    # SKY13351: INPUT top, OUTPUT1 (SMA) bottom-left, OUTPUT2 bottom-right
-at("C59", SWX, 28.0, 270)                                  # DC block NEO -> switch INPUT
-at("C58", 1.3, 32.3, 90, "B"); at("C151", 3.4, 32.6, 90, "B")  # control-line RF bypass, at the control vias
-at("C55", 1.85, 32.4, 270)                                 # DC block switch OUTPUT1 -> SMA
-at("C54", 4.1, 31.1, 0)                                    # DC block switch OUTPUT2 -> internal antenna
+at("C54", 4.1, 31.1, 0)                                    # DC block RF_IN -> antenna
 at("J51", 9.0, 31.6, 0)                                    # U.FL to the internal antenna (cable to the case top)
 at("L51", 6.0, 32.6, 90); at("C150", 5.2, 34.0, 180)         # internal antenna bias tee
-# SMA branch: edge SMA at the bottom-left corner (all plug connectors on the bottom edge). The RF line runs down the
-# left edge (x ~2) and turns in above the jack, where its bias tee and ESD sit; the switched feed and the current
-# sense in the left column between the environmental chamber and the jack.
-SMA_X = 6.0
-at("J50", SMA_X, H - 2.1, 0)
-at("D50", 2.9, H - 6.8, 0); at("L50", 7.0, H - 5.2, 180); at("C52", 8.6, H - 6.6, 90); at("FB51", 9.6, H - 7.6, 90)
-at("R50", 8.4, YC - 0.6, 90); at("R51", 5.0, YC - 2.6, 90); at("C56", 5.0, YC + 0.4, 90)
-at("Q50", 6.0, YC + 4.6, 0); at("R54", 9.0, YC + 4.6, 90)
-at("U19", 6.0, YC + 8.8, 90); at("R52", 9.0, YC + 7.6, 90); at("C57", 9.0, YC + 9.8, 90)
-
-# --- Bottom edge: SMA (left), microSD (centre, on the back), USB-C (right): every plug connector in one wall -----------
+# --- Bottom edge: microSD (centre, on the back), USB-C (right): every plug connector in one wall ------------------------
 USB_X = 40.7
 at("J1", USB_X, H - 4.5, 0)                                # GCT USB4730: plug from the bottom edge
 # Environmental chamber at the left edge under SK1 (nothing else within 1.2 mm): the case walls it off and vents it
-# through the left side wall. SHT40 on a copper-free island (no pour on any layer, thin traces), mic beside it. The
-# SMA's RF line runs under the chamber along the edge (x ~2), outside the island.
+# through the left side wall. SHT40 on a copper-free island (no pour on any layer, thin traces), mic beside it.
 at("U17", 5.6, 45.0, 0); at("C49", 8.6, 45.0, 90)
 at("MK1", 6.4, 48.3, 0); at("C53", 9.6, 48.3, 90)
 SHT_ISLAND = (4.0, 43.8, 7.2, 46.2)
 CHAMBER = (0.5, 42.6, 10.3, 50.6)
 
-# --- Right edge, key region: power key (above), barometer with its seal ring, magnetometer -----------------------------
+# --- Right edge, key region: barometer with its seal ring, magnetometer -----------------------------
 # Barometer: the case seals a hood onto the front round it (cockpit air, or a hose to the static port), so the front
 # keeps a part-free ring of 1.8 mm round its courtyard; its caps sit just outside.
 BARO = (42.0, YC + 0.6)
 at("U7", *BARO, 0)
 at("C42", BARO[0] + 4.7, BARO[1] - 1.4, 90); at("C43", BARO[0] + 4.7, BARO[1] + 1.0, 90)
 # Magnetometer: in the cross's lower-right corner, far from the buck, the inductors, the cell and its currents, and the
-# front-light lines; its 1.8 V LDO and the I2C pull-ups beside it
+# its 1.8 V LDO and the I2C pull-ups beside it
 at("U9", 33.0, YC + 9.2, 0)
 at("C46", 31.4, YC + 11.4, 0); at("C47", 33.6, YC + 11.4, 0); at("C48", 35.0, YC + 8.8, 90)
 at("U8", 38.0, YC + 9.0, 90)
@@ -153,8 +135,6 @@ row(["C44", "C45", "R40", "R41"], 38.4, YC + 8.0, 0, 1.6, 0, "B")               
 # Status and charge LEDs in the cross's upper-right corner (visible through the case face)
 at("D21", 33.0, YS + 6.0, 0); at("R22", 33.0, YS + 7.8, 0)
 at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
-# RTC / GNSS backup supercap (5.4 mm tall): front, cross's upper-left corner
-at("C34", 14.1, YC - 11.4, 90)
 
 # ------------------------------------------------------------------------------------------------------------ the back
 # Radio: ESP32-C6-MINI-1U on the back, right (no edge needed: its 2.4 GHz antenna sits in the top of the case on the
@@ -163,7 +143,6 @@ at("U11", 39.6, YS + 3.6, 0, "B")
 at("C80", 30.8, YS + 0.4, 90, "B"); row(["C81", "R80", "C82", "R84"], 30.8, YS + 3.4, 0, 1.9, 90, "B")
 row(["R83", "R82", "R81"], 37.4, YS + 11.4, 1.5, 0, 90, "B"); at("R85", 42.4, YS + 11.4, 90, "B")
 row(["TP81", "TP80"], 44.6, YS + 11.6, 2.0, 0, 0, "B")
-at("D20", 12.0, 46.0, 90, "B"); at("R21", 12.0, 49.0, 90, "B")                          # backup cap charge diode and 1k
 
 # microSD: back, centred on the bottom edge, card in through the bottom wall (the case puts a sealed door over it)
 at("J60", CX + 1.2, H - 9.0, 180, "B")
@@ -205,11 +184,12 @@ row(["R106", "R107", "C107", "R9"], 40.2, 22.6, 1.5, 0, 90, "B")
 at("U1", 35.0, YS + 12.4, 90, "B"); at("D1", 35.0, YS + 17.2, 90, "B")
 row(["R1", "R2", "R3", "C1", "R108", "R109", "C108"], 35.0, YS + 20.6, 0, 1.2, 0, "B")
 
-# GNSS antenna switch control and the internal antenna's switched, current-limited supply: back, under the module
+# The GNSS antenna's switched, current-limited supply: back, under the module
 # (clear of the U.FL's all-layer keep-out)
-row(["Q51", "Q53", "Q55", "Q54"], 6.4, 22.6, 4.1, 0, 0, "B")      # clear of the vias round the NEO's RF_IN pad
-row(["Q52", "Q56"], 6.4, 26.4, 4.1, 0, 0, "B")
-row(["R53", "R59", "R55", "R56", "R57", "R58"], 13.6, 26.4, 1.4, 0, 90, "B")
+# (positions kept from the switch era so the routed copper carries over)
+at("Q53", 10.5, 22.6, 0, "B"); at("Q55", 14.6, 22.6, 0, "B"); at("Q54", 18.7, 22.6, 0, "B")   # clear of the RF_IN vias
+at("Q52", 6.4, 26.4, 0, "B")
+row(["R55", "R56", "R57", "R58"], 16.4, 26.4, 1.4, 0, 90, "B")
 
 # MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land in the part-free
 # FPC strip on the front), mic clock resistor at PB0, SAFEBOOT pad
@@ -217,13 +197,9 @@ at("J20", 35.0, -3.3, 0, "B")      # Tag-Connect above the MCU beside its SWD pi
 at("R42", 26.6, 23.6, 0, "B")
 at("TP50", 1.8, 9.2, 0, "B")
 
-# Qwiic socket (cable inside the case) with its PTC, pull-ups and ESD: back, right, below the radio
-at("J63", 44.0, YC - 3.4, 90, "B")
-at("U14", 38.6, YC - 2.4, 90, "B"); row(["F1", "R70", "R71"], 38.4, YC + 1.0, 0, 1.3, 0, "B")
-
-# Front-light option (DNP, hand-fitted): back, left, 0805 / SOT-23 with room for the iron round them
-at("J64", 5.4, 38.6, 90, "B")
-at("Q70", 15.8, 34.0, 0, "B"); at("R73", 15.8, 37.2, 0, "B"); at("R74", 15.8, 39.6, 0, "B"); at("R75", 15.8, 42.0, 0, "B")
+# RTC / GNSS backup from the cell: 3.3 V nano-power LDO from VSYS with its caps, back, left of the charger (where the
+# front-light option sat until 2026-12-01)
+at("U20", 15.8, 34.0, 0, "B"); at("C35", 15.8, 37.0, 0, "B"); at("C36", 15.8, 39.0, 0, "B")
 
 # Blocks moved up into the extension (y offsets against the first floor plan above): the MCU with its side caps, flash
 # and SWD odds; the buck; and on the back the latch / power-fail block and the battery block (J2 stays at the top edge).
@@ -244,7 +220,7 @@ RF_UP = 0.0                        # the GNSS block's shift, for its hand copper
 
 
 def shift_rf(pts):
-    """Hand RF / control copper round the antenna switch moves with the GNSS block; the SMA line's lower end stays."""
+    """Hand RF copper moves with the GNSS block."""
     return [(x, y - RF_UP if y < 34.5 else y) for x, y in pts]
 
 
@@ -331,31 +307,20 @@ HOLE_KEEPOUT = 7.0             # mm: hole pad diameter, so parts, tracks and via
 # Hand copper, locked before autorouting (filled in for the routing step; empty for the floor plan):
 #   RF_TRACKS (net, points, width) on F.Cu; TRACKS (net, points, side, width); HAND_VIAS (net, x, y);
 #   FANOUT (ref, pad or net, dx, dy) -> GND via at pad + (dx, dy); FANOUT_INWARD / FANOUT_AXIAL; PREROUTE pad-to-pad.
-RF_NETS = ["GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"]
-# GNSS RF, board coordinates: (net, points, width). 50 ohm GCPWG on F.Cu over In1 (0.34 mm, 0.45 mm gaps); 0.2 mm only
-# where the lines meet the 0.35 mm-pitch switch. NEO RF_IN leaves outward and turns down (u-blox IM R04 fig. 14),
-# the SMA line runs down the left edge and turns in above the jack.
+RF_NETS = ["GNSS_RF_IN", "ANT_INT"]
+# GNSS RF, board coordinates: (net, points, width). 50 ohm GCPWG on F.Cu over In1 (0.34 mm, 0.45 mm gaps). NEO RF_IN
+# leaves outward and turns down (u-blox IM R04 fig. 14), then in to the DC block C54, the bias tee and the U.FL.
 RF_TRACKS = [
-    ("GNSS_RF_IN", [(3.9, 24.5), (2.6, 24.5), (2.2, 24.9), (2.2, 27.52)], 0.34),
-    ("ANT_COM", [(2.2, 28.48), (2.2, 29.2)], 0.34), ("ANT_COM", [(2.2, 29.2), (2.2, 29.915)], 0.2),
-    ("ANT_EXT_SW", [(1.85, 30.885), (1.85, 31.92)], 0.2),
-    ("GNSS_EXT_RF", [(1.85, 32.88), (1.85, 72.4), (2.25, 72.8), (5.6, 72.8), (6.0, 73.2), (6.0, 74.6)], 0.34),
-    ("GNSS_EXT_RF", [(1.85, 71.2), (2.415, 71.2)], 0.3), ("GNSS_EXT_RF", [(6.0, 72.8), (6.515, 72.8)], 0.3),
-    ("ANT_INT_SW", [(2.55, 30.885), (2.55, 31.1), (2.9, 31.1)], 0.2), ("ANT_INT_SW", [(2.9, 31.1), (3.62, 31.1)], 0.34),
+    ("GNSS_RF_IN", [(3.9, 24.5), (2.6, 24.5), (2.2, 24.9), (2.2, 30.7), (2.6, 31.1), (3.62, 31.1)], 0.34),
     ("ANT_INT", [(4.58, 31.1), (5.08, 31.6), (7.95, 31.6)], 0.34), ("ANT_INT", [(6.0, 31.6), (6.0, 32.115)], 0.25),
 ]
-# Switch control and ground: control lines to vias (bypass caps and the logic sit on the back), the switch's ground
-# strip out to a via on each side; GND vias right beside the NEO's RF_IN pad (pins 10 and 12).
-TRACKS = [("ANT_SEL", [(1.85, 29.915), (1.4, 29.915), (1.0, 29.515), (1.0, 29.3)], "F", 0.15),
-          ("ANT_SEL_N", [(2.55, 29.915), (3.0, 29.915), (3.4, 29.515), (3.4, 29.3)], "F", 0.15),
-          ("GND", [(1.6, 30.4), (0.9, 30.4)], "F", 0.15), ("GND", [(2.8, 30.4), (3.6, 30.4)], "F", 0.15),
-          ("GND", [(3.0, 23.4), (2.4, 23.4)], "F", 0.2), ("GND", [(3.9, 25.6), (4.0, 26.6)], "F", 0.2),
+# GND vias right beside the NEO's RF_IN pad (pins 10 and 12).
+TRACKS = [("GND", [(3.0, 23.4), (2.4, 23.4)], "F", 0.2), ("GND", [(3.9, 25.6), (4.0, 26.6)], "F", 0.2),
           # SHT40 supply straight across to its bypass cap C49 (the island has no pour; C49's GND via is a fanout)
           ("GND", [(6.3, 44.6), (8.6, 44.6)], "F", 0.2), ("+3V3", [(6.3, 45.4), (8.6, 45.4)], "F", 0.2),
           # buck EN (pin 13): out to a via in the 0.9 mm gap between the VCAP and VOS lines, EN parts on the back
           ("PWR_EN", [(42.938, 7.85), (42.15, 7.85), (41.85, 8.15), (41.85, 8.9)], "F", 0.127)]
-HAND_VIAS = [("ANT_SEL", 1.0, 29.3), ("ANT_SEL_N", 3.4, 29.3), ("GND", 0.9, 30.4), ("GND", 3.6, 30.35),
-             ("GND", 2.4, 23.4), ("GND", 4.0, 26.6), ("PWR_EN", 41.85, 8.9)]
+HAND_VIAS = [("GND", 2.4, 23.4), ("GND", 4.0, 26.6), ("PWR_EN", 41.85, 8.9)]
 # Hand fanouts, locked before autorouting: (ref, pad or net, dx, dy) -> via at pad + (dx, dy) mm. Crystal load caps get
 # their GND via on the far side from the crystal; corner balls and boxed-in ground pins get theirs straight out.
 RF_TRACKS = [(n, shift_rf(pts), w) for n, pts, w in RF_TRACKS]
@@ -369,25 +334,21 @@ PREROUTE = [("U16", "1", "U16", "6", "F", 0.25)]   # LCD boost: VIN and EN tied 
 PREROUTE_PATH = []
 
 # 3D models that KiCad 7 doesn't ship or ships turned the wrong way, from kicad/3d/: ref -> (file, rotation about z).
-# J50: KiCad 7's SMA-J-P-X footprint has the jack along its +y, but the only model for this part (KiCad 9's renamed
-# SMA-J-P-H, kicad-packages3D) runs along its own +x, so it is turned +90 deg.
-MODELS = {"J50": ("SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount.step", 90)}
+MODELS = {}
 
 # ------------------------------------------------------------------------------------------------------- silkscreen
 SILK_REF_PREFIXES = ("U", "J")          # ICs and connectors keep their reference on the silkscreen
-LABELLED = {"J1", "J2", "J20", "J50", "J51", "J60", "J61", "J63", "J64"}   # ...unless a function label replaces it (LABELS)
+LABELLED = {"J1", "J2", "J20", "J51", "J60", "J61"}   # ...unless a function label replaces it (LABELS)
 REF_POS = {"U5": P["U5"][:2], "U10": P["U10"][:2]}  # references centred in big outlines
 
 # Silkscreen labels: (text, x, y, rotation, size_mm, layer[, italic])
 LABELS = [
     ("SK1", CX - 15, YS + 4.6, 0, 0.8, "F"), ("SK2", CX, YS + 4.6, 0, 0.8, "F"), ("SK3", CX + 15, YS + 4.6, 0, 0.8, "F"),
     ("UP", CX + 4.4, YC - ARM - 2.8, 0, 0.8, "F"), ("DOWN", CX + 5.0, YC + ARM + 2.8, 0, 0.8, "F"),
-    ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK", CX + 4.4, YC + 2.8, 0, 0.8, "F"),
-    ("POWER", W - 3.5, YC - 2.0, 0, 0.8, "F"),
-    ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS EXT", SMA_X + 7.6, H - 1.4, 0, 0.7, "F"), ("GNSS INT", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
+    ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK/PWR", CX + 5.0, YC + 2.8, 0, 0.7, "F"),
+    ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
     ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 35.0, -1.3, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
-    ("I2C", 44.0, YC + 1.4, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
     ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),
     ("INVENIAM VIAM AUT FACIAM", CX, 50.7, 0, 0.9, "B"), ("rev B  2026-11", CX, 52.1, 0, 0.9, "B"),
@@ -412,7 +373,7 @@ def tidy_refs(f, ref):
 
 def drawings(board):
     """Dwgs.User (for the case design): the display module, its active area, the FPC and its fold zone, the key caps,
-    the power-key lever, the environmental chamber and the baro seal ring."""
+    the environmental chamber and the baro seal ring."""
     def seg(a, b):
         sh = pcbnew.PCB_SHAPE(board); sh.SetShape(pcbnew.SHAPE_T_SEGMENT); sh.SetLayer(pcbnew.Dwgs_User); sh.SetWidth(MM(0.1))
         sh.SetStart(pcbnew.VECTOR2I(MM(OX + a[0]), MM(OY + a[1]))); sh.SetEnd(pcbnew.VECTOR2I(MM(OX + b[0]), MM(OY + b[1])))
@@ -445,8 +406,6 @@ def drawings(board):
     for a, b in zip(pts, pts[1:]):
         seg((CX + a[0], YC + a[1]), (CX + b[0], YC + b[1]))
     circle(CX, YC, 5.5)                                                                       # 11 mm centre cap (OK)
-    rect(W - 0.0, YC - 9.5 - 4.0, W + 2.5, YC - 9.5 + 4.0)                                    # power-key button in the side wall
-    note("POWER (side)", W + 1.2, YC - 9.5 - 5.0, 0.8)
     x0, y0, x1, y1 = CHAMBER
     rect(x0, y0, x1, y1)
     note("env. chamber", (x0 + x1) / 2, y0 - 0.8, 0.6)
@@ -566,7 +525,7 @@ def rf_fence(board, pitch=2.0, off=0.85):
                     if any((t.GetPosition() - c).EuclideanNorm() < MM(0.8) for t in tracks if t.GetClass() == "PCB_VIA"):
                         continue
                     if any(f.GetCourtyard(pcbnew.F_CrtYd).Collide(pcbnew.VECTOR2I(c.x, c.y), MM(0.25))
-                           for f in board.GetFootprints() if f.GetReference() in ("J50", "J51", "U18")):
+                           for f in board.GetFootprints() if f.GetReference() == "J51"):
                         continue
                     if any(math.hypot(x - px, y - py) < 0.8 for px, py in placed):
                         continue

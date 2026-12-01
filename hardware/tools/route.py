@@ -192,7 +192,7 @@ def read_ses(board, path):
 
 
 STITCH_PITCH = 3.0          # mm, GND stitching via grid
-STITCH_AVOID = ("J1", "J60", "J61", "J51", "U18")   # metal shells / FPC / RF parts: no stitching vias underneath
+STITCH_AVOID = ("J1", "J60", "J61", "J51")   # metal shells / FPC / RF parts: no stitching vias underneath
 MM = pcbnew.FromMM
 OUTER = (pcbnew.F_Cu, pcbnew.B_Cu)
 

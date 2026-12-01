@@ -9275,7 +9275,7 @@
         (size 1.27 1.27))
       (justify left))
     (uuid "8474d91e-8733-1c53-27ef-368b21fd6cb3"))
-  (text "On: hold the side power key (SW9), or plug in USB. The MCU then drives PWR_HOLD high. Off: hold it about 3 s (read on PWR_BTN, PD7 / EXTI7), firmware releases PWR_HOLD; ignored while logging."
+  (text "On: hold OK (SW5) about 1 s, or plug in USB. Any OK press powers the buck through the latch; the firmware drives PWR_HOLD high only if OK is still held after about 1 s (read on PWR_BTN, PD7 / EXTI7), otherwise it lets go and C110 drops EN within about 2 s. Off: hold OK about 3 s, firmware releases PWR_HOLD; ignored while logging. A short OK press is the normal OK key."
     (at 20 401.5 0)
     (effects
       (font

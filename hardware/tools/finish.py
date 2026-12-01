@@ -60,20 +60,31 @@ def summary(txt):
 
 
 def main():
+    """Plain maze rounds while they help, then rip-up rounds (maze.py MAZE_RIPUP=1: a blocked connection may cross the
+    autorouter's copper of other signal nets, which is taken up and routed again next round) until two in a row bring
+    nothing or the round limit is reached."""
     rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     txt = drc()
-    last = summary(txt).get("unconnected_items", 0)
-    print("start:", summary(txt))
+    last = best = summary(txt).get("unconnected_items", 0)
+    print("start:", summary(txt), flush=True)
+    ripup, stale = False, 0
     for r in range(rounds):
         j = jobs(txt)
         if not j:
             break
-        print(f"round {r + 1}: {len(j) // 3} connections to maze.py")
-        subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + j, check=True)
+        print(f"round {r + 1}{' (rip-up)' if ripup else ''}: {len(j) // 3} connections to maze.py", flush=True)
+        env = dict(os.environ, MAZE_RIPUP="1" if ripup else "0")
+        subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + j, check=True, env=env)
         txt = drc()
         n = summary(txt).get("unconnected_items", 0)
-        print(f"round {r + 1}:", summary(txt))
-        if n >= last:
+        print(f"round {r + 1}:", summary(txt), flush=True)
+        if n < best:
+            best, stale = n, 0
+        else:
+            stale += 1
+        if not ripup and n >= last:
+            ripup, stale = True, 0
+        elif ripup and stale >= 2:
             break
         last = n
     nets = re.findall(r"\[unconnected_items\].*?\n(?:\s+Local.*\n)?.*?\[([^\]]+)\]", txt)

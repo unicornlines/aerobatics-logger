@@ -19,6 +19,11 @@ W_TR = float(os.environ.get("MAZE_W", "0.127"))    # track width
 CLR = float(os.environ.get("MAZE_CLR", "0.127"))   # clearance
 V_D = 0.5
 GRID_MARGIN = 0.03               # the 0.05 mm grid rounds positions: keep this much extra so DRC never sees CLR - 0.025
+# Rip-up (MAZE_RIPUP=1): the autorouter's unlocked copper of ordinary signal nets is soft. A path may cross it at a
+# cost; the nets it crosses lose all their unlocked copper and are routed again in finish.py's next round.
+RIPUP = os.environ.get("MAZE_RIPUP") == "1"
+PENALTY = float(os.environ.get("MAZE_PENALTY", "12"))     # per grid cell of soft copper crossed
+HARD_NETS = {"", "GND", "+3V3", "VBUS", "VSYS", "BUCK_SW", "VBAT", "BAT_CONN", "BAT_CELL", "BAT_NEG", "PROT_MID"}
 RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
@@ -39,28 +44,35 @@ def raster(m, poly):
         cv2.fillPoly(m, [pts], 1)
 
 
+def soft(it, n):
+    return RIPUP and it.GetClass() in ("PCB_TRACK", "PCB_VIA") and not it.IsLocked() and n not in HARD_NETS and n not in RF
+
+
 def obstacles(net, extra):
-    """extra = half width of what we place (track or via) beyond the clearance."""
+    """extra = half width of what we place (track or via) beyond the clearance. Returns the hard maps (0/1) and, for
+    rip-up, the soft maps (net code + 1 of the unlocked signal copper there, 0 = none)."""
     maps = {L: np.zeros((NY, NX), np.uint8) for L in LAYERS}
+    softs = {L: np.zeros((NY, NX), np.int32) for L in LAYERS}
     items = [(p, p.GetNetname()) for f in board.GetFootprints() for p in f.Pads()]
     items += [(t, t.GetNetname()) for t in board.GetTracks()]
     for it, n in items:
         if n == net and n:
             continue
         c = (0.45 if n in RF else CLR) + GRID_MARGIN + extra
+        target, val = (softs, it.GetNetCode() + 1) if soft(it, n) else (maps, 1)
         for L in LAYERS:
             if not it.IsOnLayer(L):
                 continue
             if it.GetClass() == "PCB_VIA":
                 q = it.GetPosition()
                 r = (it.GetWidth() / 2 + MM(c)) / MM(RES)
-                cv2.circle(maps[L], (round((q.x - X0) / MM(RES)), round((q.y - Y0) / MM(RES))), int(math.ceil(r)), 1, -1)
+                cv2.circle(target[L], (round((q.x - X0) / MM(RES)), round((q.y - Y0) / MM(RES))), int(math.ceil(r)), val, -1)
                 continue
             if it.GetClass() == "PCB_TRACK":
                 a_, b_ = it.GetStart(), it.GetEnd()
                 th = 2 * int(math.ceil((it.GetWidth() / 2 + MM(c)) / MM(RES))) + 1
-                cv2.line(maps[L], (round((a_.x - X0) / MM(RES)), round((a_.y - Y0) / MM(RES))),
-                         (round((b_.x - X0) / MM(RES)), round((b_.y - Y0) / MM(RES))), 1, th)
+                cv2.line(target[L], (round((a_.x - X0) / MM(RES)), round((a_.y - Y0) / MM(RES))),
+                         (round((b_.x - X0) / MM(RES)), round((b_.y - Y0) / MM(RES))), val, th)
                 continue
             buf = pcbnew.SHAPE_POLY_SET()
             it.TransformShapeToPolygon(buf, L, MM(c), MM(0.005))
@@ -83,7 +95,7 @@ def obstacles(net, extra):
     tmp = np.zeros((NY, NX), np.uint8); raster(tmp, inside); edge[tmp == 1] = 0
     for L in LAYERS:
         maps[L] |= edge
-    return maps
+    return maps, softs
 
 
 ONLY = {}
@@ -103,9 +115,10 @@ def endpoint(spec):
 
 
 def route(net, a_spec, b_spec):
-    tr = obstacles(net, W_TR / 2)
-    vi = obstacles(net, V_D / 2)
+    tr, trs = obstacles(net, W_TR / 2)
+    vi, vis = obstacles(net, V_D / 2)
     via_ok = (vi[LAYERS[0]] | vi[LAYERS[1]] | vi[LAYERS[2]]) == 0
+    via_soft = (vis[LAYERS[0]] | vis[LAYERS[1]] | vis[LAYERS[2]]) != 0
     a, b = endpoint(a_spec), endpoint(b_spec)
     def cells_of(e):
         if isinstance(e, pcbnew.PAD):
@@ -118,6 +131,7 @@ def route(net, a_spec, b_spec):
         x, y = cell(e)
         L = ONLY.get((e.x, e.y))
         return {(l, x, y) for l in (range(3) if L is None else [L])}, e
+    before = {t.m_Uuid.AsString() for t in board.GetTracks()}
     S, sp = cells_of(a); T, tp = cells_of(b)
     for l, x, y in S | T:          # own pads are free
         tr[LAYERS[l]][y, x] = 0
@@ -141,11 +155,11 @@ def route(net, a_spec, b_spec):
         for dx, dy, c in steps:
             nx, ny = x + dx, y + dy
             if 0 <= nx < NX and 0 <= ny < NY and not tr[LAYERS[l]][ny, nx]:
-                nb.append(((l, nx, ny), c + (0.3 if l == 1 else 0)))
+                nb.append(((l, nx, ny), c + (0.3 if l == 1 else 0) + (PENALTY if trs[LAYERS[l]][ny, nx] else 0)))
         if via_ok[y, x]:
             for l2 in range(3):
                 if l2 != l and not tr[LAYERS[l2]][y, x]:
-                    nb.append(((l2, x, y), VIA))
+                    nb.append(((l2, x, y), VIA + (8 * PENALTY if via_soft[y, x] else 0)))
         for v, c in nb:
             ng = gc + c
             if ng < g.get(v, 1e18):
@@ -168,12 +182,14 @@ def route(net, a_spec, b_spec):
             segs.append(run); vias.append(c); run = [c]; continue
         run.append(c)
     segs.append(run)
+    crossed = {int(trs[LAYERS[c[0]]][c[2], c[1]]) for c in path} | {int(vis[L][c[2], c[1]]) for c in vias for L in LAYERS}
+    crossed.discard(0)
     def free(l, p, q):
         n = int(max(abs(q[1] - p[1]), abs(q[2] - p[2])) * 2) + 1
-        m = tr[LAYERS[l]]
+        m, ms = tr[LAYERS[l]], trs[LAYERS[l]]
         for k in range(n + 1):
             x = round(p[1] + (q[1] - p[1]) * k / n); y = round(p[2] + (q[2] - p[2]) * k / n)
-            if m[y, x] and (l, x, y) not in S and (l, x, y) not in T:
+            if (m[y, x] or (ms[y, x] and int(ms[y, x]) not in crossed)) and (l, x, y) not in S and (l, x, y) not in T:
                 return False
         return True
     def ok45(p, q):
@@ -220,6 +236,22 @@ def route(net, a_spec, b_spec):
             continue                       # the path changes layer at a via of its own net: no second via there
         v = pcbnew.PCB_VIA(board); v.SetPosition(pt(c)); v.SetWidth(MM(V_D)); v.SetDrill(MM(0.25))
         v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets); v.SetLocked(True); board.Add(v)
+    if RIPUP:
+        new = [t for t in board.GetTracks() if t.GetNetname() == net and t.IsLocked() and t.m_Uuid.AsString() not in before]
+        others = [t for t in board.GetTracks() if t.GetNetname() != net and soft(t, t.GetNetname())]
+        hit = set()
+        for t in new:
+            for L in LAYERS:
+                if not t.IsOnLayer(L):
+                    continue
+                sh = t.GetEffectiveShape(L)
+                for o in others:
+                    if o.GetNetname() not in hit and o.IsOnLayer(L) and o.GetEffectiveShape(L).Collide(sh, MM(CLR)):
+                        hit.add(o.GetNetname())
+        for t in [t for t in board.GetTracks() if t.GetNetname() in hit and soft(t, t.GetNetname())]:
+            board.Remove(t)
+        if hit:
+            print(net, "ripped up:", " ".join(sorted(hit)))
     print(net, "routed:", n, "segments,", len(vias), "vias, length %.1f mm" % (g[end] * RES))
     return True
 

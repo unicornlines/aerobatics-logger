@@ -25,6 +25,7 @@ GRID_MARGIN = float(os.environ.get("MAZE_MARGIN", "0.03"))   # the grid rounds p
 RIPUP = os.environ.get("MAZE_RIPUP", "0") in ("1", "seg")
 RIP_SEGMENTS = os.environ.get("MAZE_RIPUP") == "seg"     # take up only the crossed segments / vias, not whole nets
 PENALTY = float(os.environ.get("MAZE_PENALTY", "12"))     # per grid cell of soft copper crossed
+IN2_COST = float(os.environ.get("MAZE_IN2", "0.3"))       # extra per cell on In2 (it is the +3V3 plane too; more keeps the pour whole)
 HARD_NETS = {"", "GND", "+3V3", "VBUS", "VSYS", "BUCK_SW", "VBAT", "BAT_CONN", "BAT_CELL", "BAT_NEG", "PROT_MID"}
 HARD_NETS |= set(os.environ.get("MAZE_PROTECT", "").split())   # nets a rip-up must leave alone this time
 # Locked copper is pcb.py's hand copper and never ripped up. The router's own copper stays unlocked (MAZE_LOCK=1 locks it).
@@ -179,7 +180,7 @@ def route(net, a_spec, b_spec):
         for dx, dy, c in steps:
             nx, ny = x + dx, y + dy
             if 0 <= nx < NX and 0 <= ny < NY and not tr[LAYERS[l]][ny, nx]:
-                nb.append(((l, nx, ny), c + (0.3 if l == 1 else 0) + (PENALTY if trs[LAYERS[l]][ny, nx] else 0)))
+                nb.append(((l, nx, ny), c + (IN2_COST if l == 1 else 0) + (PENALTY if trs[LAYERS[l]][ny, nx] else 0)))
         if via_ok[y, x]:
             for l2 in range(3):
                 if l2 != l and not tr[LAYERS[l2]][y, x]:

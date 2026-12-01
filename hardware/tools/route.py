@@ -20,7 +20,7 @@ import os, re, subprocess, sys
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(HERE, "..", "kicad", "logger.kicad_pcb")
+PCB = os.environ.get("ROUTE_BOARD", os.path.join(HERE, "..", "kicad", "logger.kicad_pcb"))   # a copy elsewhere: keep logger.kicad_pro/.kicad_dru beside it
 WORK = os.environ.get("ROUTE_WORK", "/tmp/logger-route")
 # High-current nets get a wider class. Plane nets (GND, +3V3) keep the default width so they
 # can fan out of 0.4-0.5 mm pitch pads.

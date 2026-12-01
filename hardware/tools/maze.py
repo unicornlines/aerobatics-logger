@@ -28,6 +28,17 @@ RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
 board = pcbnew.LoadBoard(sys.argv[1])
+# KiCad 7's SWIG hands back unwrapped objects from board.GetFootprints() / GetTracks() / Zones() once items have been
+# removed, so the lists are taken once here and kept up to date by hand.
+FPS = list(board.GetFootprints())
+ZONE_VEC = board.Zones()         # the board's own zone vector, for the filler
+ZONES = list(ZONE_VEC) + [z for f in FPS for z in f.Zones()]
+TRACKS = list(board.GetTracks())
+PADS = [p for f in FPS for p in f.Pads()]
+GRAVE = []                       # ripped-up copper, removed from the board just before saving
+PADS_OF = {}
+for p_ in PADS:
+    PADS_OF.setdefault(p_.GetParent().GetReference(), []).append(p_)
 bb = board.GetBoardEdgesBoundingBox()
 X0, Y0 = bb.GetX(), bb.GetY()
 NX, NY = int(bb.GetWidth() / MM(RES)) + 1, int(bb.GetHeight() / MM(RES)) + 1
@@ -53,8 +64,8 @@ def obstacles(net, extra):
     rip-up, the soft maps (net code + 1 of the unlocked signal copper there, 0 = none)."""
     maps = {L: np.zeros((NY, NX), np.uint8) for L in LAYERS}
     softs = {L: np.zeros((NY, NX), np.int32) for L in LAYERS}
-    items = [(p, p.GetNetname()) for f in board.GetFootprints() for p in f.Pads()]
-    items += [(t, t.GetNetname()) for t in board.GetTracks()]
+    items = [(p, p.GetNetname()) for p in PADS]
+    items += [(t, t.GetNetname()) for t in TRACKS]
     for it, n in items:
         if n == net and n:
             continue
@@ -82,7 +93,7 @@ def obstacles(net, extra):
                 buf = pcbnew.SHAPE_POLY_SET()
                 it.TransformShapeToPolygon(buf, pcbnew.F_Cu, MM(c), MM(0.005))
                 raster(maps[L], buf)
-    zones = list(board.Zones()) + [z for f in board.GetFootprints() for z in f.Zones()]
+    zones = ZONES
     for z in zones:
         if not z.GetIsRuleArea() or not z.GetDoNotAllowTracks():
             continue
@@ -104,7 +115,7 @@ ONLY = {}
 def endpoint(spec):
     if ":" in spec:
         ref, pad = spec.split(":")
-        p = next(q for q in board.FindFootprintByReference(ref).Pads() if q.GetNumber() == pad)
+        p = next(q for q in PADS_OF[ref] if q.GetNumber() == pad)
         return p
     L = None
     if "@" in spec:
@@ -131,7 +142,7 @@ def route(net, a_spec, b_spec):
         x, y = cell(e)
         L = ONLY.get((e.x, e.y))
         return {(l, x, y) for l in (range(3) if L is None else [L])}, e
-    before = {t.m_Uuid.AsString() for t in board.GetTracks()}
+    before = set(id(t) for t in TRACKS)
     S, sp = cells_of(a); T, tp = cells_of(b)
     for l, x, y in S | T:          # own pads are free
         tr[LAYERS[l]][y, x] = 0
@@ -229,16 +240,16 @@ def route(net, a_spec, b_spec):
         if k == 0 and isinstance(a, pcbnew.PAD): s_ = sp
         if k == len(segs) - 1 and isinstance(b, pcbnew.PAD): e_ = tp
         t = pcbnew.PCB_TRACK(board); t.SetStart(s_); t.SetEnd(e_); t.SetWidth(MM(W_TR))
-        t.SetLayer(LAYERS[r[0][0]]); t.SetNet(nets); t.SetLocked(True); board.Add(t); n += 1
-    own_vias = [t.GetPosition() for t in board.GetTracks() if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
+        t.SetLayer(LAYERS[r[0][0]]); t.SetNet(nets); t.SetLocked(True); board.Add(t); TRACKS.append(t); n += 1
+    own_vias = [t.GetPosition() for t in TRACKS if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
     for c in vias:
         if any((pt(c) - q).EuclideanNorm() < MM(0.3) for q in own_vias):
             continue                       # the path changes layer at a via of its own net: no second via there
         v = pcbnew.PCB_VIA(board); v.SetPosition(pt(c)); v.SetWidth(MM(V_D)); v.SetDrill(MM(0.25))
-        v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets); v.SetLocked(True); board.Add(v)
+        v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets); v.SetLocked(True); board.Add(v); TRACKS.append(v)
     if RIPUP:
-        new = [t for t in board.GetTracks() if t.GetNetname() == net and t.IsLocked() and t.m_Uuid.AsString() not in before]
-        others = [t for t in board.GetTracks() if t.GetNetname() != net and soft(t, t.GetNetname())]
+        new = [t for t in TRACKS if id(t) not in before]
+        others = [t for t in TRACKS if t.GetNetname() != net and soft(t, t.GetNetname())]
         hit = set()
         for t in new:
             for L in LAYERS:
@@ -248,8 +259,8 @@ def route(net, a_spec, b_spec):
                 for o in others:
                     if o.GetNetname() not in hit and o.IsOnLayer(L) and o.GetEffectiveShape(L).Collide(sh, MM(CLR)):
                         hit.add(o.GetNetname())
-        for t in [t for t in board.GetTracks() if t.GetNetname() in hit and soft(t, t.GetNetname())]:
-            board.Remove(t)
+        for t in [t for t in TRACKS if t.GetNetname() in hit and soft(t, t.GetNetname())]:
+            TRACKS.remove(t); GRAVE.append(t)     # taken off the board only at the end: an early Remove upsets SWIG
         if hit:
             print(net, "ripped up:", " ".join(sorted(hit)))
     print(net, "routed:", n, "segments,", len(vias), "vias, length %.1f mm" % (g[end] * RES))
@@ -260,7 +271,7 @@ args = []
 for a_ in sys.argv[2:]:
     if "=" in a_:
         rp, n_ = a_.split("="); ref, pad = rp.split(":")
-        for q in board.FindFootprintByReference(ref).Pads():
+        for q in PADS_OF[ref]:
             if q.GetNumber() == pad:
                 q.SetNet(board.FindNet(n_) if n_ != "-" else board.FindNet(""))
         print("pad", rp, "->", n_)
@@ -268,5 +279,7 @@ for a_ in sys.argv[2:]:
         args.append(a_)
 for i in range(0, len(args), 3):
     route(*args[i:i + 3])
-pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+for t in GRAVE:
+    board.Remove(t)
+pcbnew.ZONE_FILLER(board).Fill(ZONE_VEC)
 board.Save(sys.argv[1])

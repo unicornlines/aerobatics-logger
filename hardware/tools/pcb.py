@@ -74,12 +74,16 @@ at("C62", CX + 9.6, YE - 7.6, 0); at("C63", CX + 9.6, YE - 1.6, 0)
 # --- MCU (front, under the display), decoupling all round, crystals and the VDDA filter in the gap to the NEO ---------
 MX, MY = 30.5, 12.0
 at("U5", MX, MY)
-at("C24", MX - 6.9, 2.0, 0); at("C25", MX - 4.1, 2.0, 0); at("R20", MX - 1.1, 2.0, 0)   # top: pins 99/100, BOOT0 (94)
+# top: pins 99/100 and BOOT0 (94), 4.6 mm above the pin row so the top pins can escape under them
+at("C24", MX - 6.9, -3.8, 0); at("C25", MX - 4.1, -3.8, 0); at("R20", MX - 1.1, -3.8, 0)
 at("C22", MX + 9.5, 7.0, 90); at("C26", MX + 10.9, 9.6, 90)                            # right: pins 74/75, VCAP 73
 at("C27", MX + 10.1, 18.0, 90); at("C23", MX + 10.1, 21.0, 90)                         # VCAP 48, pins 49/50
-XTX = 19.9                                                                              # crystal column at pins 8/9, 12/13
-at("C32", XTX, 3.9, 0); at("Y2", XTX, 6.0, 0); at("C33", XTX, 7.9, 0)
-at("C30", XTX, 9.0, 0); at("Y1", XTX, 11.8, 90); at("C31", XTX, 14.6, 0); at("C20", XTX, 15.9, 0)   # pins 10/11
+# Crystals as two compact groups left of their pins (LSE 8/9, HSE 12/13), between the NEO and the MCU, with a 2.4 mm
+# band in front of the left pin row left free for the other pins' escapes; C20 at pins 10/11. (The first floor plan
+# had them as one column right along the pin row, which boxed in the left pins.) VDDA filter below the lower-left corner.
+at("Y2", 18.3, 3.2, 90); at("C32", 16.4, 2.4, 180); at("C33", 16.4, 4.0, 180)   # GND ends outward
+at("Y1", 18.0, 7.5, 90); at("C30", 15.25, 6.1, 180); at("C31", 15.25, 8.2, 180)
+at("C20", 20.9, 7.25, 90)
 at("C10", 18.9, 18.6, 90); at("FB1", 20.6, 18.6, 90); at("C11", 18.9, 21.2, 90); at("C28", 20.6, 21.0, 0)   # VDDA
 at("C29", 22.6, 12.6, 90, "B"); at("C21", 22.6, 15.4, 90, "B")                         # NRST, pins 19/20: behind
 # --- IMU below the NEO, near the board's middle
@@ -101,7 +105,7 @@ at("R7", 47.05, 13.6, 270); at("R8", 47.05, 15.5, 270)                          
 # u-blox's layout (IM R04 fig. 14, p. 54).
 NEO = (9.9, 18.6)
 at("U10", *NEO, 0)
-at("FB2", 11.0, 8.9, 0); at("C50", 14.1, 8.9, 0); at("C51", 16.6, 8.9, 0)              # VCC filter above the module
+at("FB2", 5.0, 8.9, 0); at("C50", 8.1, 8.9, 0); at("C51", 10.6, 8.9, 0)               # VCC filter above the module
 SWX, SWY = 2.2, 30.4
 at("U18", SWX, SWY, 90)                                    # SKY13351: INPUT top, OUTPUT1 (SMA) bottom-left, OUTPUT2 bottom-right
 at("C59", SWX, 28.0, 270)                                  # DC block NEO -> switch INPUT
@@ -171,10 +175,10 @@ row(["C90", "C91", "R90", "R91", "R92"], MX + 0.3, MY + 9.4, 1.5, 0, 90, "B")
 # from above); cell protection below it
 at("J2", 13.6, 5.2, 0, "B")
 at("F2", 9.0, 13.0, 90, "B")
-at("Q3", 12.8, 12.6, 0, "B"); at("Q4", 12.8, 16.4, 0, "B")
+at("Q3", 12.2, 12.6, 0, "B"); at("Q4", 12.2, 16.4, 0, "B")
 at("U15", 16.8, 12.6, 0, "B"); row(["R113", "R112", "C109"], 15.6, 15.4, 1.4, 0, 90, "B")
 at("R111", 20.0, 12.0, 0, "B"); at("R110", 20.0, 13.4, 0, "B")
-at("Q1", 8.6, 19.2, 0, "B"); at("R105", 12.0, 19.8, 90, "B")
+at("Q1", 8.2, 19.2, 0, "B"); at("R105", 12.0, 19.8, 90, "B")
 # Charger: back, centre, below the SWD pads. Not under the MCU: the back under and round the LQFP-100 stays free for
 # its escape vias. VBAT cap on the BAT side (pins 2/3), VSYS caps on the OUT side (10/11), input cap at IN (13);
 # ISET / ILIM / TMR resistors under it, the two current-step FETs below them.
@@ -218,14 +222,12 @@ at("U14", 38.6, YC - 2.4, 90, "B"); row(["F1", "R70", "R71"], 38.4, YC + 1.0, 0,
 at("J64", 5.4, 38.6, 90, "B")
 at("Q70", 15.8, 34.0, 0, "B"); at("R73", 15.8, 37.2, 0, "B"); at("R74", 15.8, 39.6, 0, "B"); at("R75", 15.8, 42.0, 0, "B")
 
-# Blocks moved up into the extension (y offsets against the first floor plan above): the MCU with its ring, crystals,
-# VDDA filter, flash and SWD odds; the GNSS module with its RF chain, antenna switch and bias supplies (the hand RF copper
-# moves with them, see shift_rf); the IMU; the buck; and on the back the latch / power-fail block and the battery block
-# (J2 stays at the top edge). The FPC socket J61 and its parts stay where the display's FPC reaches.
+# Blocks moved up into the extension (y offsets against the first floor plan above): the MCU with its side caps, flash
+# and SWD odds; the buck; and on the back the latch / power-fail block and the battery block (J2 stays at the top edge).
+# The GNSS module, its RF chain and the IMU stay where the first floor plan had them, which leaves the room above the
+# module for the crystals. The FPC socket J61 and its parts stay where the display's FPC reaches.
 MOVE_UP = [
-    (3.5, "U5 C24 C25 R20 C22 C26 C27 C23 C32 Y2 C33 C30 Y1 C31 C20 C10 FB1 C11 C28 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
-    (5.0, "U10 FB2 C50 C51 TP50 U18 C59 C58 C151 C55 C54 J51 L51 C150 Q51 Q53 Q55 Q54 Q52 Q56 R53 R59 R55 R56 R57 R58"),
-    (4.0, "U6 C40 C41"),
+    (3.5, "U5 C22 C26 C27 C23 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
     (5.0, "C5 C6 U3 L1 C8 C9 C7 R7 R8 D23 D24 R119 R120 C110 R121 R122 U4 C12 C13 R10 R11 R12 R106 R107 C107 R9"),
     (EXT, "J2"), (5.0, "F2 Q3 Q4 U15 R113 R112 C109 R111 R110 Q1 R105"),
 ]
@@ -233,7 +235,7 @@ for dy, refs in MOVE_UP:
     for r in refs.split():
         x, y, rot, side = P[r]
         P[r] = (x, y - dy, rot, side)
-RF_UP = 5.0                        # the GNSS block's shift, for its hand copper
+RF_UP = 0.0                        # the GNSS block's shift, for its hand copper (it stays where the first floor plan had it)
 
 
 def shift_rf(pts):
@@ -383,7 +385,7 @@ LABELS = [
     ("PER PERFECTIONEM AD FELICITATEM", CX, 53.4, 0, 0.7, "B", True),
 ]
 LOGO = ("Unicornlines_Logo", 6.0, 50.0, "B")  # 9.5 mm, back, left edge behind the environmental chamber
-IMU_AXES = (17.0, 27.0)            # right of the IMU U6 (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
+IMU_AXES = (17.0, 31.0)            # right of the IMU U6 (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
 
 
 def tidy_refs(f, ref):

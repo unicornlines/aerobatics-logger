@@ -146,7 +146,11 @@ def clean(rounds=3):
     def once(what):
         r = subprocess.run([sys.executable, __file__, "--board", PCB, "--clean-once", what], capture_output=True, text=True)
         return int(re.search(r"taking up (\d+)", r.stdout).group(1))
-    print("clean: took up", once("bad"), "flagged tracks / vias", flush=True)
+    for it in range(4):
+        n = once("bad")
+        print("clean: took up", n, "flagged tracks / vias", flush=True)
+        if not n:
+            break
     os.environ["FINISH_RIPUP"] = "0"
     sys.argv[1:] = [str(rounds)]
     main()

@@ -98,6 +98,11 @@ def obstacles(net, extra):
                 buf = pcbnew.SHAPE_POLY_SET()
                 it.TransformShapeToPolygon(buf, pcbnew.F_Cu, MM(c), MM(0.005))
                 raster(maps[L], buf)
+            # the drill itself with the board's 0.15 mm hole clearance (an NPTH pad may have no copper shape at all)
+            q = it.GetPosition()
+            r = (max(it.GetDrillSize().x, it.GetDrillSize().y) / 2 + MM(0.15 + GRID_MARGIN + extra)) / MM(RES)
+            for L in LAYERS:
+                cv2.circle(maps[L], (round((q.x - X0) / MM(RES)), round((q.y - Y0) / MM(RES))), int(math.ceil(r)), 1, -1)
     zones = ZONES
     for z in zones:
         if not z.GetIsRuleArea() or not z.GetDoNotAllowTracks():

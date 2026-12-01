@@ -684,7 +684,7 @@ def main():
         logo = load("logger:" + LOGO[0]); logo.SetReference("LOGO1"); logo.Reference().SetVisible(False)
         logo.SetPosition(pcbnew.VECTOR2I(MM(OX + LOGO[1]), MM(OY + LOGO[2]))); board.Add(logo)
         if LOGO[3] == "B":
-            logo.Flip(logo.GetPosition(), False)
+            logo.Flip(logo.GetPosition(), True)     # left-right, so it reads from behind like the texts
     outline(board)
     island(board, *SHT_ISLAND)
     if not place_only:

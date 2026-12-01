@@ -2,6 +2,10 @@
 models dropped for parts scene.py draws as stand-ins and for the DNP front-light option.
 
     python3 prep.py ../../kicad/logger.kicad_pcb out/board.kicad_pcb [extra model dir ...]
+    python3 prep.py --case ../../kicad/logger.kicad_pcb out/case.kicad_pcb [extra model dir ...]   # for the case design
+
+--case keeps every part (the DNP front-light option too) and hangs standins.py's boxes (out/standins/) on the parts
+without a model, plus the display glass on J61, so the STEP export is a complete envelope of the board.
 
 KiCad 7's --subst-models only swaps in a STEP file when the .wrl named in the footprint exists too, and the model
 paths mix KICAD6_3DMODEL_DIR, KICAD7_3DMODEL_DIR and third-party variables, so the export would silently miss
@@ -30,10 +34,12 @@ def find(name, dirs):
 
 
 def main():
-    src, out, *extra = sys.argv[1:]
+    case = "--case" in sys.argv
+    src, out, *extra = [a for a in sys.argv[1:] if a != "--case"]
     dirs = LIBS + extra
     board = pcbnew.LoadBoard(src)
-    drop = set(scene.STANDINS) | bom.OPTION
+    drop = set() if case else set(scene.STANDINS) | bom.OPTION
+    boxes = os.path.join(os.path.dirname(os.path.abspath(out)), "standins")
     missing = []
     for f in board.GetFootprints():
         ref = f.GetReference()
@@ -48,6 +54,11 @@ def main():
                 keep.append(m)
             else:
                 missing.append(f"{ref} {os.path.basename(m.m_Filename)}")
+        if case and ref in scene.STANDINS:
+            keep = []
+            for name in [ref] + (["display"] if ref == "J61" else []):
+                m = pcbnew.FP_3DMODEL(); m.m_Filename = os.path.join(boxes, name + ".step"); keep.append(m)
+            missing = [x for x in missing if not x.startswith(ref + " ")]
         models.clear()
         for m in keep:
             models.push_back(m)

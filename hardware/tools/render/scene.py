@@ -27,6 +27,7 @@ STANDINS = {
     "U16": (2.0, 1.25, 0.9, "#1b1b1d", ""),                       # TPS61222 LCD boost, SC-70-6
     "U13": (3.0, 3.0, 0.9, "#1b1b1d", "BQ24074"),                 # charger, VQFN-16 3x3
     "J2": [(9.9, 6.0, 4.8, "#ece6d4", "", 0.0, 1.4, 0.0)],        # JST-PH 3-pin side entry (battery)
+    "J64": [(7.9, 6.0, 4.8, "#ece6d4", "", 0.0, 1.4, 0.0)],       # JST-PH 2-pin side entry (front light, DNP: case model only)
     "U15": (1.5, 1.5, 0.75, "#1b1b1d", ""),                       # cell protector, WSON-6 1.5x1.5
     "F2": (3.2, 1.6, 0.6, "#ece6d4", "3A"),                       # battery fuse, 1206
     "F1": (1.6, 0.8, 0.5, "#ece6d4", ""),                         # expansion PTC, 0603

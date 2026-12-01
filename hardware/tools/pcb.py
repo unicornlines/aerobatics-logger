@@ -77,7 +77,9 @@ MX, MY = 30.5, 12.0
 at("U5", MX, MY)
 # top: pins 99/100 and BOOT0 (94), 4.6 mm above the pin row so the top pins can escape under them
 at("C24", MX - 6.9, -3.8, 0); at("C25", MX - 4.1, -3.8, 0); at("R20", MX - 1.1, -3.8, 0)
-at("C22", MX + 9.5, 7.0, 90); at("C26", MX + 10.9, 9.6, 90)                            # right: pins 74/75, VCAP 73
+# right: VCAP 73 (C26) and pins 74/75 (C22) in the top-right corner beside their pins, so the right pin row keeps a
+# free band for its vias (absolute positions, placed after the shift below)
+CORNER_CAPS = {"C26": (40.0, 1.0, 90), "C22": (38.0, -1.2, 0)}
 at("C27", MX + 10.1, 18.0, 90); at("C23", MX + 10.1, 21.0, 90)                         # VCAP 48, pins 49/50
 # Crystals as two compact groups left of their pins (LSE 8/9, HSE 12/13), between the NEO and the MCU, with a 2.4 mm
 # band in front of the left pin row left free for the other pins' escapes; C20 at pins 10/11. (The first floor plan
@@ -228,7 +230,7 @@ at("Q70", 15.8, 34.0, 0, "B"); at("R73", 15.8, 37.2, 0, "B"); at("R74", 15.8, 39
 # The GNSS module, its RF chain and the IMU stay where the first floor plan had them, which leaves the room above the
 # module for the crystals. The FPC socket J61 and its parts stay where the display's FPC reaches.
 MOVE_UP = [
-    (3.5, "U5 C22 C26 C27 C23 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
+    (3.5, "U5 C27 C23 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
     (5.0, "C5 C6 U3 L1 C8 C9 C7 R7 R8 D23 D24 R119 R120 C110 R121 R122 U4 C12 C13 R10 R11 R12 R106 R107 C107 R9"),
     (EXT, "J2"), (5.0, "F2 Q3 Q4 U15 R113 R112 C109 R111 R110 Q1 R105"),
 ]
@@ -236,6 +238,8 @@ for dy, refs in MOVE_UP:
     for r in refs.split():
         x, y, rot, side = P[r]
         P[r] = (x, y - dy, rot, side)
+for r, (x, y, rot) in CORNER_CAPS.items():
+    at(r, x, y, rot)
 RF_UP = 0.0                        # the GNSS block's shift, for its hand copper (it stays where the first floor plan had it)
 
 
@@ -347,9 +351,11 @@ TRACKS = [("ANT_SEL", [(1.85, 29.915), (1.4, 29.915), (1.0, 29.515), (1.0, 29.3)
           ("GND", [(1.6, 30.4), (0.9, 30.4)], "F", 0.15), ("GND", [(2.8, 30.4), (3.6, 30.4)], "F", 0.15),
           ("GND", [(3.0, 23.4), (2.4, 23.4)], "F", 0.2), ("GND", [(3.9, 25.6), (4.0, 26.6)], "F", 0.2),
           # SHT40 supply straight across to its bypass cap C49 (the island has no pour; C49's GND via is a fanout)
-          ("GND", [(6.3, 44.6), (8.6, 44.6)], "F", 0.2), ("+3V3", [(6.3, 45.4), (8.6, 45.4)], "F", 0.2)]
+          ("GND", [(6.3, 44.6), (8.6, 44.6)], "F", 0.2), ("+3V3", [(6.3, 45.4), (8.6, 45.4)], "F", 0.2),
+          # buck EN (pin 13): out to a via in the 0.9 mm gap between the VCAP and VOS lines, EN parts on the back
+          ("PWR_EN", [(42.938, 7.85), (42.15, 7.85), (41.85, 8.15), (41.85, 8.9)], "F", 0.127)]
 HAND_VIAS = [("ANT_SEL", 1.0, 29.3), ("ANT_SEL_N", 3.4, 29.3), ("GND", 0.9, 30.4), ("GND", 3.6, 30.35),
-             ("GND", 2.4, 23.4), ("GND", 4.0, 26.6)]
+             ("GND", 2.4, 23.4), ("GND", 4.0, 26.6), ("PWR_EN", 41.85, 8.9)]
 # Hand fanouts, locked before autorouting: (ref, pad or net, dx, dy) -> via at pad + (dx, dy) mm. Crystal load caps get
 # their GND via on the far side from the crystal; corner balls and boxed-in ground pins get theirs straight out.
 RF_TRACKS = [(n, shift_rf(pts), w) for n, pts, w in RF_TRACKS]

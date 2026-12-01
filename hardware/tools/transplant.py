@@ -6,6 +6,8 @@ Copies every track and via of routed.kicad_pcb that pcb.py does not draw itself 
 HAND_VIAS, fence and passive GND vias) into ../kicad/logger.kicad_pcb, unlocked, so finish.py may rip it up and route
 it again; refills the zones. Refuses when a footprint moved, turned or changed sides (the copper would not fit).
 Used when only silkscreen, texts or rules changed after routing, and to hand a board to finish.py --greedy.
+--allow-moved takes a few moved parts too: the copper that would touch their new pads or new hand copper, or that
+touched their old pads, is left out, and finish.py routes the gaps.
 """
 import os, sys
 import pcbnew
@@ -36,11 +38,35 @@ def main():
         if (o.GetPosition() != f.GetPosition() or o.GetOrientationDegrees() != f.GetOrientationDegrees()
                 or o.GetLayer() != f.GetLayer()):
             moved.append(f.GetReference())
-    assert not moved, "placement differs: " + " ".join(moved)
+    allow = "--allow-moved" in sys.argv
+    assert allow or not moved, "placement differs: " + " ".join(moved) + " (--allow-moved drops the copper in the way)"
     have = {key(t) for t in dst.GetTracks()}
-    n = 0
+    # with moved parts: obstacles are their new pads and pcb.py copper that the old board lacks; copper that touched
+    # their old pads goes too (the gaps are left to finish.py)
+    src_keys = {key(t) for t in src.GetTracks()}
+    new_items = [p for r in moved for p in dst.FindFootprintByReference(r).Pads()]
+    new_items += [t for t in dst.GetTracks() if key(t) not in src_keys]
+    old_pads = [p for r in moved for p in src.FindFootprintByReference(r).Pads()]
+    clr = pcbnew.FromMM(0.1)
+
+    def blocked(t):
+        for L in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+            if not t.IsOnLayer(L):
+                continue
+            sh = t.GetEffectiveShape(L)
+            for o in new_items:
+                if o.IsOnLayer(L) and o.GetNetname() != t.GetNetname() and o.GetEffectiveShape(L).Collide(sh, clr):
+                    return True
+            for o in old_pads:
+                if o.IsOnLayer(L) and o.GetEffectiveShape(L).Collide(sh, 0):
+                    return True
+        return False
+    n = dropped = 0
     for t in list(src.GetTracks()):
         if key(t) in have:
+            continue
+        if moved and blocked(t):
+            dropped += 1
             continue
         c = t.Duplicate()
         c.SetParent(dst)
@@ -51,7 +77,7 @@ def main():
     pcbnew.ZONE_FILLER(dst).Fill(dst.Zones())
     dst.Save(PCB)
     open(pro, "w").write(keep)
-    print("copied", n, "tracks and vias; kept", len(have), "of pcb.py's own")
+    print("copied", n, "tracks and vias; kept", len(have), "of pcb.py's own" + (f"; moved {' '.join(moved)}, dropped {dropped} in their way" if moved else ""))
 
 
 if __name__ == "__main__":

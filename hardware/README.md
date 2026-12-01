@@ -26,12 +26,12 @@ kicad-cli sch export pdf ../kicad/logger.kicad_sch -o ../kicad/logger.pdf
 
 ![Board, hero view](renders/board-hero.png)
 
-- **48 x 78 mm** (3744 mm², 44 % of Rev A's 138 x 62), 4 layers, 1.6 mm: F.Cu signals and GND pour, In1 solid GND, In2 +3V3 pour with some signal runs, B.Cu signals and GND pour. The outline is a plain rectangle with 2 mm corners: no cut-outs or slots, since the board takes repeated g loads.
-- Rules: 0.15 mm track and clearance, 0.5 / 0.25 mm vias, 0.4 mm for the power path; RF lines below.
-- **Two-sided.** The display covers the top 30 mm of the front, where only parts up to 2.9 mm tall fit, and the nine keys take most of the rest of the front. On one side the back's parts would need about 1000 mm² more, so the board would grow by 20-25 mm to about 100 mm long, at the limit. Two-sided keeps the board no longer than the key field, keeps the RF lines on F.Cu over the In1 plane, and JLCPCB assembles both sides. The front carries what has to face the display or the case front (keys, display socket, LEDs, GNSS module and RF, the 3.3 V buck, sensors that need the face's air or a hood); the back carries the radio, charger, battery and cell protection, log flash, microSD, USB protection and the rest. The back under the MCU is kept clear for its escape vias, so the charger sits in the back's centre below the SWD pads.
-- **Face (portrait, one hand)**, top to bottom: the Sharp LS032B7DD02 3.16-inch display, whose glass ends 30 mm below the board's top edge and stands 46 mm past it; three softkeys SK1-SK3 at 15 mm pitch 8 mm below the glass edge; the 26 mm cross (UP / DOWN / LEFT / RIGHT under one rocking cap, 10 mm from the centre) with the centre OK switch under its own 10-12 mm cap. The power key SW9 sits at the right edge, pressed through the case side wall.
-- **Under the display** (y < 30) only front parts up to **2.9 mm**, with the glass back at 3.5 mm or more above F.Cu: the MCU and its crystals, the NEO-F10N (2.4 mm), the 3.3 V buck, the LCD's 5 V boost and the FPC socket (1.0 mm). The tallest front part outside the display is the RTC / GNSS backup cap C34 (5.4 mm).
-- **Display FPC:** it leaves the glass edge at y 30, centred, and folds 180° back under the glass into J61 at (24, 26). Sharp's rule (LD-29205C section 8-2, fig. 8-2, p. 39): bend 0.8-6.0 mm from the glass edge, inner radius at least 0.45 mm; the 3.5 mm gap between the glass and the board gives a radius of about 2 mm. The strip under the fold (x 19.25-28.75, y 22-33) is free of parts.
+- **48 x 84 mm** (4032 mm², 47 % of Rev A's 138 x 62), 4 layers, 1.6 mm: F.Cu signals and GND pour, In1 solid GND, In2 +3V3 pour with some signal runs, B.Cu signals and GND pour. The outline is a plain rectangle with 2 mm corners: no cut-outs or slots, since the board takes repeated g loads.
+- Rules: 0.127 mm (5 mil) track and clearance for signals, inside JLCPCB's standard 4-layer process (0.09 mm); 0.5 / 0.25 mm vias; 0.4 mm for the power path; RF lines below. The first floor plan was 48 x 78 mm with 0.15 mm rules; it did not route (the same MCU pins stayed boxed in at their pads in every attempt), so the board reaches 6 mm further under the display, where it costs nothing outside: the display sets the device's length.
+- **Two-sided.** The display covers the top 36 mm of the front, where only parts up to 2.9 mm tall fit, and the nine keys take most of the rest of the front. On one side the back's parts would need about 1000 mm² more, so the board would grow by 20-25 mm to about 100 mm long, at the limit. Two-sided keeps the board no longer than the key field, keeps the RF lines on F.Cu over the In1 plane, and JLCPCB assembles both sides. The front carries what has to face the display or the case front (keys, display socket, LEDs, GNSS module and RF, the 3.3 V buck, sensors that need the face's air or a hood); the back carries the radio, charger, battery and cell protection, log flash, microSD, USB protection and the rest. The back under the MCU is kept clear for its escape vias, so the charger sits in the back's centre below the SWD pads.
+- **Face (portrait, one hand)**, top to bottom: the Sharp LS032B7DD02 3.16-inch display, whose glass ends 36 mm below the board's top edge and stands 40 mm past it; three softkeys SK1-SK3 at 15 mm pitch 8 mm below the glass edge; the 26 mm cross (UP / DOWN / LEFT / RIGHT under one rocking cap, 10 mm from the centre) with the centre OK switch under its own 10-12 mm cap. The power key SW9 sits at the right edge, pressed through the case side wall.
+- **Under the display** (y < 36) only front parts up to **2.9 mm**, with the glass back at 3.5 mm or more above F.Cu: the MCU and its crystals, the NEO-F10N (2.4 mm), the 3.3 V buck, the LCD's 5 V boost and the FPC socket (1.0 mm). The tallest front part outside the display is the RTC / GNSS backup cap C34 (5.4 mm).
+- **Display FPC:** it leaves the glass edge at y 36, centred, and folds 180° back under the glass into J61 at (24, 32). Sharp's rule (LD-29205C section 8-2, fig. 8-2, p. 39): bend 0.8-6.0 mm from the glass edge, inner radius at least 0.45 mm; the 3.5 mm gap between the glass and the board gives a radius of about 2 mm. The strip under the fold (x 19.25-28.75, y 28-39) is free of parts.
 - **Keys:** nine C&K KSC441G70SHLFS, IP67, 6.2 x 6.2 mm, 5.2 mm high with the soft actuator, 4 N, 0.75 mm travel, gull-wing (SMD). One part for every key so they all feel the same; the highest force and longest travel of the stocked KSC parts, for gloves and against presses under g load. The side-actuated KSC4 variant is pin-in-paste, not stocked and listed as discontinued, so the power key is the same top-actuated switch near the edge with a lever or plunger in the side wall.
 - **GNSS:** u-blox NEO-F10N (L1 / L5) on the front, under the display. Its RF_IN leaves toward the left edge and turns down (u-blox IM R04 fig. 14, p. 54) into a Skyworks SKY13351-378LF switch (U18): OUTPUT2 to the internal antenna's U.FL (J51, Hirose U.FL-R-SMT-1(80); Abracon APARC2511X-SG3L5 in the top of the case on a 100 mm cable), OUTPUT1 down the left edge to the edge SMA (J50) at the bottom-left corner. Every RF port is DC-blocked (47 pF C0G). The internal antenna is the hardware default: R53 pulls ANT_SEL high, also while the MCU is in reset, and Q51 makes the switch's second control line its inverse.
 - **Antenna supplies:** both antennas are active and biased. Internal: VCC_RF through a P-FET switched by LNA_EN (off in software standby and backup) and by ANT_SEL (Q56: off whenever the SMA is selected), current-limited by two BC857C after u-blox IM R04 appendix B.2, fig. 22 (values in the GNSS sheet notes; limit about 38 mA, about 2.9 V at the antenna's 10 mA). SMA: as Rev A, +3V3 switched by the MCU (Q50), measured by a 1 Ω shunt and INA180A1 (20 mV per mA into ANT_SENSE), limited by a 22 Ω 2010 resistor (140 mA dead short), ferrite, 100 nF and 47 nH bias tee and an ESD diode at the jack. Firmware selects the SMA when 3-60 mA flows, treats more than 80 mA as a short (feed off, retry every 5 s).
@@ -41,36 +41,36 @@ kicad-cli sch export pdf ../kicad/logger.kicad_sch -o ../kicad/logger.pdf
 - **Sensors:** the IMU (ICM-45686) near the board's middle below the NEO; the magnetometer in the cross's lower-right corner, away from the buck and LCD boost inductors, the cell currents and the front-light lines; the barometer under the power key with a part-free ring for the case's hood seal; the SHT40-AD1F and the top-port mic together in an environmental chamber at the left edge, the SHT40 on a copper-free island (no pour on any layer, thin traces).
 - **Front-light option** (DNP, fitted by hand): AO3400A low-side switch (SOT-23 with hand-solder pads) on PB5 / TIM3_CH2 PWM, 0805 resistors, LED fed from VSYS, 2-pin JST PH socket J64; on the back, left, with room for the iron and "FRONT LIGHT / DNP" on the silk.
 - **Silkscreen:** references for ICs and connectors (function labels where they say more: SK1-3, UP, DOWN, LEFT, RIGHT, OK, POWER, USB, GNSS EXT / INT, LCD, STATUS, CHG, BAT 1S, SWD, microSD, I2C), IMU axes next to U6. Passive references are on F.Fab / B.Fab for assembly. Dwgs.User carries the display outline, its active area and FPC, the key caps, the chamber and the hood ring for the case design. Back: the 9.5 mm Unicornlines logo at the left edge (behind the environmental chamber); in the centre column "UNICORNLINES®", *Never Stop Dreaming*, *INVENIAM VIAM AUT FACIAM* ("I shall find a way or make one"), the revision and *PER PERFECTIONEM AD FELICITATEM*. The front has no room for them outside the display and the keys.
-- Four M3 holes, grounded, each with a 7 mm copper ring on every layer: (4, 4) and (44, 4) under the display (screw heads on the back; nothing over 2.9 mm in front), (13.8, 68.4) in the cross's lower-left corner and (44, 66) above the USB-C.
+- Four M3 holes, grounded, each with a 7 mm copper ring on every layer: (4, 4) and (44, 4) under the display (screw heads on the back; nothing over 2.9 mm in front), (13.8, 74.4) in the cross's lower-left corner and (44, 72) above the USB-C.
 
 ### Mechanical data for the case
 
-mm from the board's top-left corner seen from the front, y down; heights above F.Cu or below B.Cu.
+mm from the board's top-left corner seen from the front, y down; heights above F.Cu or below B.Cu. (`tools/pcb.py` keeps the first floor plan's origin, 6 mm below the top edge: add 6 to its y values.)
 
 | Item | Position | Height | Notes |
 | --- | --- | --- | --- |
-| Board | 48 x 78 x 1.6, corners R2 | – | no cut-outs |
-| Holes H1-H4 | (4, 4), (44, 4), (13.8, 68.4), (44, 66) | – | M3, 7 mm copper ring; H1 / H2 under the display |
-| Display LS032B7DD02 | glass x 0.49-47.51, y −46.0 to 30.0 (FPC edge at y 30) | glass back ≥ 3.5; glass 0.705 thick | active area 42.672 x 68.072, centred on x 24 at y −9.8. Support the glass on its whole border (LD-29205C p. 13) |
-| Display FPC | 9.47 wide, centred on x 24 | – | leaves the glass edge at y 30, folds 180° back under the glass, fold to about y 33 |
-| Front under the display (y < 30) | – | **≤ 2.9** | – |
-| FPC socket J61 | (24, 26), entry toward +y | 1.0 | – |
-| Softkeys SK1-SK3 (SW6-SW8) | (9, 38), (24, 38), (39, 38) | 5.2 | KSC441G70SHLFS: 6.2 x 6.2 body, 0.75 mm travel, 4 N |
-| Cross UP / DOWN / LEFT / RIGHT (SW1-SW4) | (24, 48), (24, 68), (14, 58), (34, 58) | 5.2 | one rocking cap, 26 mm |
-| Centre OK (SW5) | (24, 58) | 5.2 | own cap, 10-12 mm |
-| Power key SW9 | (44.5, 48.5); actuator 3.5 from the right edge | 5.2 | lever or plunger in the right side wall |
-| Tallest front part outside the display | C34 at (14.1, 46.6) | **5.4** | RTC / GNSS backup cap, 0.2 above the keys |
+| Board | 48 x 84 x 1.6, corners R2 | – | no cut-outs |
+| Holes H1-H4 | (4, 4), (44, 4), (13.8, 74.4), (44, 72) | – | M3, 7 mm copper ring; H1 / H2 under the display |
+| Display LS032B7DD02 | glass x 0.49-47.51, y −40.0 to 36.0 (FPC edge at y 36) | glass back ≥ 3.5; glass 0.705 thick | active area 42.672 x 68.072, centred on x 24 at y −3.8. Support the glass on its whole border (LD-29205C p. 13) |
+| Display FPC | 9.47 wide, centred on x 24 | – | leaves the glass edge at y 36, folds 180° back under the glass, fold to about y 39 |
+| Front under the display (y < 36) | – | **≤ 2.9** | – |
+| FPC socket J61 | (24, 32), entry toward +y | 1.0 | – |
+| Softkeys SK1-SK3 (SW6-SW8) | (9, 44), (24, 44), (39, 44) | 5.2 | KSC441G70SHLFS: 6.2 x 6.2 body, 0.75 mm travel, 4 N |
+| Cross UP / DOWN / LEFT / RIGHT (SW1-SW4) | (24, 54), (24, 74), (14, 64), (34, 64) | 5.2 | one rocking cap, 26 mm |
+| Centre OK (SW5) | (24, 64) | 5.2 | own cap, 10-12 mm |
+| Power key SW9 | (44.5, 54.5); actuator 3.5 from the right edge | 5.2 | lever or plunger in the right side wall |
+| Tallest front part outside the display | C34 at (14.1, 52.6) | **5.4** | RTC / GNSS backup cap, 0.2 above the keys |
 | GNSS SMA J50 (edge mount, hand-fitted) | bottom edge, axis x 6.0 | about 3.7 above F.Cu, 1.2 below B.Cu | the jack (1/4"-36 thread) stands about 9.5 past the bottom edge; the wall carries the cable torque, dust cap when unused |
 | microSD J60 | back, bottom edge, card axis x 25.2 | 1.7 below B.Cu | an inserted card stands about 4.8 past the edge; sealed door in the bottom wall near the back |
 | USB-C J1 (GCT USB4730) | bottom edge, centre x 40.7 | about 3.3 | front 1.5 past the edge (2.0 with the USBTJ-04 gasket). Panel cut-out per GCT drawing sheet 2: opening 9.14 x 3.36 (R1.43), counterbore 10.90 x 5.25 (R1.60), 0.90 deep, wall 1.80 |
-| U.FL J51 (internal GNSS antenna) | front (9.0, 31.6) | ≤ 2.0 mated | 100 mm cable to the antenna in the top of the case |
-| Radio U11 (ESP32-C6-MINI-1U) | back, x 32.8-46.4, y 33.1-46.0 | 2.4 below B.Cu | antenna connector (MHF III) about (34.7, 44.3); cable to an antenna in the top of the case, a few cm from the GNSS antenna |
+| U.FL J51 (internal GNSS antenna) | front (9.0, 32.6) | ≤ 2.0 mated | 100 mm cable to the antenna in the top of the case |
+| Radio U11 (ESP32-C6-MINI-1U) | back, x 32.8-46.4, y 39.1-52.0 | 2.4 below B.Cu | antenna connector (MHF III) about (34.7, 50.3); cable to an antenna in the top of the case, a few cm from the GNSS antenna |
 | Battery J2 (JST PH 3-pin, side entry) | back, courtyard x 8.0-19.2, y 0.1-10.3, opening at the top edge | about 4.85 below B.Cu | pins at y 8.05, x 11.6 / 13.6 / 15.6 = − / NTC / +; plug in from the top |
-| Qwiic J63 (JST SH 4-pin) | back, courtyard x 40.7-47.3, y 50.7-58.5, opening toward the board centre | 2.9 below B.Cu | lead inside the case |
-| Front light J64 (JST PH 2-pin, DNP) | back, courtyard x 0.3-10.5, y 34.0-43.2, opening toward the left edge | about 4.85 below B.Cu | hand-fitted option |
-| Environmental chamber | front, x 0.5-10.3, y 42.6-50.6, left edge | SHT40 0.63, mic 1.0 | the case walls it off and vents it through the left wall; free air over both, no foam or glue on the SHT40 |
-| Barometer U7 (BMP390) | front (42, 58.6) | 0.8 | front part-free in x 38.95-45.05, y 55.55-61.65 for the hood's seal ring |
-| LEDs | STATUS (33, 44), CHG (36.8, 44), front | – | light pipe or window |
+| Qwiic J63 (JST SH 4-pin) | back, courtyard x 40.7-47.3, y 56.7-64.5, opening toward the board centre | 2.9 below B.Cu | lead inside the case |
+| Front light J64 (JST PH 2-pin, DNP) | back, courtyard x 0.3-10.5, y 40.0-49.2, opening toward the left edge | about 4.85 below B.Cu | hand-fitted option |
+| Environmental chamber | front, x 0.5-10.3, y 48.6-56.6, left edge | SHT40 0.63, mic 1.0 | the case walls it off and vents it through the left wall; free air over both, no foam or glue on the SHT40 |
+| Barometer U7 (BMP390) | front (42, 64.6) | 0.8 | front part-free in x 38.95-45.05, y 61.55-67.65 for the hood's seal ring |
+| LEDs | STATUS (33, 50), CHG (36.8, 50), front | – | light pipe or window |
 | Back, everything else | – | ≤ 2.9 below B.Cu | – |
 
 ### Rebuild
@@ -151,5 +151,6 @@ Open for the owner:
 
 1. The 2.4 GHz antenna part (above).
 2. JLCPCB global sourcing for the four parts above, or consign them.
-3. Face spacing assumed for the case: softkeys 8 mm below the glass edge, cross centre 20 mm below them, caps as in the table. Each millimetre here is a millimetre of board length.
-4. The C&K and GCT checks above before ordering.
+3. The board reaches 36 mm under the display (6 mm more than the first floor plan) so that it routes: the space behind the display for the cell is 6 mm shorter, 40 mm from the glass's top edge to the board.
+4. Face spacing assumed for the case: softkeys 8 mm below the glass edge, cross centre 20 mm below them, caps as in the table. Each millimetre here is a millimetre of board length.
+5. The C&K and GCT checks above before ordering.

@@ -8,7 +8,8 @@ Used after route.py when Freerouting leaves a few links open. Paths are string-p
 Refill zones and run DRC with the board inside hardware/kicad afterwards (the DRU rules only load there).
 
 Each job: route NET from the first item to the second on F.Cu / In2 / B.Cu, 0.127 mm tracks, 0.5/0.25 vias,
-0.127 mm clearance (0.45 to RF nets), keep-outs respected; MAZE_W / MAZE_CLR change track width and clearance. Writes the board back with the new copper locked."""
+0.127 mm clearance (0.45 to RF nets), keep-outs respected; MAZE_W / MAZE_CLR change track width and clearance. Writes the
+board back; the new copper is unlocked (MAZE_LOCK=1 locks it, as pcb.py's hand copper is)."""
 import heapq, sys, math
 import numpy as np, cv2, pcbnew
 
@@ -25,6 +26,9 @@ RIPUP = os.environ.get("MAZE_RIPUP", "0") in ("1", "seg")
 RIP_SEGMENTS = os.environ.get("MAZE_RIPUP") == "seg"     # take up only the crossed segments / vias, not whole nets
 PENALTY = float(os.environ.get("MAZE_PENALTY", "12"))     # per grid cell of soft copper crossed
 HARD_NETS = {"", "GND", "+3V3", "VBUS", "VSYS", "BUCK_SW", "VBAT", "BAT_CONN", "BAT_CELL", "BAT_NEG", "PROT_MID"}
+HARD_NETS |= set(os.environ.get("MAZE_PROTECT", "").split())   # nets a rip-up must leave alone this time
+# Locked copper is pcb.py's hand copper and never ripped up. The router's own copper stays unlocked (MAZE_LOCK=1 locks it).
+LOCK = os.environ.get("MAZE_LOCK", "0") == "1"
 RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
@@ -241,13 +245,13 @@ def route(net, a_spec, b_spec):
         if k == 0 and isinstance(a, pcbnew.PAD): s_ = sp
         if k == len(segs) - 1 and isinstance(b, pcbnew.PAD): e_ = tp
         t = pcbnew.PCB_TRACK(board); t.SetStart(s_); t.SetEnd(e_); t.SetWidth(MM(W_TR))
-        t.SetLayer(LAYERS[r[0][0]]); t.SetNet(nets); t.SetLocked(True); board.Add(t); TRACKS.append(t); n += 1
+        t.SetLayer(LAYERS[r[0][0]]); t.SetNet(nets); t.SetLocked(LOCK); board.Add(t); TRACKS.append(t); n += 1
     own_vias = [t.GetPosition() for t in TRACKS if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
     for c in vias:
         if any((pt(c) - q).EuclideanNorm() < MM(0.3) for q in own_vias):
             continue                       # the path changes layer at a via of its own net: no second via there
         v = pcbnew.PCB_VIA(board); v.SetPosition(pt(c)); v.SetWidth(MM(V_D)); v.SetDrill(MM(0.25))
-        v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets); v.SetLocked(True); board.Add(v); TRACKS.append(v)
+        v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(nets); v.SetLocked(LOCK); board.Add(v); TRACKS.append(v)
     if RIPUP:
         new = [t for t in TRACKS if id(t) not in before]
         others = [t for t in TRACKS if t.GetNetname() != net and soft(t, t.GetNetname())]

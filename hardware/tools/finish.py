@@ -3,6 +3,8 @@ repeat while that makes progress, then print the DRC summary.
 
     python3 route.py ... && python3 finish.py [rounds]
     python3 finish.py --greedy [passes]      # then: one connection at a time with rip-up, kept only if it helps
+    python3 finish.py --ripple [passes]      # the same with a cascade: the connections a rip-up opens are routed too
+    python3 finish.py --clean [rounds]       # take up the router's copper that DRC flags or that dangles, route again
 
 Pads become REF:PAD, tracks the nearer end of the track on its layer, vias a free point on any layer. GND and +3V3
 gaps to a pour are left to route.py's repair (fanout vias). Writes ../kicad/logger.kicad_pcb in place.
@@ -134,5 +136,112 @@ def greedy(passes=2):
     print("greedy end:", summary(txt), flush=True)
 
 
+BAD = ("clearance", "hole_clearance", "items_not_allowed", "shorting_items", "solder_mask_bridge")
+
+
+def clean():
+    """Take up the router's (unlocked) tracks and vias that the DRC flags (clearance, hole clearance, keep-out,
+    solder-mask bridge, short) and the dangling ones, repeatedly; the plain rounds of main() then route the gaps."""
+    pro = os.path.splitext(PCB)[0] + ".kicad_pro"
+    for it in range(6):
+        txt = drc()
+        board = pcbnew.LoadBoard(PCB)
+        tracks = list(board.GetTracks())
+        gone = []
+        for block in re.split(r"\n(?=\[)", txt):
+            kind = re.match(r"\[(\w+)\]", block)
+            if not kind or kind.group(1) not in BAD + ("track_dangling", "via_dangling"):
+                continue
+            for m in ITEM.finditer(block):
+                q = pcbnew.VECTOR2I(pcbnew.FromMM(float(m.group(1))), pcbnew.FromMM(float(m.group(2))))
+                if m.group(8) is not None:
+                    net, L = m.group(8), m.group(9)
+                    c = [t for t in tracks if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net
+                         and board.GetLayerName(t.GetLayer()) == L]
+                    t = min(c, key=lambda t: pcbnew.SEG(t.GetStart(), t.GetEnd()).Distance(q), default=None)
+                elif m.group(10) is not None:
+                    c = [t for t in tracks if t.GetClass() == "PCB_VIA" and t.GetNetname() == m.group(10)]
+                    t = min(c, key=lambda t: (t.GetPosition() - q).EuclideanNorm(), default=None)
+                else:
+                    continue
+                if t is not None and not t.IsLocked() and t not in gone:
+                    gone.append(t)
+        print(f"clean {it + 1}: taking up {len(gone)} tracks / vias", flush=True)
+        if not gone:
+            break
+        for t in gone:
+            board.Remove(t)
+        keep = open(pro).read()
+        board.Save(PCB)
+        open(pro, "w").write(keep)
+
+
+def ripple(passes=2, depth=4):
+    """greedy() with a cascade: route one open connection with segment rip-up (its net protected from then on), then
+    route the connections that this opened (the victims) the same way, level by level up to depth; the router's copper
+    is unlocked (maze.py), so earlier finishing work can move too. The best level is kept if it has fewer open
+    connections than before and no more clearance-type errors."""
+    import shutil
+    keep, trial = PCB + ".best", PCB + ".trial"
+    maze = [sys.executable, os.path.join(HERE, "maze.py"), PCB]
+    q = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    txt = drc()
+    best = summary(txt).get("unconnected_items", 0)
+    shutil.copy(PCB, keep)
+    print("ripple start:", best, flush=True)
+    for p in range(passes):
+        improved = False
+        j = jobs(txt)
+        tried = set()
+        for k in range(0, len(j), 3):
+            net = j[k]
+            if (net, j[k + 1], j[k + 2]) in tried:
+                continue
+            tried.add((net, j[k + 1], j[k + 2]))
+            base_open = set(jobs(txt)[0::3])
+            protect = {net}
+            subprocess.run(maze + j[k:k + 3], env=dict(os.environ, MAZE_RIPUP="seg", MAZE_PROTECT=net), **q)
+            lvl_best, lvl_txt = None, None
+            for d in range(depth):
+                t2 = drc()
+                n = summary(t2).get("unconnected_items", 0)
+                ok = all(v <= summary(txt).get(k_, 0) for k_, v in summary(t2).items() if k_ in BAD)
+                if ok and n < best and (lvl_best is None or n < lvl_best):
+                    lvl_best, lvl_txt = n, t2
+                    shutil.copy(PCB, trial)
+                j2 = jobs(t2)
+                victims = [j2[i:i + 3] for i in range(0, len(j2), 3) if j2[i] not in base_open]
+                if not victims:
+                    break
+                vj = [a for v in victims for a in v]
+                subprocess.run(maze + vj, env=dict(os.environ, MAZE_RIPUP="0"), **q)        # plain first
+                t3 = drc(); j3 = jobs(t3)
+                still = [j3[i:i + 3] for i in range(0, len(j3), 3) if j3[i] not in base_open]
+                if still:
+                    protect |= {v[0] for v in victims if v not in still}
+                    subprocess.run(maze + [a for v in still for a in v],
+                                   env=dict(os.environ, MAZE_RIPUP="seg", MAZE_PROTECT=" ".join(protect)), **q)
+            if lvl_best is not None:
+                best, txt, improved = lvl_best, lvl_txt, True
+                shutil.copy(trial, PCB); shutil.copy(PCB, keep)
+                print(f"  {net}: kept, {best} open", flush=True)
+            else:
+                shutil.copy(keep, PCB)
+                print(f"  {net}: no gain", flush=True)
+        if not improved:
+            break
+    for f in (keep, trial):
+        if os.path.exists(f):
+            os.remove(f)
+    print("ripple end:", summary(txt), flush=True)
+
+
 if __name__ == "__main__":
-    greedy(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if sys.argv[1:2] == ["--greedy"] else main()
+    if sys.argv[1:2] == ["--greedy"]:
+        greedy(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    elif sys.argv[1:2] == ["--clean"]:
+        clean(); sys.argv[1:] = sys.argv[2:]; main()
+    elif sys.argv[1:2] == ["--ripple"]:
+        ripple(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    else:
+        main()

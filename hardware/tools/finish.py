@@ -2,6 +2,7 @@
 repeat while that makes progress, then print the DRC summary.
 
     python3 route.py ... && python3 finish.py [rounds]
+    python3 finish.py --greedy [passes]      # then: one connection at a time with rip-up, kept only if it helps
 
 Pads become REF:PAD, tracks the nearer end of the track on its layer, vias a free point on any layer. GND and +3V3
 gaps to a pour are left to route.py's repair (fanout vias). Writes ../kicad/logger.kicad_pcb in place.
@@ -49,7 +50,9 @@ def jobs(txt):
                 ends.append((net, f"{pcbnew.ToMM(e.x) - 100:.4f},{pcbnew.ToMM(e.y) - 100:.4f}@{LAYER.get(L, 0)}"))
             elif m.group(10) is not None:                    # via
                 ends.append((m.group(10), f"{x - 100:.4f},{y - 100:.4f}"))
-        if len(ends) == 2 and ends[0][0] == ends[1][0] and ends[0][0] not in ("GND", "+3V3", ""):
+        # GND and +3V3 too where both ends are copper items (pads, tracks, vias): short local links such as the
+        # SHT40 / mic island's supply; a pad that only misses its pour gets a fanout via from route.py instead
+        if len(ends) == 2 and ends[0][0] == ends[1][0] and ends[0][0] != "":
             out += [ends[0][0], ends[0][1], ends[1][1]]
     return out
 
@@ -93,5 +96,43 @@ def main():
     print("unconnected by net:", {n: nets.count(n) for n in sorted(set(nets), key=nets.count, reverse=True)})
 
 
+def greedy(passes=2):
+    """One open connection at a time: route it with segment rip-up, then one plain round to close what that cut, and
+    keep the result only if the board has fewer open connections than before."""
+    import shutil
+    keep = PCB + ".best"
+    txt = drc()
+    best = summary(txt).get("unconnected_items", 0)
+    shutil.copy(PCB, keep)
+    print("greedy start:", best, flush=True)
+    for p in range(passes):
+        improved = False
+        j = jobs(txt)
+        for k in range(0, len(j), 3):
+            env = dict(os.environ, MAZE_RIPUP="seg")
+            subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + j[k:k + 3], env=env,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            t2 = drc()
+            j2 = jobs(t2)
+            if j2:
+                subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + j2, env=dict(os.environ, MAZE_RIPUP="0"),
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                t2 = drc()
+            n = summary(t2).get("unconnected_items", 0)
+            bad = {k_: v for k_, v in summary(t2).items() if k_ in ("clearance", "hole_clearance", "items_not_allowed", "shorting_items")}
+            base = {k_: v for k_, v in summary(txt).items() if k_ in bad}
+            if n < best and all(v <= base.get(k_, 0) for k_, v in bad.items()):
+                best, txt, improved = n, t2, True
+                shutil.copy(PCB, keep)
+                print(f"  {j[k]}: kept, {n} open", flush=True)
+            else:
+                shutil.copy(keep, PCB)
+                print(f"  {j[k]}: no gain ({n})", flush=True)
+        if not improved:
+            break
+    os.remove(keep)
+    print("greedy end:", summary(txt), flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    greedy(int(sys.argv[2]) if len(sys.argv) > 2 else 2) if sys.argv[1:2] == ["--greedy"] else main()

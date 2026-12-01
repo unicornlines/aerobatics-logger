@@ -22,7 +22,7 @@ RENDER = CASE / "tools" / "render"
 SCENE = RENDER / "scene"
 
 PRINT_PARTS = ["front", "lid", "keymat", "cap_soft", "cap_cross", "cap_ok",
-               "cap_power", "sd_plug", "mount"]
+               "sd_plug", "mount"]
 TPU_PARTS = ["keymat", "sd_plug"]
 
 # Assembly pieces and how they look. Names must match piece() in case.scad.

@@ -118,7 +118,7 @@ leds = feats("led");
 module plate_holes() {
     for (k = keys) translate(fxy(k)) square(key_body.x + 0.4, center = true);
     translate(fxy(h3)) circle(d = boss_d + 0.8);
-    bb2d(fbb(feat("tallcap")), 0.3);
+    if (has("tallcap")) bb2d(fbb(feat("tallcap")), 0.3);
     for (l = leds) translate(fxy(l)) square([2.4, 2.0], center = true);
 }
 // plate: the membrane's outline, clear of the display FPC fold
@@ -402,7 +402,7 @@ module keymat() difference() {
     // flex ring round each actuator
     for (k = keys) translate([fxy(k).x, fxy(k).y, z_face_in - 0.45]) linear_extrude(1) difference() { square(key_flex[1], center = true); square(key_flex[0], center = true); }
     // C34 stands 0.2 into the skin
-    translate([0, 0, z_mem0 - 0.01]) linear_extrude(0.41) bb2d(fbb(feat("tallcap")), 0.3);
+    if (has("tallcap")) translate([0, 0, z_mem0 - 0.01]) linear_extrude(0.41) bb2d(fbb(feat("tallcap")), 0.3);
 }
 
 // ================================================================ CAPS (PETG, face down; legend dark through the skin)
@@ -441,7 +441,11 @@ module cap_ok() translate([ok_xy.x, ok_xy.y, 0]) difference() {
         translate([0, 0, z_cap0]) cylinder(d = ok_d, h = ok_top - 0.3 - z_cap0, $fn = 64);
         translate([0, 0, ok_top - 0.3]) cylinder(d1 = ok_d, d2 = ok_d - 0.6, h = 0.3, $fn = 64);
     }
-    translate([0, 0, ok_top - 0.6]) linear_extrude(1) ring2d(4.2, 5.4);
+    // OK is also the power key (long press): its legend is the power symbol
+    translate([0, 0, ok_top - 0.6]) linear_extrude(1) {
+        difference() { ring2d(3.6, 5.0); rotate(45) square([5, 5]); }
+        translate([-0.35, 0.2]) square([0.7, 2.6]);
+    }
 }
 
 // power: small, round and low, so a glove brushing past does not press it (firmware wants a long press too)
@@ -576,11 +580,11 @@ module assembly(e = explode) for (p = pieces) if (show_board || !in_list(p[0], c
 if (part == "all" || part == "front") {
     // under the key plate: everything but the actuators (holes), C34 (hole) and parts under its holes
     plate_rects = [[mem0.x, mem0.y, power_notch.x, mem1.y], [power_notch.x, power_notch.y, mem1.x, mem1.y], [mem1.x, mem_tab[0].y, mem_tab[1].x, mem_tab[1].y]];
-    hole_parts = concat([for (k = keys) str(k[0], ".act")], [for (k = keys) str(k[0], ".body")], [feat("tallcap")[0]], [for (l = leds) l[0]]);
+    hole_parts = concat([for (k = keys) str(k[0], ".act")], [for (k = keys) str(k[0], ".body")], [for (f = feats("tallcap")) f[0]], [for (l = leds) l[0]]);
     echo(check(str("key plate underside z ", z_plate0, ": parts taller than ", z_plate0 - 0.2),
         [for (r = plate_rects) each clash(r, z_plate0 - 0.2, "F", hole_parts)]));
     echo(check("key bodies under the plate (0.6 below)", [for (k = keys) if (key_body.y > z_plate0 - 0.3) k[0]]));
-    echo(check(str("C34 into the membrane: ", fh(feat("tallcap")) - z_mem0, " of 0.4 recess"), fh(feat("tallcap")) - z_mem0 > 0.35 ? ["C34"] : []));
+    if (has("tallcap")) echo(check(str("C34 into the membrane: ", fh(feat("tallcap")) - z_mem0, " of 0.4 recess"), fh(feat("tallcap")) - z_mem0 > 0.35 ? ["C34"] : []));
     echo(check(str("plate posts: ", len(plate_posts), " of ", len(post_targets)), len(plate_posts) < len(post_targets) - 2 ? post_targets : []));
     // H1 / H2: nuts on F.Cu under the glass
     echo(check(str("H1 / H2 nuts (", nut_h, " high) on free board, under the glass (", z_glass0, ")"), concat([for (p = [fxy(h1), fxy(h2)]) each clash_c(p, nut_af / cos(30) / 2 + 0.3, 0.05)], nut_h > z_glass0 - 0.5 ? ["nut height"] : [])));
@@ -596,9 +600,9 @@ if (part == "all" || part == "front") {
     echo(check("plate posts on free board", [for (p = plate_posts) each clash_c(p, post_d / 2, 0.05)]));
     echo(check("membrane rib under solid face", [
         if (power_notch.y + 0.4 + seal_rib.x > min([for (f = softcaps) fbb(f)[1]]) - cap_clear - cap_flange.x) "notch edge under SK recess",
-        if (power_xy.x + power_d / 2 + power_flange + cap_clear > mem_tab[1].x - 0.4 - seal_rib.x) "wall tab rib under the power cap flange",
-        if (power_xy.y - power_d / 2 - power_flange - cap_clear < power_notch.y + 0.4 + seal_rib.x) "notch edge under the power cap"]));
-    echo(check(str("right wall beside the membrane pocket: ", x_out1 - mem_tab[1].x - 0.3, " mm"), x_out1 - mem_tab[1].x - 0.3 < 1.2 ? ["thin"] : []));
+        if (has_power && power_xy.x + power_d / 2 + power_flange + cap_clear > mem_tab[1].x - 0.4 - seal_rib.x) "wall tab rib under the power cap flange",
+        if (has_power && power_xy.y - power_d / 2 - power_flange - cap_clear < power_notch.y + 0.4 + seal_rib.x) "notch edge under the power cap"]));
+    if (has_power) echo(check(str("right wall beside the membrane pocket: ", x_out1 - mem_tab[1].x - 0.3, " mm"), x_out1 - mem_tab[1].x - 0.3 < 1.2 ? ["thin"] : []));
     // ports against the O-ring groove (groove top at z_split + groove depth)
     zg = z_split + groove.y;
     echo(check(str("ports above the O-ring groove (z ", zg, ")"), [

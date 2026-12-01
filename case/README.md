@@ -17,7 +17,7 @@ Needs OpenSCAD 2021.01 or newer, the Inter font, and for renders node with Playw
 |---|---|
 | ![hero](renders/case-hero.png) | ![exploded](renders/case-exploded.png) |
 | ![back](renders/case-back.png) | ![ports](renders/case-ports.png) |
-| ![section through the keys](renders/case-section-keys.png) | ![section through the power key](renders/case-section-power.png) |
+| ![section through the keys](renders/case-section-keys.png) | ![section through the right side](renders/case-section-power.png) |
 | ![across the unit](renders/case-section-grip.png) | ![left side](renders/case-left.png) |
 | ![section through the barometer duct](renders/case-section-baro.png) | ![section through the microSD bay](renders/case-section-sd.png) |
 | ![long section](renders/case-section-long.png) | ![released from the mount](renders/case-released.png) |
@@ -43,25 +43,23 @@ table in `hardware/README.md`. Unit: 54.7 x 158.6 x 25.1 mm, plus 2.2 mm caps an
 | `lid` | PETG graphite | floor down, rail up | 37 g |
 | `keymat` | **TPU 95A**, natural | skin down, legs up | 3.5 g |
 | `cap_soft` x 3, `cap_cross`, `cap_ok` | PETG, first 0.6 mm natural, then magenta | face down, one colour change | 1.7 g |
-| `cap_power` | PETG, first 0.6 mm natural, then magenta | face down | 0.1 g |
 | `sd_plug` | **TPU 95A** | flat | 0.1 g |
 | `mount` | PETG | plate down | 49 g |
 
-About 65 g of plastic in the unit, in 8 printed parts (was 13); with the cell (about 45 g), board, display and screws the unit stays
+About 65 g of plastic in the unit, in 7 printed parts (was 13); with the cell (about 45 g), board, display and screws the unit stays
 well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
 
 ## Layout
 
-- **Levels** (z above F.Cu): face 7.6, cap tops 9.8 (power 8.4), key mat 4.0 to 6.0 with a 0.8 mm skin
+- **Levels** (z above F.Cu): face 7.6, cap tops 9.8, key mat 4.0 to 6.0 with a 0.8 mm skin
   resting on the key actuators at 5.2, display glass 3.5 to 4.2 bonded to the face land at 4.6,
   front shell / lid split at -4.6, cell top -6.85, lid floor -15.45, back -17.45.
 - **Keys:** a single face level. Softkey caps follow the board's drawing (13 x 8). The cross (26 mm, arms 9)
   is one cap with a centre disk; its flange under the face is the pivot when you press an arm, so one
   arm's nub travels the full 0.75 mm and the arms beside it about half. Firmware takes the first arm
   that closes. OK has its own 10 mm cap, set 0.4 mm lower, in a hole in the cross.
-- **Power key:** a small round cap on the face right over SW9, 1.4 mm lower than the other keys and
-  marked with the power symbol, so a brushing hand or glove does not press it (firmware wants a long press).
-  The key mat seals it like the others: no plunger, lever, side pod or extra O-ring.
+- **Power:** the board has no power switch any more: a long press on OK switches the unit on and off,
+  and the OK cap carries the power symbol.
 - **Display:** no carrier. The glass border is bonded to the face land with a 0.4 mm VHB frame, which
   supports it on its whole border and seals it; the FPC fold stays free. The window shows the active area
   plus 0.6 mm. The clear cover stays: it keeps scratches and knocks off the display's soft front film.
@@ -79,7 +77,7 @@ well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
 | Where | How |
 |---|---|
 | Front shell to lid | 1.0 mm silicone O-ring cord in a 1.4 x 0.75 groove in the front shell's wall end face (25 % squeeze), below every port |
-| Keys | TPU key mat clamped by a 0.8 x 0.25 rib under the face, along its edge and round the H3 boss; past SW9 its edge runs into a pocket in the right wall |
+| Keys | TPU key mat clamped by a 0.8 x 0.25 rib under the face, along its edge and round the H3 boss |
 | Display | glass bonded to the face land with a VHB 5915 frame; cover bonded into its pocket with VHB 4905 |
 | Screws | 3 x 1 O-ring under each M3 socket head in the lid |
 | USB-C | GCT USB4730 panel cut-out (sheet 2) with its USBTJ-04 gasket in the inside counterbore |
@@ -109,7 +107,7 @@ has strap slots (26 mm straps) and screw holes in its wings, AMPS 30 x 38 and a 
 ## Checks
 
 `build.py` prints a CHECK line for each: parts under the key mat, its legs and chamber walls, the hood and duct,
-bosses and the H1 / H2 nuts; C34 into the skin recess; the key mat rib under solid face (key recesses, power cap);
+bosses and the H1 / H2 nuts; the key mat rib under solid face (key recesses);
 ports above the O-ring groove; the cell under the back parts; the antenna under the face; screw heads clear
 of the rail. All pass on the Rev B board.
 
@@ -117,7 +115,6 @@ of the rail. All pass on the Rev B board.
 
 - USB-C height: 3.3 mm is the estimate in the board README. Check GCT's drawing; `usb_z` in `case.scad`.
 - Cross: does a hard press on one arm close a neighbour? If so, raise the nubs' gap by 0.1 mm.
-- Power cap: is 0.8 mm proud of the face right for a glove? Raise `power_top` if it is hard to find.
 - Key mat: TPU 95A, 0.8 mm skin; flex ring depth 0.45 mm. Try 85A if the keys feel heavy.
 - GNSS ground plane: the foil was not centred on the patch to fit the lid; verify C/N0 against an external antenna.
 

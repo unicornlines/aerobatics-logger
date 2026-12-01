@@ -3,6 +3,7 @@ rest of the board as it is), pull the new copper tight, and keep it only if the 
 vias at the same length), nothing opened and no error appeared.
 
     MAZE_RES=0.025 MAZE_MARGIN=0.02 MAZE_W=0.1 MAZE_CLR=0.1 python3 shorten.py --board some/logger.kicad_pcb [NET ...]
+    ... python3 shorten.py --board some/logger.kicad_pcb --group SD_CLK,SD_CMD,SD_D0 [USB_DP,USB_DM ...]   # a bus at once
 
 Without nets: every unlocked signal net whose routed length is over 1.3 times the straight-line spanning tree of its
 pads and over 12 mm, worst first. Power nets (maze.py's HARD_NETS: their width comes from the router's power class)
@@ -69,6 +70,40 @@ def take_up(net):
     open(pro, "w").write(keep)
 
 
+def group(nets):
+    """A bus at once: take up every net of it, route them in the given order, tighten; keep if the bus got shorter."""
+    st = stats()
+    base = finish.summary(finish.drc())
+    L0 = sum(st.get(n, (0,))[0] for n in nets); v0 = sum(st.get(n, (0, 0))[1] for n in nets)
+    shutil.copy(PCB, PCB + ".short")
+    me = [sys.executable, __file__, "--board", PCB]
+    for n in nets:
+        subprocess.run(me + ["--take-up", n], capture_output=True)
+    j = finish.jobs(finish.drc())
+    js = [a for n in nets for i in range(0, len(j), 3) if j[i] == n for a in j[i:i + 3]]
+    subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + js, capture_output=True, env=os.environ)
+    for r in range(2):                    # what the order left open, once more
+        j = finish.jobs(finish.drc())
+        js = [a for i in range(0, len(j), 3) if j[i] in nets for a in j[i:i + 3]]
+        if not js:
+            break
+        subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + js, capture_output=True, env=os.environ)
+    subprocess.run([sys.executable, os.path.join(HERE, "tighten.py"), "--board", PCB] + nets, capture_output=True)
+    s = finish.summary(finish.drc())
+    new = stats()
+    L1 = sum(new.get(n, (1e9,))[0] for n in nets); v1 = sum(new.get(n, (0, 0))[1] for n in nets)
+    ok = (s.get("unconnected_items", 0) <= base.get("unconnected_items", 0)
+          and all(v <= base.get(k, 0) for k, v in s.items() if k in finish.BAD))
+    if ok and L1 + v1 < (L0 + v0) * 0.95:
+        print(f"group {','.join(nets)}: {L0:.0f} mm / {v0} vias -> {L1:.0f} mm / {v1} vias", flush=True)
+        for n in nets:
+            print(f"  {n}: {st.get(n, (0,))[0]:.1f} -> {new.get(n, (0,))[0]:.1f} mm", flush=True)
+    else:
+        shutil.copy(PCB + ".short", PCB)
+        print(f"group {','.join(nets)}: kept ({L0:.0f} mm; " + ("opens or errors " + str(s) if not ok else f"{L1:.0f} mm, no gain") + ")", flush=True)
+    os.remove(PCB + ".short")
+
+
 def main():
     nets = sys.argv[1:]
     st = stats()
@@ -110,5 +145,8 @@ if __name__ == "__main__":
         stats_here()
     elif sys.argv[1:2] == ["--take-up"]:
         take_up(sys.argv[2])
+    elif sys.argv[1:2] == ["--group"]:
+        for g in sys.argv[2:]:
+            group(g.split(","))
     else:
         main()

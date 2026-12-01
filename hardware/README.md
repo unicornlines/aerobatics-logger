@@ -75,15 +75,21 @@ mm from the board's top-left corner seen from the front, y down; heights above F
 
 ### Rebuild
 
-Needs KiCad 7 Python and a Freerouting 2.x jar (tested with 2.1.0):
+Needs KiCad 7 Python, a Freerouting 2.x jar (tested with 2.1.0), numpy and OpenCV (`opencv-python-headless`, for maze.py):
 
 ```sh
 cd hardware/tools
-python3 pcb.py && python3 seed.py old.kicad_pcb && python3 route.py /path/to/freerouting.jar
-python3 fab.py          # Gerbers, drill, BOM and placement under ../fab/
+python3 pcb.py                                         # placed board with the hand copper
+ROUTE_WORK=/tmp/r python3 route.py --dsn               # Specctra DSN for Freerouting
+java -jar freerouting.jar -de /tmp/r/logger.dsn -do /tmp/r/logger.ses --gui.enabled=false --router.max_passes=100 --router.job_timeout=00:45:00
+ROUTE_WORK=/tmp/r python3 route.py --import --no-stitch   # its copper, GND fanouts
+FINISH_RIPUP=0 python3 finish.py 4                     # maze.py closes what the router left open
+ROUTE_WORK=/tmp/r python3 route.py --stitch            # GND stitching, pours, DRC and repair
+python3 finish.py 2 && python3 finish.py --greedy 2    # the last few, with rip-up where it helps
+python3 fab.py                                         # Gerbers, drill, BOM and placement under ../fab/
 ```
 
-`pcb.py` builds the placed board with the hand copper from `design.py` plus its placement table (`--place-only --drc` for the floor plan alone), and `route.py` routes, pours and runs DRC. Freerouting is random and this board sits at the limit of what it finishes, so `seed.py <last good logger.kicad_pcb>` carries the copper of every unchanged net over from an earlier board (`git show HEAD:hardware/kicad/logger.kicad_pcb > old.kicad_pcb` gives the last committed one), and `maze.py` closes the last few connections. **Status: routing in progress; this board is placed with its hand copper but not yet autorouted.**
+`pcb.py` builds the placed board with the hand copper from `design.py` plus its placement table (`--place-only --drc` for the floor plan alone). This board sits at the limit of what Freerouting finishes: it ends with about 20 nets unfinished, at its best board of the run (it is random, so run it twice and take the better one). `route.py --import --no-stitch` takes its copper; `finish.py` hands each open connection from the DRC to `maze.py` (a grid router with the board's rules) before the stitching vias take the room; `--greedy` tries the rest one at a time with segment rip-up and keeps only what reduces the open count. `seed.py` carries unchanged nets over from an earlier board after small changes. Copy boards into `hardware/kicad/` before loading them: a board loaded from elsewhere and saved there writes KiCad's default rules into `logger.kicad_pro`.
 
 ### Fabrication and assembly (`fab/`)
 

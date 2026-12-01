@@ -63,7 +63,7 @@ mm from the board's top-left corner seen from the front, y down; heights above F
 | GNSS SMA J50 (edge mount, hand-fitted) | bottom edge, axis x 6.0 | about 3.7 above F.Cu, 1.2 below B.Cu | the jack (1/4"-36 thread) stands about 9.5 past the bottom edge; the wall carries the cable torque, dust cap when unused |
 | microSD J60 | back, bottom edge, card axis x 25.2 | 1.7 below B.Cu | an inserted card stands about 4.8 past the edge; sealed door in the bottom wall near the back |
 | USB-C J1 (GCT USB4730) | bottom edge, centre x 40.7 | about 3.3 | front 1.5 past the edge (2.0 with the USBTJ-04 gasket). Panel cut-out per GCT drawing sheet 2: opening 9.14 x 3.36 (R1.43), counterbore 10.90 x 5.25 (R1.60), 0.90 deep, wall 1.80 |
-| U.FL J51 (internal GNSS antenna) | front (9.0, 32.6) | ≤ 2.0 mated | 100 mm cable to the antenna in the top of the case |
+| U.FL J51 (internal GNSS antenna) | front (9.0, 37.6) | ≤ 2.0 mated | 100 mm cable to the antenna in the top of the case |
 | Radio U11 (ESP32-C6-MINI-1U) | back, x 32.8-46.4, y 39.1-52.0 | 2.4 below B.Cu | antenna connector (MHF III) about (34.7, 50.3); cable to an antenna in the top of the case, a few cm from the GNSS antenna |
 | Battery J2 (JST PH 3-pin, side entry) | back, courtyard x 8.0-19.2, y 0.1-10.3, opening at the top edge | about 4.85 below B.Cu | pins at y 8.05, x 11.6 / 13.6 / 15.6 = − / NTC / +; plug in from the top |
 | Qwiic J63 (JST SH 4-pin) | back, courtyard x 40.7-47.3, y 56.7-64.5, opening toward the board centre | 2.9 below B.Cu | lead inside the case |

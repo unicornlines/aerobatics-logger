@@ -7,3 +7,5 @@ __pycache__/
 node_modules/
 hardware/tools/render/out/
 hardware/tools/render/package-lock.json
+hardware/tools/render/out_case/
+hardware/kicad/*.best

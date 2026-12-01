@@ -46,7 +46,7 @@ table in `hardware/README.md`. Unit: 54.7 x 158.6 x 25.1 mm, plus 2.2 mm caps an
 | `membrane` | **TPU 95A**, natural | flat | 1.4 g |
 | `cap_soft` x 3, `cap_cross`, `cap_ok` | PETG, first 0.6 mm natural, then magenta | face down, one colour change | 1.7 g |
 | `plunger` (power) | PETG magenta | on its side | 0.1 g |
-| `sma_cap`, `sd_plug` | **TPU 95A** | upright / flat | 0.3 g |
+| `sd_plug` | **TPU 95A** | flat | 0.1 g |
 | `mount` | PETG | plate down | 49 g |
 
 About 69 g of plastic in the unit; with the cell (about 45 g), board, display and screws the unit stays
@@ -69,7 +69,8 @@ well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
   five posts in the lid hold it up. The window shows the active area plus 0.6 mm.
 - **GNSS:** the APARC2511X patch sits in a cradle on the lid floor above the display, on a 46 x 62 mm
   copper foil (self-adhesive, 0.05 to 0.1 mm) on the floor. Over it the face is plastic only, with
-  the brand and Cassiopeia. The edge SMA takes an external antenna through the bottom wall.
+  the brand and Cassiopeia. The edge SMA J50 is not fitted by default, so the case has no opening for it
+  and its clearance checks ignore its footprint.
 - **2.4 GHz:** a provisional land for a flex antenna on the right wall at y 106 to 119; the part is not
   chosen yet.
 
@@ -83,7 +84,6 @@ well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
 | Screws | 3 x 1 O-ring under each M3 socket head in the lid |
 | Power plunger | 2 x 1 O-ring on the shaft in a 3.8 mm bore |
 | USB-C | GCT USB4730 panel cut-out (sheet 2) with its USBTJ-04 gasket in the inside counterbore |
-| SMA | 6 mm ID face O-ring between the jack body and the wall; TPU cap on the thread when unused |
 | microSD | TPU plug in the bay outside the bottom wall (0.05 mm squeeze), tethered to the bay |
 | Humidity / mic chamber | baffles on the key plate wall off the board's chamber; four slots in the left wall with an ePTFE sticker inside |
 | Barometer | hood on the board's free ring with 0.3 mm foam, a 1.4 mm duct to a 4.2 mm barb counterbore in the right wall, ePTFE disc on its floor. Push a static-port tube on, or leave it open for cockpit air |
@@ -95,7 +95,7 @@ well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
   H1, H2 into the carrier) and 4 into wall bosses (two mid-sides, two at the top). M3 x 5.7 heat-set inserts
   (M3 x 3 in the carrier), 8 x O-ring 3 x 1.
 - Silicone O-ring cord 1.0 mm, about 420 mm, glued into a ring.
-- O-rings: 2 x 1 (plunger), 6 x 1 (SMA).
+- O-ring 2 x 1 (plunger).
 - ePTFE vent stickers: one 8 x 5 (chamber), one 6 mm (top), one 4 mm disc (barometer).
 - Closed-cell foam 0.3 mm under the hood and baffles; 0.3 mm foam gasket on the glass border.
 - Clear PC sheet 1.5 mm, VHB 4905 frame.
@@ -118,7 +118,6 @@ of the rail. All pass on the Rev B board.
 ## Things to check on the first print
 
 - USB-C height: 3.3 mm is the estimate in the board README. Check GCT's drawing; `usb_z` in `case.scad`.
-- SMA axis height and body length (`sma_z`, `sma_body_end`) against the fitted jack.
 - Cross: does a hard press on one arm close a neighbour? If so, raise the nubs' gap by 0.1 mm.
 - Power lever: force and travel at the plunger; the pod recess depth.
 - Membrane: TPU 95A at 0.8 mm; flex ring depth 0.45 mm. Try 85A if the keys feel heavy.

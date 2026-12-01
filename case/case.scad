@@ -4,7 +4,7 @@
 //   openscad -D 'part="front"' -o stl/front.stl case.scad
 //
 // Print parts: front, lid, carrier, keyplate, lever, membrane (TPU), cap_soft, cap_cross, cap_ok, plunger,
-//              sma_cap (TPU), sd_plug (TPU), mount.   part = "all": assembly.
+//              sd_plug (TPU), mount.   part = "all": assembly.
 
 include <params.scad>
 include <board.scad>
@@ -44,7 +44,7 @@ softcaps   = feats("softcap");
 key_body = [6.2, 3.4]; key_act = 3.6;
 function sq(c, s) = [c.x - s / 2, c.y - s / 2, c.x + s / 2, c.y + s / 2];
 pboxes = concat(
-    [for (p = board_parts) if (!in_list(p[0], key_refs)) p],
+    [for (p = board_parts) if (!in_list(p[0], key_refs) && p[0] != sma_ref) p],
     [for (k = keys) [str(k[0], ".body"), "F", sq(fxy(k), key_body.x), key_body.y]],
     [for (k = keys) [str(k[0], ".act"), "F", sq(fxy(k), key_act), key_h]]);
 function overlap(a, b, m = 0) = a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
@@ -179,8 +179,8 @@ all_screws = concat(board_screws, perim_screws);
 
 // ---------------------------------------------------------------- ports in the bottom wall
 usb = feat("usb_c"); usb_x = fxy(usb).x; usb_z = 1.65;      // receptacle centre (height 3.3 is GCT's estimate)
-sma = feat("sma");   sma_x = fxy(sma).x; sma_z = 0.45;      // jack axis: body from 1.2 below B.Cu to 3.7 above F.Cu
-sma_body = 6.5; sma_thread = 6.35; sma_tip = -9.5; sma_body_end = -2.6;
+// the edge SMA J50 is not fitted by default: the case has no opening for it and ignores its footprint
+sma_ref = has("sma") ? feat("sma")[0] : "";
 sd = feat("microsd"); sd_x = bbc(fbb(sd)).x; sd_z = -board_t - 0.85;
 sd_slot = [12.2, 1.8];
 sd_bay = [sd_x - 9.0, sd_x + 9.0, y_out0 - 2.9];
@@ -225,7 +225,7 @@ module front() {
         translate([0, 0, z_face_in - 1]) linear_extrude(z_lever1 + 0.1 - z_face_in + 1)
             translate([power_notch.x, lever_ear[0].y - 0.3]) square([in1.x - power_notch.x + 0.01, lever_arm[1].y - lever_ear[0].y + 0.6]);
         // ports
-        usb_cut(); sma_cut(); sd_cut(); plunger_cut();
+        usb_cut(); sd_cut(); plunger_cut();
         chamber_vent(); baro_outlet(); pressure_vent(); lanyard_bores();
         // O-ring groove in the wall end face
         translate([0, 0, z_split - 0.01]) linear_extrude(groove.y + 0.01) difference() {
@@ -262,7 +262,7 @@ module front() {
         translate([0, 0, z_land - 1]) linear_extrude(10) square_c(win_c, win);
         for (h = [h3, h4]) translate([fxy(h).x, fxy(h).y, -1]) cylinder(d = insert_d, h = insert_l + 1);
         for (p = perim_screws) translate([p.x, p.y, z_split - 1]) cylinder(d = insert_d, h = insert_l + 1);
-        hood_cut(); usb_cut(); sma_cut(); plunger_cut(); lanyard_bores(); baro_outlet();
+        hood_cut(); usb_cut(); plunger_cut(); lanyard_bores(); baro_outlet();
         translate([0, 0, z_face_in - 1]) linear_extrude(z_lever1 + 0.1 - z_face_in + 1)
             translate([power_notch.x, lever_ear[0].y - 0.3]) square([in1.x - power_notch.x + 0.01, lever_arm[1].y - lever_ear[0].y + 0.6]);
     }
@@ -314,12 +314,6 @@ module usb_cut() translate([usb_x, 0, usb_z]) rotate([90, 0, 0]) {
     translate([0, 0, -y_bot_in - 0.01]) linear_extrude(10) rslot([9.14, 3.36], 1.43);
     translate([0, 0, -y_bot_in - 0.01 - 2]) linear_extrude(0.9 + 2) rslot([10.90, 5.25], 1.60);
     translate([0, 0, -y_bot_in + 1.8]) linear_extrude(5) rslot([12.8, 7.0], 3.2);
-}
-// SMA: body pocket, O-ring face gland, thread hole
-module sma_cut() translate([sma_x, 0, sma_z]) rotate([90, 0, 0]) {
-    translate([0, 0, -y_bot_in - 0.01 - 1]) linear_extrude(-sma_body_end + y_bot_in + 1) square(sma_body + 0.5, center = true);
-    translate([0, 0, -sma_body_end - 0.01]) linear_extrude(0.75) ring2d(sma_thread + 0.2, sma_thread + 2.2);
-    cylinder(d = sma_thread + 0.4, h = 20, $fn = 40);
 }
 // microSD: slot through the wall and an outside bay; the TPU plug fills it
 module sd_bay_block() translate([0, 0, z_split]) linear_extrude(sd_z + 1.9 - z_split) hull() {
@@ -511,17 +505,6 @@ module plunger() translate([W + 0.05, plunger_y, plunger_zc]) rotate([0, 90, 0])
 }
 
 // ================================================================ TPU: SMA cap, microSD plug
-module sma_cap() {
-    id = sma_thread + 0.1; od = id + 2.4; h = 6.0;
-    translate([sma_x, sma_body_end + (y_out0 - 0.6 - sma_body_end), sma_z]) rotate([90, 0, 0]) difference() {
-        union() {
-            translate([0, 0, 0]) cylinder(d = od, h = h, $fn = 48);
-            // tether ring over the thread, against the wall
-            translate([0, 0, -0.01]) cylinder(d = od, h = 0.6, $fn = 48);
-        }
-        translate([0, 0, -1]) cylinder(d = id, h = h, $fn = 48);
-    }
-}
 module sd_plug() {
     translate([sd_x, sd_bay[2], sd_z]) rotate([90, 0, 0]) {
         translate([0, 0, -1.5]) linear_extrude(1.51) rslot(sd_slot + [1.6 - 0.1, 1.0 - 0.05], 0.8);   // seal plug, 0.05 squeeze
@@ -577,17 +560,13 @@ module csk() { translate([0, 0, z_m0 - 1]) cylinder(d = 4.4, h = mount_t + 2); t
 module board_model(sel = "") {
     module g(n) if (sel == "" || sel == n) children();
     g("pcb") translate([0, 0, -board_t]) linear_extrude(board_t) difference() { polygon(board_outline); for (h = feats("hole")) translate(fxy(h)) circle(d = 3.2); }
-    g("parts") for (p = board_parts) if (p[3] > 0 && !in_list(p[0], concat(key_refs, [usb[0], sma[0], sd[0]])) && !in_list(p[0], [for (l = leds) l[0]]))
+    g("parts") for (p = board_parts) if (p[3] > 0 && !in_list(p[0], concat(key_refs, [usb[0], sma_ref, sd[0]])) && !in_list(p[0], [for (l = leds) l[0]]))
         translate([0, 0, p[1] == "F" ? 0 : -board_t - p[3]]) linear_extrude(p[3]) bb2d(p[2], -0.2);
     g("switch") for (k = keys) translate([fxy(k).x, fxy(k).y, 0]) linear_extrude(key_body.y) square(key_body.x, center = true);
     g("stem") for (k = keys) translate([fxy(k).x, fxy(k).y, key_body.y]) linear_extrude(key_h - key_body.y) square(key_act, center = true);
     g("metal") {
         translate([usb_x, (fbb(usb)[1] + 0.25 + 7.3) / 2, usb_z]) rotate([90, 0, 0]) linear_extrude(7.3 - fbb(usb)[1] - 0.25 - 0.5, center = true) rslot([8.34, 3.26], 1.3);
         translate([0, 0, -board_t - fh(sd)]) linear_extrude(fh(sd)) bb2d(fbb(sd), -0.6);
-        translate([sma_x, 0, sma_z]) rotate([90, 0, 0]) {
-            translate([0, 0, sma_body_end - 0.0]) linear_extrude(-sma_body_end + 2.5) square(sma_body, center = true);
-            translate([0, 0, -sma_body_end]) cylinder(d = sma_thread - 0.3, h = -sma_tip + sma_body_end, $fn = 36);
-        }
     }
     g("led") for (l = leds) linear_extrude(0.8) bb2d(fbb(l), -0.3);
 }
@@ -626,7 +605,7 @@ module piece(n, e = explode) {
     if (n == "membrane") translate([0, 0, dz(2.2)]) membrane();
     if (n == "caps_body" || n == "caps_first") translate([0, 0, dz(6.0)]) first_split(n == "caps_first", z_cap_top) caps_all();
     if (n == "plunger") translate([dz(1.0), 0, 0]) plunger();
-    if (n == "tpu") translate([0, -dz(1.0), 0]) { sma_cap(); sd_plug(); }
+    if (n == "tpu") translate([0, -dz(1.0), 0]) sd_plug();
     if (n == "front_body" || n == "front_first") translate([0, 0, dz(4.2)]) first_split(n == "front_first", z_face) front();
     if (n == "cover") translate([0, 0, dz(5.2)]) cover_model();
 }
@@ -672,7 +651,7 @@ if (part == "all" || part == "front") {
     // ports against the O-ring groove (groove top at z_split + groove depth)
     zg = z_split + groove.y;
     echo(check(str("ports above the O-ring groove (z ", zg, ")"), [
-        if (sd_z - sd_slot.y / 2 < zg + 0.3) "microSD slot", if (sma_z - (sma_body + 0.5) / 2 < zg + 0.3) "SMA pocket",
+        if (sd_z - sd_slot.y / 2 < zg + 0.3) "microSD slot",
         if (usb_z - 5.25 / 2 < zg + 0.3) "USB counterbore", if (plunger_zc - plunger_head.y / 2 - 0.3 < zg + 0.3) "plunger head pocket"]));
     echo(check("back parts above the cell", z_cell_top + cell_clear > -board_t - max([for (p = board_parts) if (p[1] == "B") p[3]]) + 0.01 ? ["cell"] : []));
     echo(check("antenna under the face", z_floor_in + 0.1 + ant.z > z_face_in ? ["antenna"] : []));
@@ -695,6 +674,5 @@ else if (part == "cap_soft") translate([0, 0, z_cap_top]) rotate([0, 180, 0]) tr
 else if (part == "cap_cross") translate([0, 0, z_cap_top]) rotate([0, 180, 0]) translate(-cross_xy) cap_cross();
 else if (part == "cap_ok") translate([0, 0, ok_top]) rotate([0, 180, 0]) translate(-ok_xy) cap_ok();
 else if (part == "plunger") rotate([90, 0, 0]) plunger();
-else if (part == "sma_cap") sma_cap();
 else if (part == "sd_plug") sd_plug();
 else if (part == "mount") translate([0, 0, -z_m0]) mount_all();

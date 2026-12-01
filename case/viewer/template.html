@@ -99,10 +99,10 @@ const GROUPS = [
   { id: "carrier", name: "Display carrier", pieces: ["carrier"], meta: "PETG · 0.9 g", text: "Supports the glass all round its border. Screwed through the board at H1 / H2; past the board, posts in the lid hold it up." },
   { id: "board", name: "Logic board", pieces: ["pcb", "parts", "metal", "led"], meta: "48 × 84 mm · 4 layers · rev B", text: "STM32H723, ICM-45686, NEO-F10N, ESP32-C6, BMP390, SHT40, microphone. Parts are drawn as boxes from their KiCad footprints." },
   { id: "switches", name: "Key switches", pieces: ["switch", "stem"], meta: "C&K KSC441G · 9 keys", text: "Sealed tactile keys, 0.75 mm travel, 4 N." },
-  { id: "antenna", name: "GNSS antenna", pieces: ["antenna", "antenna_top", "foil"], meta: "Abracon APARC2511X · L1/L5 · copper foil ground plane", text: "In a cradle on the lid floor above the display, on a 46 × 62 mm copper foil ground plane. The SMA in the bottom wall takes an external antenna instead." },
+  { id: "antenna", name: "GNSS antenna", pieces: ["antenna", "antenna_top", "foil"], meta: "Abracon APARC2511X · L1/L5 · copper foil ground plane", text: "In a cradle on the lid floor above the display, on a 46 × 62 mm copper foil ground plane." },
   { id: "cell", name: "Battery cell", pieces: ["cell"], meta: "LiPo 804560 · about 2500 mAh", text: "Behind the board, between ribs in the lid, on foam." },
   { id: "lid", name: "Lid", pieces: ["lid"], meta: "PETG · 40 g", text: "Eight M3 socket screws from the back, each sealed by a 3 × 1 O-ring under its head. Carries the cell bay, the antenna cradle and the dovetail rail. Look inside." },
-  { id: "tpu", name: "Port seals", pieces: ["tpu"], meta: "TPU 95A", text: "A cap for the SMA thread and a plug for the microSD bay." },
+  { id: "tpu", name: "Port seals", pieces: ["tpu"], meta: "TPU 95A", text: "A tethered plug for the microSD bay." },
   { id: "mount", name: "Mount plate", pieces: ["mount"], meta: "PETG · 49 g", text: "The unit slides up onto its dovetail and the tongue clicks into a notch; press the ribbed tab to release. Strap slots, four screw holes, AMPS 30 × 38 and a 1/4-20 nut. Look in the channel." },
 ];
 const byPiece = {}; GROUPS.forEach(g => g.pieces.forEach(p => byPiece[p] = g));

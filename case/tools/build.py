@@ -22,8 +22,8 @@ RENDER = CASE / "tools" / "render"
 SCENE = RENDER / "scene"
 
 PRINT_PARTS = ["front", "lid", "carrier", "keyplate", "lever", "membrane", "cap_soft", "cap_cross", "cap_ok",
-               "plunger", "sma_cap", "sd_plug", "mount"]
-TPU_PARTS = ["membrane", "sma_cap", "sd_plug"]
+               "plunger", "sd_plug", "mount"]
+TPU_PARTS = ["membrane", "sd_plug"]
 
 # Assembly pieces and how they look. Names must match piece() in case.scad.
 PIECES = [
@@ -61,7 +61,7 @@ VIEWS = {
     "back":      {"set": "assembled", "dir": [0.45, 0.35, -1.0], "dist": 2.3, "fov": 20, "gap": 60, "under": True},
     "right":     {"set": "assembled", "dir": [1.0, -0.45, 0.35], "dist": 2.3, "fov": 20},
     "left":      {"set": "assembled", "dir": [-1.0, -0.45, 0.35], "dist": 2.3, "fov": 20},
-    # the bottom end: SMA with its cap, microSD door, USB-C
+    # the bottom end: microSD door, USB-C
     "ports":     {"set": "assembled", "dir": [0.35, -1.0, 0.45], "dist": 1.0, "fov": 20, "shift": [0, -68, 0]},
     # sections (clip keeps normal . p + d >= 0)
     "section-long":  {"set": "assembled", "dir": [1.0, -0.25, 0.2], "dist": 2.1, "fov": 20, "clip": [-1, 0, 0, 24.0]},

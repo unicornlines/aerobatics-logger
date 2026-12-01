@@ -1,6 +1,6 @@
 """Shorten detours one net at a time: take up the net's router copper, route its connections again with maze.py (the
-rest of the board as it is), pull the new copper tight, and keep it only if the net got clearly shorter (or lost
-vias at the same length), nothing opened and no error appeared.
+rest of the board as it is), pull the new copper tight, and keep it only if length plus 2 mm per via fell by 5 %,
+nothing opened and no error appeared.
 
     MAZE_RES=0.025 MAZE_MARGIN=0.02 MAZE_W=0.1 MAZE_CLR=0.1 python3 shorten.py --board some/logger.kicad_pcb [NET ...]
     ... python3 shorten.py --board some/logger.kicad_pcb --group SD_CLK,SD_CMD,SD_D0 [USB_DP,USB_DM ...]   # a bus at once
@@ -21,6 +21,7 @@ PCB = finish.PCB
 KEEP = {"", "GND", "+3V3", "VBUS", "VSYS", "BUCK_SW", "VBAT", "BAT_CONN", "BAT_CELL", "BAT_NEG", "PROT_MID",
         "GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF", "+5V_LCD", "+1V8_MAG",
         "VCAP_CORE", "PWR_EN"}
+VIA_MM = 2.0                # a via is worth this much track in the comparison
 
 
 def stats():
@@ -94,7 +95,7 @@ def group(nets):
     L1 = sum(new.get(n, (1e9,))[0] for n in nets); v1 = sum(new.get(n, (0, 0))[1] for n in nets)
     ok = (s.get("unconnected_items", 0) <= base.get("unconnected_items", 0)
           and all(v <= base.get(k, 0) for k, v in s.items() if k in finish.BAD))
-    if ok and L1 + v1 < (L0 + v0) * 0.95:
+    if ok and L1 + VIA_MM * v1 < (L0 + VIA_MM * v0) * 0.95:
         print(f"group {','.join(nets)}: {L0:.0f} mm / {v0} vias -> {L1:.0f} mm / {v1} vias", flush=True)
         for n in nets:
             print(f"  {n}: {st.get(n, (0,))[0]:.1f} -> {new.get(n, (0,))[0]:.1f} mm", flush=True)
@@ -127,7 +128,7 @@ def main():
         new = stats().get(net, (1e9, 99, m, False))
         ok = (s.get("unconnected_items", 0) <= base.get("unconnected_items", 0)
               and all(v <= base.get(k, 0) for k, v in s.items() if k in finish.BAD))
-        better = new[0] < L0 * 0.95 - 0.5 or (new[0] <= L0 + 0.5 and new[1] < v0)
+        better = new[0] + VIA_MM * new[1] < (L0 + VIA_MM * v0) * 0.95 - 0.5    # a via counts as VIA_MM of track
         if ok and better:
             gained += L0 - new[0]
             st[net] = new

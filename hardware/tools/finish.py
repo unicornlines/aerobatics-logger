@@ -139,41 +139,57 @@ def greedy(passes=2):
 BAD = ("clearance", "hole_clearance", "items_not_allowed", "shorting_items", "solder_mask_bridge")
 
 
-def clean():
+def clean(rounds=3):
     """Take up the router's (unlocked) tracks and vias that the DRC flags (clearance, hole clearance, keep-out,
-    solder-mask bridge, short) and the dangling ones, repeatedly; the plain rounds of main() then route the gaps."""
-    pro = os.path.splitext(PCB)[0] + ".kicad_pro"
-    for it in range(6):
-        txt = drc()
-        board = pcbnew.LoadBoard(PCB)
-        tracks = list(board.GetTracks())
-        gone = []
-        for block in re.split(r"\n(?=\[)", txt):
-            kind = re.match(r"\[(\w+)\]", block)
-            if not kind or kind.group(1) not in BAD + ("track_dangling", "via_dangling"):
-                continue
-            for m in ITEM.finditer(block):
-                q = pcbnew.VECTOR2I(pcbnew.FromMM(float(m.group(1))), pcbnew.FromMM(float(m.group(2))))
-                if m.group(8) is not None:
-                    net, L = m.group(8), m.group(9)
-                    c = [t for t in tracks if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net
-                         and board.GetLayerName(t.GetLayer()) == L]
-                    t = min(c, key=lambda t: pcbnew.SEG(t.GetStart(), t.GetEnd()).Distance(q), default=None)
-                elif m.group(10) is not None:
-                    c = [t for t in tracks if t.GetClass() == "PCB_VIA" and t.GetNetname() == m.group(10)]
-                    t = min(c, key=lambda t: (t.GetPosition() - q).EuclideanNorm(), default=None)
-                else:
-                    continue
-                if t is not None and not t.IsLocked() and t not in gone:
-                    gone.append(t)
-        print(f"clean {it + 1}: taking up {len(gone)} tracks / vias", flush=True)
-        if not gone:
+    solder-mask bridge, short), route the gaps with main()'s plain rounds, then sweep the dangling leftovers of nets
+    that are complete. One process per sweep: KiCad 7's SWIG breaks after board.Remove()."""
+    def once(what):
+        r = subprocess.run([sys.executable, __file__, "--board", PCB, "--clean-once", what], capture_output=True, text=True)
+        return int(re.search(r"taking up (\d+)", r.stdout).group(1))
+    print("clean: took up", once("bad"), "flagged tracks / vias", flush=True)
+    os.environ["FINISH_RIPUP"] = "0"
+    sys.argv[1:] = [str(rounds)]
+    main()
+    for it in range(12):
+        n = once("dangling")
+        print(f"sweep {it + 1}: took up {n} dangling tracks / vias", flush=True)
+        if not n:
             break
-        for t in gone:
-            board.Remove(t)
-        keep = open(pro).read()
-        board.Save(PCB)
-        open(pro, "w").write(keep)
+
+
+def clean_once(what):
+    pro = os.path.splitext(PCB)[0] + ".kicad_pro"
+    txt = drc()
+    open_nets = set(jobs(txt)[0::3])
+    board = pcbnew.LoadBoard(PCB)
+    tracks = list(board.GetTracks())
+    gone = []
+    kinds = BAD if what == "bad" else ("track_dangling", "via_dangling")
+    for block in re.split(r"\n(?=\[)", txt):
+        kind = re.match(r"\[(\w+)\]", block)
+        if not kind or kind.group(1) not in kinds:
+            continue
+        for m in ITEM.finditer(block):
+            q = pcbnew.VECTOR2I(pcbnew.FromMM(float(m.group(1))), pcbnew.FromMM(float(m.group(2))))
+            if m.group(8) is not None:
+                net, L = m.group(8), m.group(9)
+                c = [t for t in tracks if t.GetClass() == "PCB_TRACK" and t.GetNetname() == net
+                     and board.GetLayerName(t.GetLayer()) == L]
+                t = min(c, key=lambda t: pcbnew.SEG(t.GetStart(), t.GetEnd()).Distance(q), default=None)
+            elif m.group(10) is not None:
+                c = [t for t in tracks if t.GetClass() == "PCB_VIA" and t.GetNetname() == m.group(10)]
+                t = min(c, key=lambda t: (t.GetPosition() - q).EuclideanNorm(), default=None)
+            else:
+                continue
+            if t is None or t.IsLocked() or t in gone or (what != "bad" and t.GetNetname() in open_nets):
+                continue
+            gone.append(t)
+    print(f"taking up {len(gone)}", flush=True)
+    for t in gone:
+        board.Remove(t)
+    keep = open(pro).read()
+    board.Save(PCB)
+    open(pro, "w").write(keep)
 
 
 def ripple(passes=2, depth=4):
@@ -239,8 +255,10 @@ def ripple(passes=2, depth=4):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--greedy"]:
         greedy(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
+    elif sys.argv[1:2] == ["--clean-once"]:
+        clean_once(sys.argv[2])
     elif sys.argv[1:2] == ["--clean"]:
-        clean(); sys.argv[1:] = sys.argv[2:]; main()
+        clean(int(sys.argv[2]) if len(sys.argv) > 2 else 3)
     elif sys.argv[1:2] == ["--ripple"]:
         ripple(int(sys.argv[2]) if len(sys.argv) > 2 else 2)
     else:

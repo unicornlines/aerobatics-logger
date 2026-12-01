@@ -77,10 +77,10 @@ MX, MY = 30.5, 12.0
 at("U5", MX, MY)
 # top: pins 99/100 and BOOT0 (94), 4.6 mm above the pin row so the top pins can escape under them
 at("C24", MX - 6.9, -3.8, 0); at("C25", MX - 4.1, -3.8, 0); at("R20", MX - 1.1, -3.8, 0)
-# right: VCAP 73 (C26) and pins 74/75 (C22) in the top-right corner beside their pins, so the right pin row keeps a
-# free band for its vias (absolute positions, placed after the shift below)
-CORNER_CAPS = {"C26": (40.0, 1.0, 90), "C22": (38.0, -1.2, 0)}
-at("C27", MX + 10.1, 18.0, 90); at("C23", MX + 10.1, 21.0, 90)                         # VCAP 48, pins 49/50
+# right: VCAP 73 (C26) and pins 74/75 (C22) in the top-right corner, VCAP 48 (C27) and pins 49/50 (C23) under the
+# bottom-right corner, each beside its pins, so the right pin row keeps a free band for its vias (absolute positions,
+# placed after the shift below)
+CORNER_CAPS = {"C26": (40.0, 1.0, 90), "C22": (38.0, -1.2, 0), "C27": (36.6, 19.2, 0), "C23": (39.6, 18.6, 0)}
 # Crystals as two compact groups left of their pins (LSE 8/9, HSE 12/13), between the NEO and the MCU, with a 2.4 mm
 # band in front of the left pin row left free for the other pins' escapes; C20 at pins 10/11. (The first floor plan
 # had them as one column right along the pin row, which boxed in the left pins.) VDDA filter below the lower-left corner.
@@ -230,7 +230,7 @@ at("Q70", 15.8, 34.0, 0, "B"); at("R73", 15.8, 37.2, 0, "B"); at("R74", 15.8, 39
 # The GNSS module, its RF chain and the IMU stay where the first floor plan had them, which leaves the room above the
 # module for the crystals. The FPC socket J61 and its parts stay where the display's FPC reaches.
 MOVE_UP = [
-    (3.5, "U5 C27 C23 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
+    (3.5, "U5 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
     (5.0, "C5 C6 U3 L1 C8 C9 C7 R7 R8 D23 D24 R119 R120 C110 R121 R122 U4 C12 C13 R10 R11 R12 R106 R107 C107 R9"),
     (EXT, "J2"), (5.0, "F2 Q3 Q4 U15 R113 R112 C109 R111 R110 Q1 R105"),
 ]

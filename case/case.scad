@@ -1,9 +1,9 @@
-// Unicornlines aerobatics logger, Rev B: portrait handheld case (IPX7), keys, display carrier and mount.
+// Unicornlines aerobatics logger, Rev B: portrait handheld case (IPX7), keys and mount.
 // Board geometry comes from board.scad (generated from KiCad by tools/extract_board.py), the rest from params.scad.
 //
 //   openscad -D 'part="front"' -o stl/front.stl case.scad
 //
-// Print parts: front, lid, carrier, keyplate, lever, membrane (TPU), cap_soft, cap_cross, cap_ok, plunger,
+// Print parts: front, lid, keymat (TPU), cap_soft, cap_cross, cap_ok, cap_power,
 //              sd_plug (TPU), mount.   part = "all": assembly.
 
 include <params.scad>
@@ -31,6 +31,7 @@ function bbs(bb) = [bb[2] - bb[0], bb[3] - bb[1]];
 W = board_w; H = board_h;
 keys = feats("key");
 key_refs = [for (k = keys) k[0]];
+sma_ref = has("sma") ? feat("sma")[0] : "";   // J50 is not fitted by default: no opening, footprint ignored
 function kxy(r) = fxy(fref(r));
 // what each key does (board README): SW1-4 cross, SW5 OK, SW6-8 softkeys, SW9 power
 cross_refs = ["SW1", "SW2", "SW3", "SW4"];
@@ -60,14 +61,14 @@ lcd_bb    = fbb(feat("lcd"));                          // glass outline
 act_bb    = fbb(feat("lcd_active"));
 z_glass0  = lcd_back_z;
 z_glass1  = lcd_back_z + lcd_glass.z;
-z_land    = z_glass1 + lcd_gasket;                     // face underside over the glass border
+z_land    = z_glass1 + lcd_gasket;                     // face underside over the glass border: the glass is bonded here
 z_face    = 7.6;                                       // front surface
 z_face_in = 6.0;                                       // face underside over the keys = membrane top
 z_mem0    = key_h;                                     // membrane rests on the key actuators
 z_plate1  = z_mem0;                                    // key plate under the membrane
 z_plate0  = z_plate1 - plate_t;
 z_pocket  = z_face - cover_t - cover_tape;             // cover pocket floor
-z_carrier = z_glass0 - carrier_t;                      // carrier ledge under the glass
+z_carrier = z_glass0 - 1.0;                            // nothing of the case under the glass rises above this
 z_cell_top = -board_t - max([for (p = board_parts) if (p[1] == "B") p[3]]) - cell_clear;
 z_floor_in = z_cell_top - cell[0] - cell_foam;
 z_bot     = z_floor_in - floor_t;
@@ -97,12 +98,14 @@ module cross_plan() { square([cross_len, cross_arm], center = true); square([cro
 module soft_plan(f) translate(bbc(fbb(f))) offset(r = 1.6) square(bbs(fbb(f)) - [3.2, 3.2], center = true);
 
 // membrane: one TPU sheet under all caps, clamped at its edge by a rib under the face
-power_notch = [38.6, 32.4];   // membrane and plate stay left of x / below y here: barometer hood, H4 boss, power lever
+power_notch = [38.6, 23.4];   // membrane and plate stay left of x / below y here: barometer hood and H4 boss
+// past SW9 the membrane runs into a pocket in the right wall, so its rib clears the power cap's flange
+mem_tab = [[40, 24.6], [49.7, 34.4]];
 mem0 = [in0.x + fit, 3.8]; mem1 = [in1.x - fit, 46.4];
 h3 = fref("H3"); h4 = fref("H4"); h1 = fref("H1"); h2 = fref("H2");
 module notch2d() translate([power_notch.x, -10]) offset(r = 1) offset(delta = -1) square([30, power_notch.y + 10]);
 module mem_plan() difference() {
-    rrect(mem0, mem1, 1.5);
+    union() { rrect(mem0, mem1, 1.5); rrect(mem_tab[0], mem_tab[1], 1.0); }
     notch2d();
     translate(fxy(h3)) circle(d = boss_d + 0.8);
 }
@@ -112,15 +115,14 @@ module rib_plan() {   // 0.8 wide, 0.4 in from the membrane edge, and round the 
 key_flex = [key_act + 0.8, key_act + 2.8];   // thin ring in the membrane round each actuator
 leds = feats("led");
 module plate_holes() {
-    for (k = keys) if (k[0] != "SW9") translate(fxy(k)) square(key_body.x + 0.4, center = true);
+    for (k = keys) translate(fxy(k)) square(key_body.x + 0.4, center = true);
     translate(fxy(h3)) circle(d = boss_d + 0.8);
     bb2d(fbb(feat("tallcap")), 0.3);
     for (l = leds) translate(fxy(l)) square([2.4, 2.0], center = true);
 }
-// plate: membrane outline, a block in the notch carries the lever's pivot; stays clear of the display FPC fold
-pivot = [power_notch.x + 0.7, z_plate1 + 0.7];        // lever pivot: x, z
+// plate: the membrane's outline, clear of the display FPC fold
 module plate_plan() difference() {
-    union() { mem_plan(); translate([power_notch.x - 1, 26.0]) square([2.4, power_notch.y - 26.0]); }
+    mem_plan();
     translate([18.5, 44.6]) square([11, 10]);          // FPC fold, x 19.25-28.75
     plate_holes();
 }
@@ -144,34 +146,17 @@ module baffle_plan() difference() {
     bb2d([in0.x + 0.2, ch_bb[1] - baffle_t, ch_bb[2] + baffle_t, ch_bb[3] + baffle_t]);
     bb2d([in0.x - 1, ch_bb[1], ch_bb[2], ch_bb[3]]);
 }
-duct_y = hood_bb[1] + 1.05;   // barometer duct leaves the hood low, clear of the power key pod
+duct_y = hood_bb[1] + 1.05;   // barometer duct leaves the hood low
 duct_z = 2.2;
 duct_floor = 1.25;   // the duct block clears the 1.0 caps beside the hood
 
-// power key: side plunger in a pod on the right wall pushes a lever onto SW9
-plunger_y = 25.2; plunger_zc = 1.8;
-pod = [in1.x + wall, in1.x + wall + 2.0, 20.45, 29.95];
-x_pocket = in1.x + 2.45;                                // head pocket floor
-lever_arm = [[power_notch.x, 27.7], [W, 31.3]];         // plan of the arm over SW9
-lever_ear = [[W - 1.4, 24.2], [W, 27.7]];
-lever_leg = [[W - 0.6, 24.2], [W, 26.2]];
-z_lever0 = z_plate1 + 0.05; z_lever1 = z_lever0 + 1.4;
-
-// ---------------------------------------------------------------- display carrier
-ledge_w = 1.8;
-fold_x = [19.0, 29.0];
 glass_bb = lcd_bb;
-module carrier_plan() difference() {
-    bb2d(glass_bb, 0.3 + 0.6);
-    bb2d(glass_bb, -ledge_w);
-    translate([fold_x[0], glass_bb[1] - 2]) square([fold_x[1] - fold_x[0], ledge_w + 2.01]);
-}
-module carrier_lip_plan() difference() { bb2d(glass_bb, 0.9); bb2d(glass_bb, 0.3); translate([fold_x[0], glass_bb[1] - 2]) square([fold_x[1] - fold_x[0], 3]); }
-carrier_posts = [fxy(h1), fxy(h2)];
-pusher_posts = [[glass_bb[0] + 0.6, 90], [glass_bb[2] - 0.6, 90], [glass_bb[0] + 0.6, 121.5], [glass_bb[2] - 0.6, 121.5], [24, glass_bb[3] - 0.6]];
+fold_x = [19.0, 29.0];
+// H1 / H2 sit under the display: the board is clamped there by an M3 nut on F.Cu (2.4 high, under the 3.5 glass)
+nut_af = 5.5; nut_h = 2.4;
 
 // ---------------------------------------------------------------- fasteners
-// four through the board (H3, H4 into front bosses; H1, H2 into the carrier posts), four in the walls
+// four through the board (H3, H4 into front bosses; H1, H2 into nuts), four in the walls
 side_screw_y = 100;
 perim_screws = [[in0.x + 1.95, side_screw_y], [in1.x - 1.95, side_screw_y], [7.5, in1.y - 2.8], [40.5, in1.y - 2.8]];
 board_screws = [fxy(h1), fxy(h2), fxy(h3), fxy(h4)];
@@ -180,16 +165,17 @@ all_screws = concat(board_screws, perim_screws);
 // ---------------------------------------------------------------- ports in the bottom wall
 usb = feat("usb_c"); usb_x = fxy(usb).x; usb_z = 1.65;      // receptacle centre (height 3.3 is GCT's estimate)
 // the edge SMA J50 is not fitted by default: the case has no opening for it and ignores its footprint
-sma_ref = has("sma") ? feat("sma")[0] : "";
 sd = feat("microsd"); sd_x = bbc(fbb(sd)).x; sd_z = -board_t - 0.85;
 sd_slot = [12.2, 1.8];
 sd_bay = [sd_x - 9.0, sd_x + 9.0, y_out0 - 2.9];
 module rslot(s, r) offset(r = r) square([s.x - 2 * r, s.y - 2 * r], center = true);
 
 // ================================================================ FRONT SHELL
-module shell_outer(z0, z1, ch = 1.0) hull() {
-    translate([0, 0, z0]) linear_extrude(z1 - z0 - ch) plan_outer();
-    translate([0, 0, z0]) linear_extrude(z1 - z0) offset(delta = -ch) plan_outer();
+// round edges as stacked slices: inset(h) of a quarter circle of radius r
+function fillet_inset(r, h) = r - sqrt(max(0, r * r - (r - h) * (r - h)));
+module shell_outer(z0, z1, r = 1.6) hull() {
+    translate([0, 0, z0]) linear_extrude(z1 - z0 - r) plan_outer();
+    for (i = [0:6]) let(h = r * i / 6) translate([0, 0, z1 - h - 0.01]) linear_extrude(0.01) offset(delta = -fillet_inset(r, r - h + 0.0001) ) plan_outer();
 }
 win_c = bbc(act_bb); win = bbs(act_bb) + [2, 2] * window_margin;
 cover_s = win + [2, 2] * cover_border;
@@ -199,7 +185,6 @@ module front() {
     difference() {
         union() {
             shell_outer(z_split, z_face);
-            power_pod();
             sd_bay_block();
         }
         // cavity: under the keys up to the membrane, under the display up to the glass land
@@ -219,13 +204,15 @@ module front() {
             translate([0, 0, z_face_in - 1]) linear_extrude(5) offset(delta = cap_clear) cross_plan();
             translate([0, 0, z_face_in - 1]) cylinder(r = cross_flange_r + cap_clear, h = z_flange1 - z_face_in + 1, $fn = 96);
         }
+        translate(power_xy) {
+            translate([0, 0, z_face_in - 1]) cylinder(d = power_d + 2 * cap_clear, h = 5, $fn = 48);
+            translate([0, 0, z_face_in - 1]) cylinder(d = power_d + 2 * (cap_clear + power_flange), h = z_flange1 - z_face_in + 1, $fn = 48);
+        }
         // LEDs glow through the first-colour skin
         for (l = leds) translate([fxy(l).x, fxy(l).y, z_face_in - 1]) cylinder(d = 1.8, h = z_face - first_colour_t - z_face_in + 1, $fn = 24);
-        // power lever pocket
-        translate([0, 0, z_face_in - 1]) linear_extrude(z_lever1 + 0.1 - z_face_in + 1)
-            translate([power_notch.x, lever_ear[0].y - 0.3]) square([in1.x - power_notch.x + 0.01, lever_arm[1].y - lever_ear[0].y + 0.6]);
-        // ports
-        usb_cut(); sd_cut(); plunger_cut();
+        usb_cut(); sd_cut();
+        // the membrane's pocket in the right wall at the power key
+        translate([0, 0, z_plate0]) linear_extrude(z_face_in - z_plate0) intersection() { offset(delta = 0.3) rrect(mem_tab[0], mem_tab[1], 1.0); translate([in1.x - 1, -50]) square([10, 300]); }
         chamber_vent(); baro_outlet(); pressure_vent(); lanyard_bores();
         // O-ring groove in the wall end face
         translate([0, 0, z_split - 0.01]) linear_extrude(groove.y + 0.01) difference() {
@@ -257,20 +244,14 @@ module front() {
             }
             hood_solid();
             lanyard_fill();
-            locating_ribs();
         }
         translate([0, 0, z_land - 1]) linear_extrude(10) square_c(win_c, win);
         for (h = [h3, h4]) translate([fxy(h).x, fxy(h).y, -1]) cylinder(d = insert_d, h = insert_l + 1);
         for (p = perim_screws) translate([p.x, p.y, z_split - 1]) cylinder(d = insert_d, h = insert_l + 1);
-        hood_cut(); usb_cut(); plunger_cut(); lanyard_bores(); baro_outlet();
-        translate([0, 0, z_face_in - 1]) linear_extrude(z_lever1 + 0.1 - z_face_in + 1)
-            translate([power_notch.x, lever_ear[0].y - 0.3]) square([in1.x - power_notch.x + 0.01, lever_arm[1].y - lever_ear[0].y + 0.6]);
+        hood_cut(); usb_cut(); lanyard_bores(); baro_outlet();
     }
 }
 module square_c(c, s) translate(c) square(s, center = true);
-
-// small ribs on the side walls locate the carrier and the glass
-module locating_ribs() for (y = [92, 108], s = [0, 1]) translate([s ? in1.x - 0.5 : in0.x, y, z_carrier]) cube([0.5, 3, z_land - z_carrier]);
 
 // barometer hood: walls on the board's free ring, foam under them, duct to the right wall
 module hood_solid() {
@@ -325,16 +306,6 @@ module sd_cut() {
     translate([sd_x, sd_bay[2] + 1.6, sd_z]) rotate([90, 0, 0]) linear_extrude(5) rslot(sd_slot + [1.6, 1.0], 0.8);   // plug seat
     translate([sd_bay[1] - 2.6, sd_bay[2] + 3.0, z_split - 1]) cylinder(d = 2.0, h = 4, $fn = 16);                 // tether anchor
 }
-// power: plunger bore with the O-ring, head pocket in the pod
-module power_pod() translate([0, 0, z_split]) linear_extrude(z_face - 1.0 - z_split) hull() {
-    translate([pod[0] - 1, pod[2]]) square([1, pod[3] - pod[2]]);
-    for (y = [pod[2] + 2, pod[3] - 2]) translate([pod[1] - 2, y]) circle(r = 2);
-}
-module plunger_cut() translate([0, plunger_y, plunger_zc]) {
-    translate([in1.x - 1, 0, 0]) rotate([0, 90, 0]) cylinder(d = plunger_d + 0.3, h = 10, $fn = 32);
-    translate([x_pocket, 0, 0]) rotate([0, 90, 0]) linear_extrude(10) rotate(90) rslot(plunger_head + [0.6, 0.6], plunger_head.y / 2 + 0.29);
-}
-
 // face marks: brand over the antenna, dark through the first-colour skin
 include <art/logo.scad>
 module logo(h) scale(h / logo_size.y) logo_art();
@@ -359,9 +330,10 @@ module lid() {
     difference() {
         union() {
             difference() {
+                // the back's long edges are rounded (R5) where the palm and fingers wrap round
                 hull() {
-                    translate([0, 0, z_bot]) linear_extrude(z_split - z_bot) offset(delta = -1.0) plan_outer();
-                    translate([0, 0, z_bot + 1.0]) linear_extrude(z_split - z_bot - 1.0) plan_outer();
+                    translate([0, 0, z_bot + back_r]) linear_extrude(z_split - z_bot - back_r) plan_outer();
+                    for (i = [0:10]) let(h = back_r * i / 10) translate([0, 0, z_bot + h]) linear_extrude(0.01) offset(delta = -fillet_inset(back_r, h + 0.0001)) plan_outer();
                 }
                 translate([0, 0, z_floor_in]) linear_extrude(20) plan_inner();
             }
@@ -374,14 +346,12 @@ module lid() {
             // columns: board holes up to B.Cu, perimeter screws up to the bosses
             for (p = board_screws) translate([p.x, p.y, z_floor_in - 0.01]) cylinder(d = boss_d, h = -board_t - z_floor_in);
             for (p = perim_screws) translate([p.x, p.y, z_floor_in - 0.01]) cylinder(d = boss_d, h = z_split - z_floor_in);
-            // pushers under the display carrier beyond the board
-            for (p = pusher_posts) translate([p.x, p.y, z_floor_in - 0.01]) cylinder(d = 3.2, h = z_carrier - z_floor_in);
             // cell bay: end ribs (the side walls hold it in x)
             for (y = [cell_at.y - cell[2] / 2 - 1.1, cell_at.y + cell[2] / 2 + 0.5]) translate([cell_at.x - 12, y, z_floor_in - 0.01]) cube([24, 0.6, 5]);
             // antenna cradle: four corner angles on the foil
             for (sx = [-1, 1], sy = [-1, 1]) translate([24 + sx * (ant.x / 2 + 0.3), ant_c().y + sy * (ant.y / 2 + 0.3), z_floor_in - 0.01])
                 linear_extrude(4) scale([sx, sy]) difference() { translate([-5, -5]) square([6.2, 6.2]); translate([-5.1, -5.1]) square([5.1, 5.1]); }
-            rail();
+            rail_lid();
         }
         // screws from the back: clearance, socket-head counterbore, O-ring seat under the head
         for (p = all_screws) translate([p.x, p.y, 0]) {
@@ -390,6 +360,7 @@ module lid() {
             translate([0, 0, z_bot + head_cb.y - 0.01]) cylinder(d1 = 5.2, d2 = screw_d, h = 0.9);
         }
         latch_notch();
+        grip_flutes();
         // inside, under the cell: where only the one who opens it reads
         translate([24, cell_at.y, z_floor_in - 0.4]) linear_extrude(1) rotate(90) {
             label("PER PERFECTIONEM AD FELICITATEM", 2.4, font_reg);
@@ -398,56 +369,38 @@ module lid() {
     }
 }
 function ant_c() = [24, ant_y0 + ant.y / 2];
+back_r = 5.0;
+// grip: shallow flutes on both long sides of the lid where the fingers hold it
+grip_y = [8, 96]; grip_pitch = 2.4;
+module grip_flutes() for (x = [x_out0, x_out1], y = [grip_y[0] : grip_pitch : grip_y[1]])
+    translate([x, y, z_bot + back_r]) cylinder(d = 1.0, h = z_split - 1.2 - z_bot - back_r, $fn = 12);
 
 // one central dovetail on the back: narrow at the lid, wide at its face
 module dovetail2d(grow = 0) let(w0 = rail_w + 2 * grow, w1 = w0 + 2 * (rail_h + grow) * tan(rail_angle))
     polygon([[-w0 / 2, 0.01], [w0 / 2, 0.01], [w1 / 2, -rail_h - grow], [-w1 / 2, -rail_h - grow]]);
 module rail(grow = 0, y0 = rail_y[0], y1 = rail_y[1]) translate([rail_x, y0, z_bot]) rotate([-90, 0, 0]) rotate([0, 0, 0])
     mirror([0, 1, 0]) rotate([0, 0, 180]) mirror([1, 0, 0]) linear_extrude(y1 - y0) rotate(180) dovetail2d(grow);
+// the lid's rail: its top end ramps down so it does not dig into the palm (the channel's stop meets the ramp)
+rail_ramp = 6;
+module rail_lid() difference() {
+    rail();
+    translate([rail_x - 20, rail_y[1], z_bot]) rotate([atan(rail_h / rail_ramp), 0, 0]) translate([0, -rail_ramp - 5, -10]) cube([40, rail_ramp + 10, 10]);
+}
 latch_y = [rail_y[0] + 2.5, rail_y[0] + 5.5];
 module latch_notch() translate([rail_x - 3, latch_y[0], z_bot - rail_h - 1]) cube([6, latch_y[1] - latch_y[0], 2.0]);
 
-// ================================================================ DISPLAY CARRIER
-module carrier() difference() {
+// ================================================================ KEY MAT (TPU 95A: membrane, its support and the chamber walls in one)
+// 0.8 mm skin over the keys, 2.0 mm where it is clamped and between keys, legs to the board, walls round the chamber
+module keymat() difference() {
     union() {
-        translate([0, 0, z_carrier]) linear_extrude(carrier_t) carrier_plan();
-        translate([0, 0, z_carrier]) linear_extrude(z_glass1 - z_carrier) carrier_lip_plan();
-        for (p = carrier_posts) translate([p.x, p.y, 0]) cylinder(d = boss_d, h = z_carrier + 0.01);
-        // the posts join the ledge
-        for (p = carrier_posts) translate([0, 0, z_carrier]) linear_extrude(carrier_t) hull() { translate(p) circle(d = boss_d); translate([p.x < W / 2 ? glass_bb[0] : glass_bb[2], p.y]) square([0.1, boss_d], center = true); }
+        translate([0, 0, z_plate0]) linear_extrude(z_face_in - z_plate0) plate_plan();
+        translate([0, 0, z_mem0]) linear_extrude(membrane_t) mem_plan();
+        for (p = plate_posts) translate([p.x, p.y, 0]) cylinder(d = post_d, h = z_plate0 + 0.01);
+        linear_extrude(z_plate0 + 0.01) baffle_plan();
     }
-    for (p = carrier_posts) translate([p.x, p.y, -1]) cylinder(d = insert_d, h = 3 + 1);   // M3 x 3 insert
-    for (p = carrier_posts) translate([p.x, p.y, 3]) cylinder(d = 2.0, h = 10);
-}
-
-// ================================================================ KEY PLATE, LEVER, MEMBRANE
-module keyplate() {
-    difference() {
-        union() {
-            translate([0, 0, z_plate0]) linear_extrude(plate_t) plate_plan();
-            for (p = plate_posts) translate([p.x, p.y, 0]) cylinder(d = post_d, h = z_plate0 + 0.01);
-            translate([0, 0, foam]) linear_extrude(z_plate0 - foam + 0.01) baffle_plan();
-        }
-    }
-}
-// the lever rocks on a round pivot caught between the plate, the face and the pocket end
-module lever() {
-    hull() {
-        translate([pivot.x, lever_arm[0].y, pivot.y]) rotate([-90, 0, 0]) cylinder(r = 0.7, h = lever_arm[1].y - lever_arm[0].y, $fn = 24);
-        translate([pivot.x, lever_arm[0].y, z_lever1 - 0.01]) cube([0.01, lever_arm[1].y - lever_arm[0].y, 0.01]);
-        translate([lever_arm[1].x - 0.3, lever_arm[0].y, z_lever0]) cube([0.3, lever_arm[1].y - lever_arm[0].y, z_lever1 - z_lever0]);
-    }
-    translate([pivot.x + 0.7, lever_arm[0].y, z_lever0]) cube([lever_arm[1].x - pivot.x - 0.7, lever_arm[1].y - lever_arm[0].y, z_lever1 - z_lever0]);
-    translate([lever_ear[0].x, lever_ear[0].y, z_lever0]) cube([lever_ear[1].x - lever_ear[0].x, lever_ear[1].y - lever_ear[0].y + 0.01, z_lever1 - z_lever0]);
-    translate([lever_leg[0].x, lever_leg[0].y, 1.0]) cube([lever_leg[1].x - lever_leg[0].x, lever_leg[1].y - lever_leg[0].y, z_lever1 - 1.0]);
-    // a nub over the actuator
-    translate([power_xy.x, power_xy.y, z_lever0 - 0.0]) cube([2.4, 2.4, 0.01], center = true);
-}
-module membrane() difference() {
-    translate([0, 0, z_mem0]) linear_extrude(membrane_t) mem_plan();
-    // flex ring round each actuator under a cap
-    for (k = keys) if (k[0] != "SW9") translate([fxy(k).x, fxy(k).y, z_face_in - 0.45]) linear_extrude(1) difference() { square(key_flex[1], center = true); square(key_flex[0], center = true); }
-    // C34 stands 0.2 into the membrane
+    // flex ring round each actuator
+    for (k = keys) translate([fxy(k).x, fxy(k).y, z_face_in - 0.45]) linear_extrude(1) difference() { square(key_flex[1], center = true); square(key_flex[0], center = true); }
+    // C34 stands 0.2 into the skin
     translate([0, 0, z_mem0 - 0.01]) linear_extrude(0.41) bb2d(fbb(feat("tallcap")), 0.3);
 }
 
@@ -490,18 +443,20 @@ module cap_ok() translate([ok_xy.x, ok_xy.y, 0]) difference() {
     translate([0, 0, ok_top - 0.6]) linear_extrude(1) ring2d(4.2, 5.4);
 }
 
-// ================================================================ PLUNGER (PETG, printed on its side)
-plunger_len = x_pocket - (W + 0.05);
-module plunger() translate([W + 0.05, plunger_y, plunger_zc]) rotate([0, 90, 0]) difference() {
+// power: small, round and low, so a glove brushing past does not press it (firmware wants a long press too)
+power_d = 6.0; power_flange = 0.6; power_top = z_face + 0.8;
+module cap_power() translate([power_xy.x, power_xy.y, 0]) difference() {
     union() {
-        cylinder(d = plunger_d, h = plunger_len + 0.75, $fn = 32);
-        // snap lip inside the wall
-        cylinder(d = plunger_d + 0.6, h = 0.3, $fn = 32);
-        // head: a pill under the pod surface
-        translate([0, 0, plunger_len + 0.75]) linear_extrude(1.2) rotate(90) rslot(plunger_head, plunger_head.y / 2 - 0.01);
+        translate([0, 0, z_face_in]) cylinder(d = 3.0, h = z_cap0 - z_face_in + 0.01);
+        translate([0, 0, z_cap0]) cylinder(d = power_d + 2 * power_flange, h = cap_flange.y, $fn = 48);
+        translate([0, 0, z_cap0]) cylinder(d = power_d, h = power_top - 0.3 - z_cap0, $fn = 48);
+        translate([0, 0, power_top - 0.3]) cylinder(d1 = power_d, d2 = power_d - 0.6, h = 0.3, $fn = 48);
     }
-    translate([0, 0, 1.8]) linear_extrude(1.3) ring2d(2.1, 10);   // O-ring groove (2 x 1)
-    translate([-0.4, -5, -1]) cube([0.8, 10, 1.6]);              // slot: the lip snaps through the bore
+    // the power symbol
+    translate([0, 0, power_top - 0.6]) linear_extrude(1) {
+        difference() { ring2d(2.2, 3.4); rotate(45) square([5, 5]); rotate(45) square([0.01, 0.01]); }
+        translate([-0.3, 0]) square([0.6, 2.0]);
+    }
 }
 
 // ================================================================ TPU: SMA cap, microSD plug
@@ -579,13 +534,13 @@ module antenna_model() translate([ant_c().x, ant_c().y, z_floor_in + 0.1]) { tra
 module antenna_top() translate([ant_c().x, ant_c().y, z_floor_in + 0.1 + ant.z - 0.5]) translate([-ant.x / 2 + 3, -ant.y / 2 + 3, 0]) cube([ant.x - 6, ant.y - 6, 0.5]);
 module foil() translate([0, 0, z_floor_in]) linear_extrude(0.1) difference() {
     translate([24 - ant_gnd.x / 2, in1.y - 0.5 - ant_gnd.y]) square(ant_gnd);
-    for (p = concat(pusher_posts, perim_screws)) translate(p) circle(d = boss_d + 0.6);
+    for (p = perim_screws) translate(p) circle(d = boss_d + 0.6);
 }
 module cover_model() translate([0, 0, z_pocket + cover_tape]) linear_extrude(cover_t) cover_plan(-0.15);
 
 // ---------------------------------------------------------------- splits for the first colour
 module first_split(first, z_top) intersection() { children(); translate([-100, -100, first ? z_top - first_colour_t : -100]) cube([300, 400, first ? 20 : 100 + z_top - first_colour_t]); }
-module caps_all() { for (f = softcaps) cap_soft(f); cap_cross(); cap_ok(); }
+module caps_all() { for (f = softcaps) cap_soft(f); cap_cross(); cap_ok(); cap_power(); }
 
 // ---------------------------------------------------------------- assembly
 board_pieces = ["pcb", "parts", "metal", "led", "switch", "stem"];
@@ -598,13 +553,10 @@ module piece(n, e = explode) {
     if (n == "antenna_top") translate([0, 0, dz(-1.5)]) antenna_top();
     if (n == "cell") translate([0, 0, dz(-1.0)]) cell_model();
     if (in_list(n, board_pieces)) translate([0, 0, dz(0)]) board_model(n);
-    if (n == "carrier") translate([0, 0, dz(0.8)]) carrier();
     if (n == "lcd" || n == "lcd_active") translate([0, 0, dz(1.4)]) lcd_model(n);
-    if (n == "keyplate") translate([0, 0, dz(1.0)]) keyplate();
-    if (n == "lever") translate([0, 0, dz(1.6)]) lever();
-    if (n == "membrane") translate([0, 0, dz(2.2)]) membrane();
+    if (n == "keymat") translate([0, 0, dz(1.6)]) keymat();
+    if (n == "nuts") translate([0, 0, dz(0.6)]) for (p = [fxy(h1), fxy(h2)]) translate([p.x, p.y, 0]) difference() { cylinder(d = nut_af / cos(30), h = nut_h, $fn = 6); translate([0, 0, -1]) cylinder(d = 3, h = 5); }
     if (n == "caps_body" || n == "caps_first") translate([0, 0, dz(6.0)]) first_split(n == "caps_first", z_cap_top) caps_all();
-    if (n == "plunger") translate([dz(1.0), 0, 0]) plunger();
     if (n == "tpu") translate([0, -dz(1.0), 0]) sd_plug();
     if (n == "front_body" || n == "front_first") translate([0, 0, dz(4.2)]) first_split(n == "front_first", z_face) front();
     if (n == "cover") translate([0, 0, dz(5.2)]) cover_model();
@@ -612,9 +564,9 @@ module piece(n, e = explode) {
 pieces = [
     ["mount", "#3b3f46", 1], ["lid", "#24262b", 1], ["foil", "#c87533", 1], ["antenna", "#d9d4c4", 1], ["antenna_top", "#c9cdd2", 1],
     ["cell", "#3a6ea5", 1], ["pcb", "#1d3d2a", 1], ["parts", "#2a2a2a", 1], ["metal", "#b8bcc2", 1], ["led", "#ffb300", 1],
-    ["switch", "#303236", 1], ["stem", "#8b5a2b", 1], ["carrier", "#4a4d55", 1], ["lcd", "#c9ccd0", 1], ["lcd_active", "#a9b5a0", 1],
-    ["keyplate", "#4a4d55", 1], ["lever", "#c2185b", 1], ["membrane", "#dfe6e8", 0.7], ["caps_body", "#c2185b", 1], ["caps_first", "#e9e6df", 1],
-    ["plunger", "#c2185b", 1], ["tpu", "#2b2b2b", 1], ["front_body", "#24262b", 1], ["front_first", "#e9e6df", 1], ["cover", "#d6ecff", 0.3],
+    ["switch", "#303236", 1], ["stem", "#8b5a2b", 1], ["lcd", "#c9ccd0", 1], ["lcd_active", "#a9b5a0", 1],
+    ["keymat", "#dfe6e8", 0.85], ["nuts", "#b8bcc2", 1], ["caps_body", "#c2185b", 1], ["caps_first", "#e9e6df", 1],
+    ["tpu", "#2b2b2b", 1], ["front_body", "#24262b", 1], ["front_first", "#e9e6df", 1], ["cover", "#d6ecff", 0.3],
 ];
 module assembly(e = explode) for (p = pieces) if (show_board || !in_list(p[0], concat(board_pieces, ["lcd", "lcd_active"])))
     color(p[1], p[2]) piece(p[0], e);
@@ -622,19 +574,16 @@ module assembly(e = explode) for (p = pieces) if (show_board || !in_list(p[0], c
 // ---------------------------------------------------------------- checks (echoed by tools/build.py)
 if (part == "all" || part == "front") {
     // under the key plate: everything but the actuators (holes), C34 (hole) and parts under its holes
-    plate_rects = [[mem0.x, mem0.y, power_notch.x, mem1.y], [power_notch.x, power_notch.y, mem1.x, mem1.y]];
+    plate_rects = [[mem0.x, mem0.y, power_notch.x, mem1.y], [power_notch.x, power_notch.y, mem1.x, mem1.y], [mem1.x, mem_tab[0].y, mem_tab[1].x, mem_tab[1].y]];
     hole_parts = concat([for (k = keys) str(k[0], ".act")], [for (k = keys) str(k[0], ".body")], [feat("tallcap")[0]], [for (l = leds) l[0]]);
     echo(check(str("key plate underside z ", z_plate0, ": parts taller than ", z_plate0 - 0.2),
         [for (r = plate_rects) each clash(r, z_plate0 - 0.2, "F", hole_parts)]));
     echo(check("key bodies under the plate (0.6 below)", [for (k = keys) if (key_body.y > z_plate0 - 0.3) k[0]]));
     echo(check(str("C34 into the membrane: ", fh(feat("tallcap")) - z_mem0, " of 0.4 recess"), fh(feat("tallcap")) - z_mem0 > 0.35 ? ["C34"] : []));
     echo(check(str("plate posts: ", len(plate_posts), " of ", len(post_targets)), len(plate_posts) < len(post_targets) - 2 ? post_targets : []));
-    // display carrier ledge and posts
-    ledge_rects = [[glass_bb[0] - 0.9, glass_bb[1], glass_bb[0] + ledge_w, glass_bb[3]], [glass_bb[2] - ledge_w, glass_bb[1], glass_bb[2] + 0.9, glass_bb[3]],
-                   [glass_bb[0], glass_bb[1] - 0.9, fold_x[0], glass_bb[1] + ledge_w], [fold_x[1], glass_bb[1] - 0.9, glass_bb[2], glass_bb[1] + ledge_w]];
-    echo(check(str("parts under the carrier ledge (z ", z_carrier, ")"), [for (r = ledge_rects) each clash(r, z_carrier - 0.2)]));
-    echo(check("carrier posts H1 / H2 on free board", [for (p = carrier_posts) each clash_c(p, boss_d / 2, 0.05)]));
-    // walls that come down to the board: baffles, hood, bosses, lever leg
+    // H1 / H2: nuts on F.Cu under the glass
+    echo(check(str("H1 / H2 nuts (", nut_h, " high) on free board, under the glass (", z_glass0, ")"), concat([for (p = [fxy(h1), fxy(h2)]) each clash_c(p, nut_af / cos(30) / 2 + 0.3, 0.05)], nut_h > z_glass0 - 0.5 ? ["nut height"] : [])));
+    // walls that come down to the board: baffles, hood, bosses
     baffle_rects = [[in0.x + 0.2, ch_bb[1] - baffle_t, ch_bb[2] + baffle_t, ch_bb[1]], [in0.x + 0.2, ch_bb[3], ch_bb[2] + baffle_t, ch_bb[3] + baffle_t], [ch_bb[2], ch_bb[1], ch_bb[2] + baffle_t, ch_bb[3]]];
     echo(check("chamber baffles on free board", [for (r = baffle_rects) each clash(r, foam - 0.05)]));
     hood_rects = [[hood_bb[0], hood_bb[1], hood_bb[2], hood_bb[1] + 1.05], [hood_bb[0], hood_bb[3] - 1.05, hood_bb[2], hood_bb[3]],
@@ -644,21 +593,22 @@ if (part == "all" || part == "front") {
     echo(check("barometer duct block", clash([hood_bb[2], duct_y - 1.5, in1.x, duct_y + 1.5], duct_floor - 0.1)));
     echo(check("H3 / H4 bosses on free board", [for (h = [h3, h4]) each clash_c(fxy(h), boss_d / 2, 0.05)]));
     echo(check("plate posts on free board", [for (p = plate_posts) each clash_c(p, post_d / 2, 0.05)]));
-    echo(check("lever leg and its travel", clash([lever_leg[0].x - 0.8, lever_leg[0].y, lever_leg[1].x, lever_leg[1].y], 1.0 - 0.1)));
-    echo(check("lever arm over the board", clash([pivot.x + 0.7, lever_ear[0].y, W, lever_arm[1].y], z_lever0 - 0.01)));
-    echo(check("plunger clears the board edge", plunger_zc - plunger_d / 2 < 0 ? ["plunger below F.Cu"] : []));
-    echo(check("membrane rib under solid face (SK recess)", power_notch.y + 0.4 + seal_rib.x > min([for (f = softcaps) fbb(f)[1]]) - cap_clear - cap_flange.x ? ["rib"] : []));
+    echo(check("membrane rib under solid face", [
+        if (power_notch.y + 0.4 + seal_rib.x > min([for (f = softcaps) fbb(f)[1]]) - cap_clear - cap_flange.x) "notch edge under SK recess",
+        if (power_xy.x + power_d / 2 + power_flange + cap_clear > mem_tab[1].x - 0.4 - seal_rib.x) "wall tab rib under the power cap flange",
+        if (power_xy.y - power_d / 2 - power_flange - cap_clear < power_notch.y + 0.4 + seal_rib.x) "notch edge under the power cap"]));
+    echo(check(str("right wall beside the membrane pocket: ", x_out1 - mem_tab[1].x - 0.3, " mm"), x_out1 - mem_tab[1].x - 0.3 < 1.2 ? ["thin"] : []));
     // ports against the O-ring groove (groove top at z_split + groove depth)
     zg = z_split + groove.y;
     echo(check(str("ports above the O-ring groove (z ", zg, ")"), [
         if (sd_z - sd_slot.y / 2 < zg + 0.3) "microSD slot",
-        if (usb_z - 5.25 / 2 < zg + 0.3) "USB counterbore", if (plunger_zc - plunger_head.y / 2 - 0.3 < zg + 0.3) "plunger head pocket"]));
+        if (usb_z - 5.25 / 2 < zg + 0.3) "USB counterbore"]));
     echo(check("back parts above the cell", z_cell_top + cell_clear > -board_t - max([for (p = board_parts) if (p[1] == "B") p[3]]) + 0.01 ? ["cell"] : []));
     echo(check("antenna under the face", z_floor_in + 0.1 + ant.z > z_face_in ? ["antenna"] : []));
     echo(check("screw heads clear of the rail", [for (p = all_screws) if (abs(p.x - rail_x) < head_cb.x / 2 + rail_w / 2 + rail_h * tan(rail_angle) + 0.4) p]));
     echo(str("SIZE ", x_out1 - x_out0, " x ", y_out1 - y_out0, " x ", z_face - z_bot, " mm (+", cap_above, " caps, +", rail_h, " rail)"));
     echo(str("LEVELS face ", z_face, " membrane ", z_mem0, "-", z_face_in, " plate ", z_plate0, "-", z_plate1, " glass ", z_glass0, "-", z_glass1,
-             " carrier ", z_carrier, " split ", z_split, " cell top ", z_cell_top, " floor ", z_floor_in, " back ", z_bot));
+             " split ", z_split, " cell top ", z_cell_top, " floor ", z_floor_in, " back ", z_bot));
 }
 
 // ---------------------------------------------------------------- part selector (print orientation)
@@ -666,13 +616,10 @@ if (part == "all") assembly();
 else if (part == "piece") piece(piece_name);
 else if (part == "front") translate([0, 0, z_face]) rotate([0, 180, 0]) front();                 // face down
 else if (part == "lid") translate([0, 0, -z_bot]) lid();                                         // back down? no: rail up
-else if (part == "carrier") translate([0, 0, -z_carrier]) carrier();
-else if (part == "keyplate") translate([0, 0, z_plate1]) rotate([0, 180, 0]) keyplate();        // membrane side down
-else if (part == "lever") rotate([90, 0, 0]) translate([0, -lever_arm[0].y, 0]) lever();
-else if (part == "membrane") translate([0, 0, -z_mem0]) membrane();
+else if (part == "keymat") translate([0, 0, z_face_in]) rotate([0, 180, 0]) keymat();          // skin down, legs up
 else if (part == "cap_soft") translate([0, 0, z_cap_top]) rotate([0, 180, 0]) translate(-fxy(softcaps[0])) cap_soft(softcaps[0]);
 else if (part == "cap_cross") translate([0, 0, z_cap_top]) rotate([0, 180, 0]) translate(-cross_xy) cap_cross();
 else if (part == "cap_ok") translate([0, 0, ok_top]) rotate([0, 180, 0]) translate(-ok_xy) cap_ok();
-else if (part == "plunger") rotate([90, 0, 0]) plunger();
+else if (part == "cap_power") translate([0, 0, power_top]) rotate([0, 180, 0]) translate(-power_xy) cap_power();
 else if (part == "sd_plug") sd_plug();
 else if (part == "mount") translate([0, 0, -z_m0]) mount_all();

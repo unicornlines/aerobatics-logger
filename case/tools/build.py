@@ -21,9 +21,9 @@ STL = CASE / "stl"
 RENDER = CASE / "tools" / "render"
 SCENE = RENDER / "scene"
 
-PRINT_PARTS = ["front", "lid", "carrier", "keyplate", "lever", "membrane", "cap_soft", "cap_cross", "cap_ok",
-               "plunger", "sd_plug", "mount"]
-TPU_PARTS = ["membrane", "sd_plug"]
+PRINT_PARTS = ["front", "lid", "keymat", "cap_soft", "cap_cross", "cap_ok",
+               "cap_power", "sd_plug", "mount"]
+TPU_PARTS = ["keymat", "sd_plug"]
 
 # Assembly pieces and how they look. Names must match piece() in case.scad.
 PIECES = [
@@ -39,15 +39,12 @@ PIECES = [
     {"name": "led", "colour": "#ffb300", "roughness": 0.3, "edges": False},
     {"name": "switch", "colour": "#2b2d31", "roughness": 0.5},
     {"name": "stem", "colour": "#8b5a2b", "roughness": 0.5},
-    {"name": "carrier", "colour": "#4a4d55", "roughness": 0.6},
+    {"name": "nuts", "colour": "#c9cdd2", "roughness": 0.25, "metal": 0.9, "edges": False},
     {"name": "lcd", "colour": "#cdd0d4", "roughness": 0.3, "edges": False},
     {"name": "lcd_active", "colour": "#aab6a2", "roughness": 0.2, "clearcoat": 1, "edges": False},
-    {"name": "keyplate", "colour": "#4a4d55", "roughness": 0.6},
-    {"name": "lever", "colour": "#c2185b", "roughness": 0.45},
-    {"name": "membrane", "colour": "#dfe6e8", "roughness": 0.4, "alpha": 0.75},
+    {"name": "keymat", "colour": "#dfe6e8", "roughness": 0.4, "alpha": 0.85},
     {"name": "caps_body", "colour": "#c2185b", "roughness": 0.45},
     {"name": "caps_first", "colour": "#ece9e2", "roughness": 0.55},
-    {"name": "plunger", "colour": "#c2185b", "roughness": 0.45},
     {"name": "tpu", "colour": "#2b2b2b", "roughness": 0.8},
     {"name": "front_body", "colour": "#26282d", "roughness": 0.6},
     {"name": "front_first", "colour": "#ece9e2", "roughness": 0.6},
@@ -66,7 +63,9 @@ VIEWS = {
     # sections (clip keeps normal . p + d >= 0)
     "section-long":  {"set": "assembled", "dir": [1.0, -0.25, 0.2], "dist": 2.1, "fov": 20, "clip": [-1, 0, 0, 24.0]},
     "section-keys":  {"set": "assembled", "dir": [1.0, -0.15, 0.2], "dist": 0.9, "fov": 20, "clip": [-1, 0, 0, 24.0], "shift": [0, -52, 0]},
-    "section-power": {"set": "assembled", "dir": [0.12, -1.0, 0.15], "dist": 0.75, "fov": 20, "clip": [0, 1, 0, -25.2], "shift": [22, 0, 0]},
+    "section-power": {"set": "assembled", "dir": [0.12, -1.0, 0.15], "dist": 0.75, "fov": 20, "clip": [0, 1, 0, -29.5], "shift": [22, 0, 0]},
+    # across the unit: how the rounded back sits in the hand and on the mount
+    "section-grip":  {"set": "assembled", "dir": [0.05, -1.0, 0.1], "dist": 1.2, "fov": 20, "clip": [0, 1, 0, -60.0]},
     "section-baro":  {"set": "assembled", "dir": [0.12, -1.0, 0.15], "dist": 0.75, "fov": 20, "clip": [0, 1, 0, -17.4], "shift": [22, 0, 0]},
     "section-sd":    {"set": "assembled", "dir": [1.0, -0.2, 0.15], "dist": 0.8, "fov": 20, "clip": [-1, 0, 0, 25.2], "shift": [0, -72, 0]},
     "section-chamber": {"set": "assembled", "dir": [0.25, -0.35, 1.0], "dist": 0.7, "fov": 20, "clip": [0, 0, -1, 3.0], "shift": [-14, -45, 0]},

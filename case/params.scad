@@ -18,12 +18,11 @@ z_split    = -4.6;           // front shell meets lid here, below every port in 
 /* [Display: Sharp LS032B7DD02] */
 lcd_glass     = [47.02, 76.0, 0.705];
 lcd_back_z    = 3.5;         // glass back above F.Cu (board README)
-lcd_gasket    = 0.3;         // foam between the glass and the face
+lcd_gasket    = 0.4;         // acrylic foam tape frame (3M VHB 5915) bonds the glass border to the face: no carrier
 window_margin = 0.6;         // visible border round the active area
 cover_t       = 1.5;         // clear PC cover, laser cut, bonded into a pocket in the face
 cover_tape    = 0.5;         // 3M VHB 4905 frame under it
 cover_border  = 2.0;
-carrier_t     = 1.0;         // ledge under the glass border
 
 /* [Keys: C&K KSC441G, TPU membrane] */
 key_h         = 5.2;         // actuator top above F.Cu

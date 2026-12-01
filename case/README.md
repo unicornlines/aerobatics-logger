@@ -18,6 +18,7 @@ Needs OpenSCAD 2021.01 or newer, the Inter font, and for renders node with Playw
 | ![hero](renders/case-hero.png) | ![exploded](renders/case-exploded.png) |
 | ![back](renders/case-back.png) | ![ports](renders/case-ports.png) |
 | ![section through the keys](renders/case-section-keys.png) | ![section through the power key](renders/case-section-power.png) |
+| ![across the unit](renders/case-section-grip.png) | ![left side](renders/case-left.png) |
 | ![section through the barometer duct](renders/case-section-baro.png) | ![section through the microSD bay](renders/case-section-sd.png) |
 | ![long section](renders/case-section-long.png) | ![released from the mount](renders/case-released.png) |
 
@@ -39,34 +40,33 @@ table in `hardware/README.md`. Unit: 54.7 x 158.6 x 25.1 mm, plus 2.2 mm caps an
 | Part | Material | Print | Mass |
 |---|---|---|---|
 | `front` | PETG, first 0.6 mm natural, then graphite | face down, one colour change | 23 g |
-| `lid` | PETG graphite | floor down, rail up | 40 g |
-| `carrier` (display) | PETG | ledge down | 0.9 g |
-| `keyplate` | PETG | membrane side down | 2.0 g |
-| `lever` (power) | PETG | on its side | 0.1 g |
-| `membrane` | **TPU 95A**, natural | flat | 1.4 g |
+| `lid` | PETG graphite | floor down, rail up | 37 g |
+| `keymat` | **TPU 95A**, natural | skin down, legs up | 3.5 g |
 | `cap_soft` x 3, `cap_cross`, `cap_ok` | PETG, first 0.6 mm natural, then magenta | face down, one colour change | 1.7 g |
-| `plunger` (power) | PETG magenta | on its side | 0.1 g |
+| `cap_power` | PETG, first 0.6 mm natural, then magenta | face down | 0.1 g |
 | `sd_plug` | **TPU 95A** | flat | 0.1 g |
 | `mount` | PETG | plate down | 49 g |
 
-About 69 g of plastic in the unit; with the cell (about 45 g), board, display and screws the unit stays
+About 65 g of plastic in the unit, in 8 printed parts (was 13); with the cell (about 45 g), board, display and screws the unit stays
 well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
 
 ## Layout
 
-- **Levels** (z above F.Cu): face 7.6, cap tops 9.8, membrane 5.2 to 6.0 (it rests on the key actuators
-  at 5.2), key plate 4.0 to 5.2, display glass 3.5 to 4.2 with 0.3 mm foam to the face land at 4.5,
-  carrier ledge 2.5, front shell / lid split at -4.6, cell top -6.85, lid floor -15.45, back -17.45.
+- **Levels** (z above F.Cu): face 7.6, cap tops 9.8 (power 8.4), key mat 4.0 to 6.0 with a 0.8 mm skin
+  resting on the key actuators at 5.2, display glass 3.5 to 4.2 bonded to the face land at 4.6,
+  front shell / lid split at -4.6, cell top -6.85, lid floor -15.45, back -17.45.
 - **Keys:** a single face level. Softkey caps follow the board's drawing (13 x 8). The cross (26 mm, arms 9)
   is one cap with a centre disk; its flange under the face is the pivot when you press an arm, so one
   arm's nub travels the full 0.75 mm and the arms beside it about half. Firmware takes the first arm
   that closes. OK has its own 10 mm cap, set 0.4 mm lower, in a hole in the cross.
-- **Power key:** SW9 is pressed by a small lever that rocks on a round pivot caught between the key plate,
-  the face and a pocket end wall. A plunger in a pod on the right wall pushes the lever's leg
-  (0.5 mm in, about 6 N). The plunger head sits 0.6 mm below the pod surface.
-- **Display:** the carrier supports the glass on its whole border (ledge 1.8 mm, lip round it) and leaves the
-  FPC fold free (x 19 to 29). It is screwed through the board at H1 / H2 (M3 x 3 inserts); past the board
-  five posts in the lid hold it up. The window shows the active area plus 0.6 mm.
+- **Power key:** a small round cap on the face right over SW9, 1.4 mm lower than the other keys and
+  marked with the power symbol, so a brushing hand or glove does not press it (firmware wants a long press).
+  The key mat seals it like the others: no plunger, lever, side pod or extra O-ring.
+- **Display:** no carrier. The glass border is bonded to the face land with a 0.4 mm VHB frame, which
+  supports it on its whole border and seals it; the FPC fold stays free. The window shows the active area
+  plus 0.6 mm. The clear cover stays: it keeps scratches and knocks off the display's soft front film.
+- **In the hand:** the back's long edges are rounded (R5), fine flutes on both sides of the lid give grip,
+  the face edge is rounded (R1.6) and the rail's top end ramps down, so nothing digs into the palm.
 - **GNSS:** the APARC2511X patch sits in a cradle on the lid floor above the display, on a 46 x 62 mm
   copper foil (self-adhesive, 0.05 to 0.1 mm) on the floor. Over it the face is plastic only, with
   the brand and Cassiopeia. The edge SMA J50 is not fitted by default, so the case has no opening for it
@@ -79,25 +79,23 @@ well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
 | Where | How |
 |---|---|
 | Front shell to lid | 1.0 mm silicone O-ring cord in a 1.4 x 0.75 groove in the front shell's wall end face (25 % squeeze), below every port |
-| Keys | TPU membrane clamped by a 0.8 x 0.25 rib under the face, along its edge and round the H3 boss |
-| Display | cover bonded into its pocket with a VHB 4905 frame |
+| Keys | TPU key mat clamped by a 0.8 x 0.25 rib under the face, along its edge and round the H3 boss; past SW9 its edge runs into a pocket in the right wall |
+| Display | glass bonded to the face land with a VHB 5915 frame; cover bonded into its pocket with VHB 4905 |
 | Screws | 3 x 1 O-ring under each M3 socket head in the lid |
-| Power plunger | 2 x 1 O-ring on the shaft in a 3.8 mm bore |
 | USB-C | GCT USB4730 panel cut-out (sheet 2) with its USBTJ-04 gasket in the inside counterbore |
 | microSD | TPU plug in the bay outside the bottom wall (0.05 mm squeeze), tethered to the bay |
-| Humidity / mic chamber | baffles on the key plate wall off the board's chamber; four slots in the left wall with an ePTFE sticker inside |
+| Humidity / mic chamber | TPU walls on the key mat wall off the board's chamber; four slots in the left wall with an ePTFE sticker inside |
 | Barometer | hood on the board's free ring with 0.3 mm foam, a 1.4 mm duct to a 4.2 mm barb counterbore in the right wall, ePTFE disc on its floor. Push a static-port tube on, or leave it open for cockpit air |
 | Pressure | ePTFE vent in the top wall |
 
 ## Hardware
 
 - 8 x M3 socket head screws from the back: 4 through the board (H3, H4 into bosses in the front shell;
-  H1, H2 into the carrier) and 4 into wall bosses (two mid-sides, two at the top). M3 x 5.7 heat-set inserts
-  (M3 x 3 in the carrier), 8 x O-ring 3 x 1.
+  H1, H2 into M3 nuts on F.Cu under the glass) and 4 into wall bosses (two mid-sides, two at the top).
+  M3 x 5.7 heat-set inserts x 6, M3 nuts x 2, 8 x O-ring 3 x 1.
 - Silicone O-ring cord 1.0 mm, about 420 mm, glued into a ring.
-- O-ring 2 x 1 (plunger).
 - ePTFE vent stickers: one 8 x 5 (chamber), one 6 mm (top), one 4 mm disc (barometer).
-- Closed-cell foam 0.3 mm under the hood and baffles; 0.3 mm foam gasket on the glass border.
+- Closed-cell foam 0.3 mm under the barometer hood. 3M VHB 5915 (0.4 mm) frame on the glass border.
 - Clear PC sheet 1.5 mm, VHB 4905 frame.
 - Copper foil tape for the ground plane.
 
@@ -110,8 +108,8 @@ has strap slots (26 mm straps) and screw holes in its wings, AMPS 30 x 38 and a 
 
 ## Checks
 
-`build.py` prints a CHECK line for each: parts under the key plate, carrier ledge, baffles, hood and duct,
-bosses and posts; the lever's leg and arm; C34 into the membrane recess; the membrane rib under solid face;
+`build.py` prints a CHECK line for each: parts under the key mat, its legs and chamber walls, the hood and duct,
+bosses and the H1 / H2 nuts; C34 into the skin recess; the key mat rib under solid face (key recesses, power cap);
 ports above the O-ring groove; the cell under the back parts; the antenna under the face; screw heads clear
 of the rail. All pass on the Rev B board.
 
@@ -119,8 +117,8 @@ of the rail. All pass on the Rev B board.
 
 - USB-C height: 3.3 mm is the estimate in the board README. Check GCT's drawing; `usb_z` in `case.scad`.
 - Cross: does a hard press on one arm close a neighbour? If so, raise the nubs' gap by 0.1 mm.
-- Power lever: force and travel at the plunger; the pod recess depth.
-- Membrane: TPU 95A at 0.8 mm; flex ring depth 0.45 mm. Try 85A if the keys feel heavy.
+- Power cap: is 0.8 mm proud of the face right for a glove? Raise `power_top` if it is hard to find.
+- Key mat: TPU 95A, 0.8 mm skin; flex ring depth 0.45 mm. Try 85A if the keys feel heavy.
 - GNSS ground plane: the foil was not centred on the patch to fit the lid; verify C/N0 against an external antenna.
 
 ## Easter eggs

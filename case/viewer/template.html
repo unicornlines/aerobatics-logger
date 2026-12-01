@@ -91,17 +91,15 @@ const BLABELS = __BLABELS__;
 const GROUPS = [
   { id: "front", name: "Front shell", pieces: ["front_body", "front_first"], meta: "PETG · first 0.6 mm natural, then graphite · 23 g", text: "Printed face down with one colour change; the marks are debossed through the first colour and the LEDs glow through a 0.6 mm skin. An O-ring groove runs round its wall end face. Nothing breathes through the top: the humidity/mic chamber vents through the left wall, the barometer through a duct and barb in the right wall, the inside through an ePTFE vent in the top wall. Two bores in the top-right corner take a lanyard." },
   { id: "cover", name: "Display cover", pieces: ["cover"], meta: "1.5 mm clear polycarbonate · laser cut", text: "Bonded into a pocket in the face with a 0.5 mm VHB frame, flush with it." },
-  { id: "caps", name: "Keycaps", pieces: ["caps_body", "caps_first"], meta: "PETG · two colours · 1.7 g together", text: "Three softkeys, one rocking cross and its own OK cap in the middle. Each has a flange under the face and a nub on the key; the cross rocks on its flange so one arm presses its key. Printed face down, legends debossed." },
-  { id: "membrane", name: "Key membrane", pieces: ["membrane"], meta: "TPU 95A · 0.8 mm · 1.4 g", text: "The IPX7 seal for the keys: one sheet under every cap, clamped at its edge by a rib under the face, with a thin flex ring round each actuator. Natural TPU lets the LEDs through." },
-  { id: "keyplate", name: "Key plate", pieces: ["keyplate"], meta: "PETG · 2.0 g", text: "Carries the membrane between the keys on posts to the board, and walls off the humidity and mic chamber at the left edge." },
-  { id: "power", name: "Power key", pieces: ["plunger", "lever"], meta: "PETG plunger with a 2 × 1 O-ring, lever", text: "The plunger sits 0.6 mm deep in a pod on the right wall, so it is hard to press by accident. It pushes a lever that rocks onto SW9." },
-  { id: "lcd", name: "Display", pieces: ["lcd", "lcd_active"], meta: "Sharp LS032B7DD02 · 3.2 in memory LCD", text: "Reflective, no backlight, readable in sun. Its glass reaches 40 mm past the board's top edge." },
-  { id: "carrier", name: "Display carrier", pieces: ["carrier"], meta: "PETG · 0.9 g", text: "Supports the glass all round its border. Screwed through the board at H1 / H2; past the board, posts in the lid hold it up." },
+  { id: "caps", name: "Keycaps", pieces: ["caps_body", "caps_first"], meta: "PETG · two colours · 1.7 g together", text: "Three softkeys, one rocking cross with its own OK cap in the middle, and a small, low power cap (long press). Each has a flange under the face and a nub on the key; the cross rocks on its flange so one arm presses its key. Printed face down, legends debossed." },
+  { id: "keymat", name: "Key mat", pieces: ["keymat"], meta: "TPU 95A · 3.5 g", text: "One TPU part does three jobs: the IPX7 seal under every cap (0.8 mm skin, clamped by a rib under the face), the support between the keys on legs to the board, and the walls of the humidity and mic chamber. Natural TPU lets the LEDs through." },
+  { id: "lcd", name: "Display", pieces: ["lcd", "lcd_active"], meta: "Sharp LS032B7DD02 · 3.2 in memory LCD", text: "Reflective, no backlight, readable in sun. Its glass border is bonded to the face with a VHB frame that also seals it." },
+  { id: "nuts", name: "H1 / H2 nuts", pieces: ["nuts"], meta: "2 × M3 nut", text: "Under the display the board is clamped by plain nuts: the glass itself is bonded to the face, so there is no carrier." },
   { id: "board", name: "Logic board", pieces: ["pcb", "parts", "metal", "led"], meta: "48 × 84 mm · 4 layers · rev B", text: "STM32H723, ICM-45686, NEO-F10N, ESP32-C6, BMP390, SHT40, microphone. Parts are drawn as boxes from their KiCad footprints." },
   { id: "switches", name: "Key switches", pieces: ["switch", "stem"], meta: "C&K KSC441G · 9 keys", text: "Sealed tactile keys, 0.75 mm travel, 4 N." },
   { id: "antenna", name: "GNSS antenna", pieces: ["antenna", "antenna_top", "foil"], meta: "Abracon APARC2511X · L1/L5 · copper foil ground plane", text: "In a cradle on the lid floor above the display, on a 46 × 62 mm copper foil ground plane." },
   { id: "cell", name: "Battery cell", pieces: ["cell"], meta: "LiPo 804560 · about 2500 mAh", text: "Behind the board, between ribs in the lid, on foam." },
-  { id: "lid", name: "Lid", pieces: ["lid"], meta: "PETG · 40 g", text: "Eight M3 socket screws from the back, each sealed by a 3 × 1 O-ring under its head. Carries the cell bay, the antenna cradle and the dovetail rail. Look inside." },
+  { id: "lid", name: "Lid", pieces: ["lid"], meta: "PETG · 37 g", text: "Rounded back edges and side flutes for the hand. Eight M3 socket screws from the back, each sealed by a 3 × 1 O-ring under its head. Carries the cell bay, the antenna cradle and the dovetail rail. Look inside." },
   { id: "tpu", name: "Port seals", pieces: ["tpu"], meta: "TPU 95A", text: "A tethered plug for the microSD bay." },
   { id: "mount", name: "Mount plate", pieces: ["mount"], meta: "PETG · 49 g", text: "The unit slides up onto its dovetail and the tongue clicks into a notch; press the ribbed tab to release. Strap slots, four screw holes, AMPS 30 × 38 and a 1/4-20 nut. Look in the channel." },
 ];
@@ -223,7 +221,7 @@ const labBox = document.getElementById("labels"), showLab = document.getElementB
 labBox.insertAdjacentHTML("beforeend", GROUPS.map(g => `<span class="lab" data-g="${g.id}">${g.name}</span>`).join(""));
 labBox.querySelectorAll(".lab").forEach(el => el.onclick = () => select(GROUPS.find(g => g.id === el.dataset.g)));
 showLab.onchange = () => { labBox.hidden = !showLab.checked; if (showLab.checked && showB.checked) { showB.checked = false; placeBoard(); } draw(); };
-const SIDE = { mount: 0, lid: 0, cell: 0, antenna: 0, board: 0, switches: 1, carrier: 0, lcd: 1, keyplate: 1, membrane: 1, power: 1, caps: 1, cover: 1, front: 0, tpu: 0 };
+const SIDE = { mount: 0, lid: 0, cell: 0, antenna: 0, board: 0, switches: 1, nuts: 0, lcd: 1, keymat: 1, caps: 1, cover: 1, front: 0, tpu: 0 };
 function placeLabels() {
   if (labBox.hidden) return;
   const r = renderer.domElement.getBoundingClientRect(), v = new THREE.Vector3(), items = [];

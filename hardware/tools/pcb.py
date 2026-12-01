@@ -195,10 +195,10 @@ at("Q6", CHX + 1.4, CHY + 6.4, 0, "B"); at("R116", CHX + 4.0, CHY + 6.4, 90, "B"
 at("R100", CHX - 2.6, CHY - 2.8, 0, "B"); at("R118", CHX + 0.4, CHY - 2.8, 0, "B")
 
 # Power latch, power-fail comparator, VBAT divider, 3V3 power-good pull-up: back, right, under the buck
-at("D23", 41.0, 10.2, 0, "B"); at("D24", 45.2, 10.2, 0, "B")
+at("D23", 41.8, 10.2, 0, "B"); at("D24", 45.7, 10.2, 0, "B")       # x 39.3-39.8 left free for the MCU pins' vias
 row(["R119", "R120", "C110", "R121", "R122"], 40.0, 13.4, 1.5, 0, 90, "B")
-at("U4", 43.4, 18.2, 90, "B"); row(["C12", "C13"], 46.6, 17.2, 0, 2.0, 90, "B")
-row(["R10", "R11", "R12"], 40.2, 16.8, 0, 1.4, 0, "B")
+at("U4", 43.9, 18.2, 90, "B"); row(["C12", "C13"], 46.6, 17.2, 0, 2.0, 90, "B")
+row(["R10", "R11", "R12"], 40.9, 16.8, 0, 1.4, 0, "B")
 row(["R106", "R107", "C107", "R9"], 40.2, 22.6, 1.5, 0, 90, "B")
 
 # USB-C protection, CC pull-downs and CC sense: back, behind the receptacle (clear of its shell slots)

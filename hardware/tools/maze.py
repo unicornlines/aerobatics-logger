@@ -105,10 +105,13 @@ def obstacles(net, extra):
                 cv2.circle(maps[L], (round((q.x - X0) / MM(RES)), round((q.y - Y0) / MM(RES))), int(math.ceil(r)), 1, -1)
     zones = ZONES
     for z in zones:
-        if not z.GetIsRuleArea() or not z.GetDoNotAllowTracks():
+        if not z.GetIsRuleArea():
+            continue
+        # tracks keep out of track keep-outs; a via (extra = its radius) also of via keep-outs, on every layer
+        if not (z.GetDoNotAllowTracks() or (extra >= V_D / 2 and z.GetDoNotAllowVias())):
             continue
         for L in LAYERS:
-            if z.IsOnLayer(L):
+            if z.IsOnLayer(L) or not z.GetDoNotAllowTracks():
                 buf = pcbnew.SHAPE_POLY_SET(z.Outline()); buf.Inflate(MM(extra), 8)
                 raster(maps[L], buf)
     edge = np.ones((NY, NX), np.uint8)
@@ -241,16 +244,24 @@ def route(net, a_spec, b_spec):
     segs = []
     for out in smooth:
         segs += [[a_, b_] for a_, b_ in zip(out, out[1:])] if len(out) > 1 else [out]
-    # snap the ends onto the pad centres
+    # join the ends to the pad centres with a stub of their own: the path's end cell lies on the pad, so a stub from
+    # there to the centre stays on the pad (moving the last segment's end instead could swing it past a neighbour)
     n = 0
+    def add(s_, e_, L):
+        nonlocal n
+        if s_ == e_:
+            return
+        t = pcbnew.PCB_TRACK(board); t.SetStart(s_); t.SetEnd(e_); t.SetWidth(MM(W_TR))
+        t.SetLayer(L); t.SetNet(nets); t.SetLocked(LOCK); board.Add(t); TRACKS.append(t); n += 1
     for k, r in enumerate(segs):
         if len(r) < 2:
             continue
-        s_, e_ = pt(r[0]), pt(r[-1])
-        if k == 0 and isinstance(a, pcbnew.PAD): s_ = sp
-        if k == len(segs) - 1 and isinstance(b, pcbnew.PAD): e_ = tp
-        t = pcbnew.PCB_TRACK(board); t.SetStart(s_); t.SetEnd(e_); t.SetWidth(MM(W_TR))
-        t.SetLayer(LAYERS[r[0][0]]); t.SetNet(nets); t.SetLocked(LOCK); board.Add(t); TRACKS.append(t); n += 1
+        L = LAYERS[r[0][0]]
+        add(pt(r[0]), pt(r[-1]), L)
+        if k == 0 and isinstance(a, pcbnew.PAD):
+            add(sp, pt(r[0]), L)
+        if k == len(segs) - 1 and isinstance(b, pcbnew.PAD):
+            add(pt(r[-1]), tp, L)
     own_vias = [t.GetPosition() for t in TRACKS if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
     for c in vias:
         if any((pt(c) - q).EuclideanNorm() < MM(0.3) for q in own_vias):

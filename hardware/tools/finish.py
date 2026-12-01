@@ -136,7 +136,7 @@ def greedy(passes=2):
     print("greedy end:", summary(txt), flush=True)
 
 
-BAD = ("clearance", "hole_clearance", "items_not_allowed", "shorting_items", "solder_mask_bridge")
+BAD = ("clearance", "hole_clearance", "items_not_allowed", "shorting_items", "solder_mask_bridge", "hole_near_hole")
 
 
 def clean(rounds=3):
@@ -154,9 +154,19 @@ def clean(rounds=3):
     os.environ["FINISH_RIPUP"] = "0"
     sys.argv[1:] = [str(rounds)]
     main()
+    import shutil
     for it in range(12):
+        before = summary(drc()).get("unconnected_items", 0)
+        shutil.copy(PCB, PCB + ".sweep")
         n = once("dangling")
-        print(f"sweep {it + 1}: took up {n} dangling tracks / vias", flush=True)
+        after = summary(drc()).get("unconnected_items", 0)
+        if after > before:            # a "dangling" piece carried a connection through a pour: put it back
+            shutil.copy(PCB + ".sweep", PCB)
+            print(f"sweep {it + 1}: undone ({before} -> {after} open)", flush=True)
+            n = 0
+        else:
+            print(f"sweep {it + 1}: took up {n} dangling tracks / vias", flush=True)
+        os.remove(PCB + ".sweep")
         if not n:
             break
 

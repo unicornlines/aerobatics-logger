@@ -213,7 +213,7 @@ row(["R53", "R59", "R55", "R56", "R57", "R58"], 13.6, 26.4, 1.4, 0, 90, "B")
 
 # MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land in the part-free
 # FPC strip on the front), mic clock resistor at PB0, SAFEBOOT pad
-at("J20", CX, 31.2, 0, "B")
+at("J20", 35.0, -3.3, 0, "B")      # Tag-Connect above the MCU beside its SWD pins, out of the crowded band under it
 at("R42", 26.6, 23.6, 0, "B")
 at("TP50", 1.8, 9.2, 0, "B")
 

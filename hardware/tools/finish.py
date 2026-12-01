@@ -73,7 +73,7 @@ def main():
         if not j:
             break
         print(f"round {r + 1}{' (rip-up)' if ripup else ''}: {len(j) // 3} connections to maze.py", flush=True)
-        env = dict(os.environ, MAZE_RIPUP="1" if ripup else "0")
+        env = dict(os.environ, MAZE_RIPUP=os.environ.get("FINISH_RIPUP_MODE", "seg") if ripup else "0")
         subprocess.run([sys.executable, os.path.join(HERE, "maze.py"), PCB] + j, check=True, env=env)
         txt = drc()
         n = summary(txt).get("unconnected_items", 0)

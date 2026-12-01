@@ -21,7 +21,8 @@ V_D = 0.5
 GRID_MARGIN = 0.03               # the 0.05 mm grid rounds positions: keep this much extra so DRC never sees CLR - 0.025
 # Rip-up (MAZE_RIPUP=1): the autorouter's unlocked copper of ordinary signal nets is soft. A path may cross it at a
 # cost; the nets it crosses lose all their unlocked copper and are routed again in finish.py's next round.
-RIPUP = os.environ.get("MAZE_RIPUP") == "1"
+RIPUP = os.environ.get("MAZE_RIPUP", "0") in ("1", "seg")
+RIP_SEGMENTS = os.environ.get("MAZE_RIPUP") == "seg"     # take up only the crossed segments / vias, not whole nets
 PENALTY = float(os.environ.get("MAZE_PENALTY", "12"))     # per grid cell of soft copper crossed
 HARD_NETS = {"", "GND", "+3V3", "VBUS", "VSYS", "BUCK_SW", "VBAT", "BAT_CONN", "BAT_CELL", "BAT_NEG", "PROT_MID"}
 RF = {"GNSS_RF_IN", "ANT_COM", "ANT_INT_SW", "ANT_INT", "ANT_EXT_SW", "GNSS_EXT_RF"}
@@ -250,16 +251,17 @@ def route(net, a_spec, b_spec):
     if RIPUP:
         new = [t for t in TRACKS if id(t) not in before]
         others = [t for t in TRACKS if t.GetNetname() != net and soft(t, t.GetNetname())]
-        hit = set()
+        hit, hit_items = set(), []
         for t in new:
             for L in LAYERS:
                 if not t.IsOnLayer(L):
                     continue
                 sh = t.GetEffectiveShape(L)
                 for o in others:
-                    if o.GetNetname() not in hit and o.IsOnLayer(L) and o.GetEffectiveShape(L).Collide(sh, MM(CLR)):
-                        hit.add(o.GetNetname())
-        for t in [t for t in TRACKS if t.GetNetname() in hit and soft(t, t.GetNetname())]:
+                    if o.IsOnLayer(L) and o not in hit_items and o.GetEffectiveShape(L).Collide(sh, MM(CLR)):
+                        hit.add(o.GetNetname()); hit_items.append(o)
+        gone = hit_items if RIP_SEGMENTS else [t for t in TRACKS if t.GetNetname() in hit and soft(t, t.GetNetname())]
+        for t in gone:
             TRACKS.remove(t); GRAVE.append(t)     # taken off the board only at the end: an early Remove upsets SWIG
         if hit:
             print(net, "ripped up:", " ".join(sorted(hit)))

@@ -21,52 +21,56 @@ STL = CASE / "stl"
 RENDER = CASE / "tools" / "render"
 SCENE = RENDER / "scene"
 
-PRINT_PARTS = ["front", "keybridge", "tray", "plate", "lcd_frame", "cap_up", "cap_ok", "cap_dn", "sma_cap"]
+PRINT_PARTS = ["front", "lid", "carrier", "keyplate", "lever", "membrane", "cap_soft", "cap_cross", "cap_ok",
+               "plunger", "sma_cap", "sd_plug", "mount"]
+TPU_PARTS = ["membrane", "sma_cap", "sd_plug"]
 
 # Assembly pieces and how they look. Names must match piece() in case.scad.
 PIECES = [
-    {"name": "plate", "colour": "#3b3f46", "roughness": 0.7},
-    {"name": "tray", "colour": "#26282d", "roughness": 0.6},
+    {"name": "mount", "colour": "#3b3f46", "roughness": 0.7},
+    {"name": "lid", "colour": "#26282d", "roughness": 0.6},
+    {"name": "foil", "colour": "#c87533", "roughness": 0.3, "metal": 0.8, "edges": False},
+    {"name": "antenna", "colour": "#d9d4c4", "roughness": 0.5},
+    {"name": "antenna_top", "colour": "#c9cdd2", "roughness": 0.25, "metal": 0.9, "edges": False},
     {"name": "cell", "colour": "#4f7fb5", "roughness": 0.35, "edges": False},
     {"name": "pcb", "colour": "#1f4a32", "roughness": 0.45},
     {"name": "parts", "colour": "#1e1f22", "roughness": 0.5, "edges": False},
     {"name": "metal", "colour": "#c9cdd2", "roughness": 0.25, "metal": 0.9, "edges": False},
-    {"name": "white", "colour": "#efefea", "roughness": 0.5, "edges": False},
     {"name": "led", "colour": "#ffb300", "roughness": 0.3, "edges": False},
     {"name": "switch", "colour": "#2b2d31", "roughness": 0.5},
     {"name": "stem", "colour": "#8b5a2b", "roughness": 0.5},
-    {"name": "lcd_frame", "colour": "#4a4d55", "roughness": 0.6},
+    {"name": "carrier", "colour": "#4a4d55", "roughness": 0.6},
     {"name": "lcd", "colour": "#cdd0d4", "roughness": 0.3, "edges": False},
     {"name": "lcd_active", "colour": "#aab6a2", "roughness": 0.2, "clearcoat": 1, "edges": False},
-    {"name": "keybridge", "colour": "#c2185b", "roughness": 0.45},
+    {"name": "keyplate", "colour": "#4a4d55", "roughness": 0.6},
+    {"name": "lever", "colour": "#c2185b", "roughness": 0.45},
+    {"name": "membrane", "colour": "#dfe6e8", "roughness": 0.4, "alpha": 0.75},
     {"name": "caps_body", "colour": "#c2185b", "roughness": 0.45},
     {"name": "caps_first", "colour": "#ece9e2", "roughness": 0.55},
+    {"name": "plunger", "colour": "#c2185b", "roughness": 0.45},
+    {"name": "tpu", "colour": "#2b2b2b", "roughness": 0.8},
     {"name": "front_body", "colour": "#26282d", "roughness": 0.6},
     {"name": "front_first", "colour": "#ece9e2", "roughness": 0.6},
     {"name": "cover", "colour": "#e8f4ff", "roughness": 0.05, "alpha": 0.28, "clearcoat": 1, "edges": False},
 ]
 VIEWS = {
-    "hero":     {"set": "assembled", "dir": [-0.55, -1.0, 0.75], "dist": 3.0, "fov": 20},
-    "hero-boot": {"set": "assembled", "dir": [-0.3, -0.5, 1.0], "dist": 2.4, "fov": 20, "screen": "screen-boot.png"},
-    "front":    {"set": "assembled", "dir": [0.0, -0.18, 1.0], "dist": 3.1, "fov": 20},
-    "exploded": {"set": "exploded", "dir": [-0.75, -1.0, 0.55], "dist": 2.9, "fov": 22, "gap": 4},
-    "back":     {"set": "assembled", "dir": [0.35, 0.8, -1.0], "dist": 3.0, "fov": 20, "gap": 60, "under": True},
-    "right":    {"set": "assembled", "dir": [1.0, -0.35, 0.3], "dist": 3.4, "fov": 20},
-    # sections: keep x < cut, look from +x (through the middle key, and through USB-C / microSD)
-    "section-key": {"set": "assembled", "dir": [1.0, -0.12, 0.12], "dist": 2.6, "fov": 20, "clip": [-1, 0, 0, 62.2]},
-    "section-sd":  {"set": "assembled", "dir": [0.12, -1.0, 0.15], "dist": 2.4, "fov": 20, "clip": [0, 1, 0, -30.5], "shift": [30, 0, 0]},
-    "left":     {"set": "assembled", "dir": [-1.0, -0.45, 0.35], "dist": 3.2, "fov": 20},
-    # through the microphone port (keep y > cut, look from -y) and through the humidity chamber
-    "section-mic": {"set": "assembled", "dir": [-0.25, -1.0, 0.3], "dist": 1.3, "fov": 20, "clip": [0, 1, 0, -21.68], "shift": [-40, 0, 0]},
-    # cut just under the face, from above: mic and barometer ducts, humidity chamber (left end of the unit)
-    "section-ducts": {"set": "assembled", "dir": [0.15, -0.35, 1.0], "dist": 1.1, "fov": 20, "clip": [0, 0, -1, 4.6], "shift": [-42, -12, 0]},
-    # just under the board, from above, right end: battery lead gully and clip in the tray
-    "section-battery": {"set": "assembled", "dir": [-0.2, -0.45, 1.0], "dist": 1.0, "fov": 20, "clip": [0, 0, -1, -1.7], "shift": [45, -10, 0]},
-    # the edge-mount SMA on the left end, and sections through it and through the GNSS patch
-    "sma":          {"set": "assembled", "dir": [-1.0, -0.7, 0.25], "dist": 1.3, "fov": 20, "shift": [-68, 14, 0]},
-    "section-sma":  {"set": "assembled", "dir": [-0.1, -1.0, 0.12], "dist": 1.0, "fov": 20, "clip": [0, 1, 0, -49.0], "shift": [-68, 0, 0]},
-    "section-patch": {"set": "assembled", "dir": [-0.1, -1.0, 0.12], "dist": 1.2, "fov": 20, "clip": [0, 1, 0, -34.5], "shift": [-40, 0, 0]},
-    "released": {"set": "released", "dir": [-0.45, -1.0, 0.5], "dist": 2.9, "fov": 20},
+    "hero":      {"set": "assembled", "dir": [-0.6, -0.95, 1.0], "dist": 2.3, "fov": 20},
+    "hero-boot": {"set": "assembled", "dir": [-0.25, -0.35, 1.0], "dist": 2.0, "fov": 20, "screen": "screen-boot.png"},
+    "front":     {"set": "assembled", "dir": [0.0, -0.06, 1.0], "dist": 2.1, "fov": 20},
+    "exploded":  {"set": "exploded", "dir": [-1.0, -0.75, 0.6], "dist": 2.3, "fov": 22, "gap": 4},
+    "back":      {"set": "assembled", "dir": [0.45, 0.35, -1.0], "dist": 2.3, "fov": 20, "gap": 60, "under": True},
+    "right":     {"set": "assembled", "dir": [1.0, -0.45, 0.35], "dist": 2.3, "fov": 20},
+    "left":      {"set": "assembled", "dir": [-1.0, -0.45, 0.35], "dist": 2.3, "fov": 20},
+    # the bottom end: SMA with its cap, microSD door, USB-C
+    "ports":     {"set": "assembled", "dir": [0.35, -1.0, 0.45], "dist": 1.0, "fov": 20, "shift": [0, -68, 0]},
+    # sections (clip keeps normal . p + d >= 0)
+    "section-long":  {"set": "assembled", "dir": [1.0, -0.25, 0.2], "dist": 2.1, "fov": 20, "clip": [-1, 0, 0, 24.0]},
+    "section-keys":  {"set": "assembled", "dir": [1.0, -0.15, 0.2], "dist": 0.9, "fov": 20, "clip": [-1, 0, 0, 24.0], "shift": [0, -52, 0]},
+    "section-power": {"set": "assembled", "dir": [0.12, -1.0, 0.15], "dist": 0.75, "fov": 20, "clip": [0, 1, 0, -25.2], "shift": [22, 0, 0]},
+    "section-baro":  {"set": "assembled", "dir": [0.12, -1.0, 0.15], "dist": 0.75, "fov": 20, "clip": [0, 1, 0, -17.4], "shift": [22, 0, 0]},
+    "section-sd":    {"set": "assembled", "dir": [1.0, -0.2, 0.15], "dist": 0.8, "fov": 20, "clip": [-1, 0, 0, 25.2], "shift": [0, -72, 0]},
+    "section-chamber": {"set": "assembled", "dir": [0.25, -0.35, 1.0], "dist": 0.7, "fov": 20, "clip": [0, 0, -1, 3.0], "shift": [-14, -45, 0]},
+    "released":  {"set": "released", "dir": [-0.7, -1.0, 0.5], "dist": 2.4, "fov": 20},
 }
 
 

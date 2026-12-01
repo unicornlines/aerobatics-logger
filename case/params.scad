@@ -1,90 +1,77 @@
-// Case parameters. Board geometry is NOT here: it comes from board.scad (generated from KiCad).
-// All lengths in mm. Frame: board lower-left at origin, y up (radio edge), z = 0 on the front copper.
+// Case parameters for Rev B (portrait handheld, IPX7). Board geometry is NOT here: it comes from board.scad.
+// mm. Frame: board lower-left corner at the origin, x right, y up (towards the display), z = 0 on F.Cu.
 
 /* [Print] */
 fit        = 0.25;   // clearance between printed parts that slide or nest
-board_gap  = 0.35;   // board edge to inner wall
-wall       = 2.0;    // side walls
-corner_r   = 4.0;    // outer corner radius in plan
-face_t     = 1.6;    // front face thickness
-floor_t    = 1.4;    // tray floor
-first_colour_t = 0.6; // first colour of the front face (printed face-down): inlays are this deep
+board_gap  = 0.35;   // board edge to inner side wall
+wall       = 3.0;    // walls: room for the O-ring groove in their end face
+corner_r   = 6.0;    // outer corner radius in plan
+face_t     = 1.6;    // face thickness
+floor_t    = 2.0;    // lid floor
+first_colour_t = 0.6; // the face is printed face down; the first 0.6 mm is colour 1, inlays show it
 
-/* [Display: Sharp LS027B7DH01] */
-lcd_module    = [62.8, 42.82, 1.3];  // outline and glass stack (board README)
-lcd_back_z    = 3.5;                 // glass back above F.Cu, on the spacer frame (board README)
-lcd_active    = [58.8, 35.28];       // 400 x 240 dots at 0.147 mm
-lcd_active_off = [0, -1.77];         // only used without the Dwgs.User drawing: 2.0 mm from the FPC-far edge
-lcd_gasket    = 0.3;                 // foam between the glass and the face
-window_margin = 0.8;                 // visible border around the active area
-cover_t       = 1.0;                 // clear PC or PMMA cover, laser cut, sits flush in the face
-cover_border  = 2.0;                 // cover overlap past the window on each side
+/* [Seal] */
+oring_cord = 1.0;            // silicone O-ring cord between front shell and lid
+groove     = [1.4, 0.75];    // groove in the front shell's wall end face: width, depth (25 % squeeze)
+z_split    = -4.6;           // front shell meets lid here, below every port in the bottom wall
 
-/* [Keys: Kailh Choc PG1350] */
-choc_cut      = 13.8;   // plate cut-out (Kailh)
-choc_plate_t  = 1.2;    // plate thickness the clips expect
-choc_plate_top = 2.2;   // plate top above the PCB
-choc_cap_z    = 8.5;    // underside of the cap above the PCB, key at rest
-choc_travel   = 3.0;
-choc_stem_pitch = 5.7;  // the two stem slots, centre to centre
-choc_peg      = [1.2, 3.0, 3.2];   // peg cross-section and length (slot is 1.2 x 3.0, see Kailh drawing)
-cap_t         = 2.4;    // cap thickness (solid, printed face-down)
-cap_clear     = 0.6;    // cap to well wall
-cap_size      = [18, 15.2]; // cap envelope (w, h); 22 mm key pitch leaves 2.8 mm fences
-fence_drop    = 2.0;    // fence tops sit this far below the resting cap tops
-fence_w       = 1.8;
+/* [Display: Sharp LS032B7DD02] */
+lcd_glass     = [47.02, 76.0, 0.705];
+lcd_back_z    = 3.5;         // glass back above F.Cu (board README)
+lcd_gasket    = 0.3;         // foam between the glass and the face
+window_margin = 0.6;         // visible border round the active area
+cover_t       = 1.5;         // clear PC cover, laser cut, bonded into a pocket in the face
+cover_tape    = 0.5;         // 3M VHB 4905 frame under it
+cover_border  = 2.0;
+carrier_t     = 1.0;         // ledge under the glass border
 
-/* [Power] */
-// The internal Li-ion pouch cell: [thickness, width, length]. Any 1S pouch that fits.
-// Examples: 402030 = [4, 20, 30] (~200 mAh), 603450 = [6, 34, 50] (~1200 mAh), 805060 = [8, 50, 60] (~2000 mAh).
-// [0, 0, 0] = no battery (USB power only); the tray gets shallower.
-cell          = [6, 34, 50];
-cell_foam     = 0.6;    // VHB foam tape under the cell (e.g. 3M 4930)
-cell_gap      = 0.5;    // cell top to the board's back, where no part is under the board
-cell_at       = [70, 34.6]; // cell centre in board coordinates: between the key sockets and the upper rail
+/* [Keys: C&K KSC441G, TPU membrane] */
+key_h         = 5.2;         // actuator top above F.Cu
+key_travel    = 0.75;
+membrane_t    = 0.8;         // TPU 95A sheet, clamped at its edge
+plate_t       = 1.2;         // key plate under the membrane
+cap_flange    = [1.0, 0.6];  // flange round each cap under the face: width, thickness
+cap_above     = 2.2;         // cap top above the key deck
+cap_clear     = 0.3;         // cap to its opening
+ok_d          = 10.0;        // centre OK cap
+seal_rib      = [0.8, 0.25]; // rib under the face that presses the membrane edge onto the plate
 
-/* [Barometer] */
-baro_mode     = "cockpit";  // documentation only: the same sealed hood serves both; "static" = fit the 4 mm barb (needs approval)
+/* [Power key: side plunger] */
+plunger_z     = 2.5;
+plunger_d     = 3.5;         // shaft, 2 x 1 O-ring in a groove
+plunger_head  = [7.5, 4.2];  // pill in a recessed pocket (y, z)
+plunger_recess = 0.6;        // head below the wall surface: no accidental presses
 
-/* [Antenna] */
-// Built-in 18 mm GNSS patch (AE1) plus an edge-mount SMA jack (J50, Samtec SMA-J-P-H-ST-EM1) for an external antenna.
-// Numbers from the KiCad STEP model: square flange 6.35 x 6.35 from the board edge out 1.6 mm, axis 0.5 above F.Cu,
-// 1/4"-36 thread (6.64 over the crests in the model) to 9.5 mm past the edge.
-sma_flange    = [6.35, 1.6];  // square side, length past the board edge
-sma_z         = 0.5;
-sma_thread_d  = 6.64;
-sma_reach     = 9.5;
-sma_boss      = 1.0;    // the wall is this much thicker round the jack: 1.6 mm of PETG behind the flange
-patch_air     = 1.0;    // free air over the patch
-patch_keepout = 10;     // no metal (inserts, screws) this close to the patch
+/* [Cell] */
+cell          = [8, 45, 60]; // 1S pouch 804560, about 2500 mAh, with 10k NTC
+cell_foam     = 0.6;
+cell_at       = [24, 45.5];  // centre, board frame: clear of the battery and front-light sockets in y
+cell_clear    = 0.4;         // under the tallest back part (JST PH 4.85)
+
+/* [GNSS antenna: Abracon APARC2511X-SG3L5] */
+ant           = [25, 25, 11.6];
+ant_gnd       = [46, 62];    // copper foil ground plane on the lid floor under it (tuned on 70 x 70; verify)
+
 /* [Fasteners] */
-// Brass heat-set inserts and A4 or titanium screws: the magnetometer is on board.
-insert_d      = 4.0;    // M3 x 5.7 heat-set insert, hole for it
-insert_l      = 4.0;    // M3 x 4 short insert: the dovetail channel runs under the corner columns
+insert_d      = 4.0;         // M3 x 5.7 heat-set insert
+insert_l      = 5.0;
 screw_d       = 3.4;
-screw_head_d  = 6.8;    // ISO 10642 countersunk
-boss_d        = 6.6;    // stays inside the 7 mm keep-out around each board hole
-nylon_holes   = ["H1"]; // next to the radio antenna: PA66 screw, no insert, no metal
+head_cb       = [6.2, 3.2];  // M3 socket head counterbore in the lid; a 3 x 1 O-ring seals each screw
+boss_d        = 6.6;
 
 /* [Mount] */
-rail_w        = 6.0;    // dovetail at the mouth
+rail_w        = 10.0;        // one central rail, narrow at the lid
 rail_h        = 2.8;
-rail_angle    = 30;     // flank angle from vertical
-rail_inset    = 5.5;    // rail centre from the long outer edge
-plate_t       = 3.0;
-strap_w       = 26;     // for 25 mm webbing or hook-and-loop
+rail_angle    = 30;
+rail_x        = 24;          // between the H3 and H4 screw heads
+rail_y        = [16, 140];
+mount_t       = 4.6;         // the mount plate carries the female channels
+strap_w       = 26;
 strap_slot    = 3.6;
-wing          = 13;     // plate overhang at each end for the strap slots
-latch_wing    = 19;     // the right wing also carries the latch's release tab
-stop_t        = 6;      // the stop block at the left end
-latch_hook    = 1.2;    // how far the snap hook reaches into the notch in the tray
-latch_arm     = [30, 10, 1.8];  // length, width, thickness of the spring arm in the plate
-plate_screw   = 4.3;    // M4 / #8 countersunk
-amps          = [30, 38];  // AMPS hole pattern (RAM and most cockpit mounts)
-quarter_inch_nut = 11.2;   // 1/4"-20 hex nut across corners (+ fit)
+wing          = 14;
+amps          = [30, 38];
+quarter_inch_nut = 11.2;
 
 /* [Text] */
 font_bold     = "Inter:style=Bold";
 font_reg      = "Inter:style=Medium";
-
-$fn = 48;

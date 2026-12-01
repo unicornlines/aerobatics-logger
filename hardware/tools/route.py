@@ -36,7 +36,7 @@ def edge_keepouts(board, strip=0.4):
     from the boundary, KiCad wants 0.5 mm (copper to edge). The strip plus the 0.127 mm clearance gives 0.53 mm."""
     import pcb as layout
     um = lambda v: int(round(v * 1000))
-    x0, y0, x1, y1 = layout.OX, layout.OY, layout.OX + layout.W, layout.OY + layout.H
+    x0, y0, x1, y1 = layout.OX, layout.OY + layout.TOP, layout.OX + layout.W, layout.OY + layout.H
     rects = [(x0, y0, x1, y0 + strip), (x0, y1 - strip, x1, y1), (x0, y0, x0 + strip, y1), (x1 - strip, y0, x1, y1)]
     c = 1.2                                       # the 2 mm corner arcs: a square that covers what the arc leaves
     rects += [(x0, y0, x0 + c, y0 + c), (x1 - c, y0, x1, y0 + c), (x0, y1 - c, x0 + c, y1), (x1 - c, y1 - c, x1, y1)]
@@ -228,7 +228,7 @@ class Copper:
     def via_fits(self, c, margin=MM(1.0), net="GND"):
         import pcb as layout
         x, y = pcbnew.ToMM(c.x) - layout.OX, pcbnew.ToMM(c.y) - layout.OY
-        if not (1.2 < x < layout.W - 1.2 and 1.2 < y < layout.H - 1.2):
+        if not (1.2 < x < layout.W - 1.2 and layout.TOP + 1.2 < y < layout.H - 1.2):
             return False
         if not self.inside.Contains(c):
             return False
@@ -361,7 +361,7 @@ def stitch(cu):
     """GND vias on a regular grid wherever one fits: ties the outer pours to the In1 plane."""
     import pcb as layout
     added = 0
-    y = STITCH_PITCH / 2
+    y = layout.TOP + STITCH_PITCH / 2
     while y < layout.H:
         x = STITCH_PITCH / 2
         while x < layout.W:

@@ -53,11 +53,11 @@ def main():
         boxes = STANDINS[ref] if isinstance(STANDINS[ref], list) else [STANDINS[ref] + (0.0, 0.0, 0.0)]
         p = f.GetPosition()
         for w, l, h, col, label, dx, dy, dz in boxes:
-            parts.append(dict(ref=ref, x=pcbnew.ToMM(p.x) - layout.OX, y=pcbnew.ToMM(p.y) - layout.OY,
+            parts.append(dict(ref=ref, x=pcbnew.ToMM(p.x) - layout.OX, y=pcbnew.ToMM(p.y) - layout.OY - layout.TOP,
                               rot=f.GetOrientationDegrees(), w=w, l=l, h=h, color=col, label=label,
                               dx=dx, dy=dy, dz=dz, bottom=f.GetLayer() == pcbnew.B_Cu))
-    scene = dict(width=layout.W, height=layout.H, thickness=1.6, corner=2.0,
-                 holes=[dict(x=x, y=y, d=3.2) for x, y in layout.HOLES], standins=parts)
+    scene = dict(width=layout.W, height=layout.H - layout.TOP, thickness=1.6, corner=2.0,   # from the top-left corner
+                 holes=[dict(x=x, y=y - layout.TOP, d=3.2) for x, y in layout.HOLES], standins=parts)
     with open(out, "w") as fh:
         json.dump(scene, fh, indent=1)
     print("wrote", out, len(parts), "stand-ins")

@@ -19,8 +19,13 @@ import design
 HERE = os.path.dirname(os.path.abspath(__file__))
 KICAD = os.path.join(HERE, "..", "kicad")
 SYSFP = "/usr/share/kicad/footprints"
-OX, OY = 100.0, 100.0          # board top-left on the page
-W, H = 48.0, 78.0
+W, H = 48.0, 78.0              # width; H = y of the bottom edge
+# The board reaches EXT mm further under the display than the first floor plan: its top edge sits at y = TOP, above
+# y = 0, so the MCU, the GNSS module and the power blocks have room to spread (the board did not route at 78 mm).
+# Coordinates below keep the first floor plan's origin; the case drawing counts from the top edge (y + EXT).
+EXT = 6.0
+TOP = -EXT
+OX, OY = 100.0, 100.0 + EXT    # board top-left corner on the page at (100, 100)
 MM = pcbnew.FromMM
 SIG = 0.127                    # signal track width and clearance (default net class)
 
@@ -213,6 +218,29 @@ at("U14", 38.6, YC - 2.4, 90, "B"); row(["F1", "R70", "R71"], 38.4, YC + 1.0, 0,
 at("J64", 5.4, 38.6, 90, "B")
 at("Q70", 15.8, 34.0, 0, "B"); at("R73", 15.8, 37.2, 0, "B"); at("R74", 15.8, 39.6, 0, "B"); at("R75", 15.8, 42.0, 0, "B")
 
+# Blocks moved up into the extension (y offsets against the first floor plan above): the MCU with its ring, crystals,
+# VDDA filter, flash and SWD odds; the GNSS module with its RF chain, antenna switch and bias supplies (the hand RF copper
+# moves with them, see shift_rf); the IMU; the buck; and on the back the latch / power-fail block and the battery block
+# (J2 stays at the top edge). The FPC socket J61 and its parts stay where the display's FPC reaches.
+MOVE_UP = [
+    (3.5, "U5 C24 C25 R20 C22 C26 C27 C23 C32 Y2 C33 C30 Y1 C31 C20 C10 FB1 C11 C28 C29 C21 U12 C90 C91 R90 R91 R92 R42"),
+    (5.0, "U10 FB2 C50 C51 TP50 U18 C59 C58 C151 C55 C54 J51 L51 C150 Q51 Q53 Q55 Q54 Q52 Q56 R53 R59 R55 R56 R57 R58"),
+    (4.0, "U6 C40 C41"),
+    (5.0, "C5 C6 U3 L1 C8 C9 C7 R7 R8 D23 D24 R119 R120 C110 R121 R122 U4 C12 C13 R10 R11 R12 R106 R107 C107 R9"),
+    (EXT, "J2"), (5.0, "F2 Q3 Q4 U15 R113 R112 C109 R111 R110 Q1 R105"),
+]
+for dy, refs in MOVE_UP:
+    for r in refs.split():
+        x, y, rot, side = P[r]
+        P[r] = (x, y - dy, rot, side)
+RF_UP = 5.0                        # the GNSS block's shift, for its hand copper
+
+
+def shift_rf(pts):
+    """Hand RF / control copper round the antenna switch moves with the GNSS block; the SMA line's lower end stays."""
+    return [(x, y - RF_UP if y < 34.5 else y) for x, y in pts]
+
+
 def set_model(f, name, rz):
     m = pcbnew.FP_3DMODEL()
     m.m_Filename = "${KIPRJMOD}/3d/" + name
@@ -253,10 +281,11 @@ def edge_arc(board, cx, cy, sx, sy, angle):
 def outline(board, r=2.0):
     """Plain rounded rectangle: no cut-outs or slots anywhere, the board takes repeated g loads. The radio antenna has
     its copper keep-out (in the module footprint) instead of a notch."""
-    edge_line(board, r, 0, W - r, 0); edge_line(board, W, r, W, H - r)
-    edge_line(board, W - r, H, r, H); edge_line(board, 0, H - r, 0, r)
-    edge_arc(board, W - r, r, W - r, 0, 90); edge_arc(board, W - r, H - r, W, H - r, 90)
-    edge_arc(board, r, H - r, r, H, 90); edge_arc(board, r, r, 0, r, 90)
+    t = TOP
+    edge_line(board, r, t, W - r, t); edge_line(board, W, t + r, W, H - r)
+    edge_line(board, W - r, H, r, H); edge_line(board, 0, H - r, 0, t + r)
+    edge_arc(board, W - r, t + r, W - r, t, 90); edge_arc(board, W - r, H - r, W, H - r, 90)
+    edge_arc(board, r, H - r, r, H, 90); edge_arc(board, r, t + r, 0, t + r, 90)
 
 
 def island(board, x0, y0, x1, y1, layers=None, tracks=True):
@@ -275,7 +304,7 @@ def island(board, x0, y0, x1, y1, layers=None, tracks=True):
 def zone(board, net, layer, inset=0.3):
     z = pcbnew.ZONE(board)
     z.SetLayer(layer); z.SetNet(net)
-    pts = [(inset, inset), (W - inset, inset), (W - inset, H - inset), (inset, H - inset)]
+    pts = [(inset, TOP + inset), (W - inset, TOP + inset), (W - inset, H - inset), (inset, H - inset)]
     ol = z.Outline(); ol.NewOutline()
     for x, y in pts:
         ol.Append(MM(OX + x), MM(OY + y))
@@ -289,7 +318,7 @@ def zone(board, net, layer, inset=0.3):
 # ------------------------------------------------------------------------------------------------ holes, hand copper
 # Top corners; the bottom pair moved in, since the bottom edge carries the plug connectors: one in the cross's lower-left
 # corner, one at the right edge above the USB-C.
-HOLES = [(4.0, 4.0), (W - 4.0, 4.0), (13.8, YC + 10.4), (W - 4.0, YC + 8.0)]   # board coordinates
+HOLES = [(4.0, TOP + 4.0), (W - 4.0, TOP + 4.0), (13.8, YC + 10.4), (W - 4.0, YC + 8.0)]   # board coordinates
 HOLE_KEEPOUT = 7.0             # mm: hole pad diameter, so parts, tracks and vias stay off it on every layer; the case bosses clamp here
 
 # Hand copper, locked before autorouting (filled in for the routing step; empty for the floor plan):
@@ -318,6 +347,9 @@ HAND_VIAS = [("ANT_SEL", 1.0, 29.3), ("ANT_SEL_N", 3.4, 29.3), ("GND", 0.9, 30.4
              ("GND", 2.4, 23.4), ("GND", 4.0, 26.6)]
 # Hand fanouts, locked before autorouting: (ref, pad or net, dx, dy) -> via at pad + (dx, dy) mm. Crystal load caps get
 # their GND via on the far side from the crystal; corner balls and boxed-in ground pins get theirs straight out.
+RF_TRACKS = [(n, shift_rf(pts), w) for n, pts, w in RF_TRACKS]
+TRACKS = [(n, shift_rf(pts), side, w) for n, pts, side, w in TRACKS]
+HAND_VIAS = [(n, *shift_rf([(x, y)])[0]) for n, x, y in HAND_VIAS]
 FANOUT = [("U9", "C3", 0.55, 0.55), ("C30", "GND", 0.0, -0.95), ("C31", "GND", 0.0, 0.95),
           ("U6", "6", 0.0, 0.9), ("U7", "9", 0.75, 0.0)]
 FANOUT_INWARD = ["U5"]
@@ -333,7 +365,7 @@ MODELS = {"J50": ("SMA_Samtec_SMA-J-P-H-ST-EM1_EdgeMount.step", 90)}
 # ------------------------------------------------------------------------------------------------------- silkscreen
 SILK_REF_PREFIXES = ("U", "J")          # ICs and connectors keep their reference on the silkscreen
 LABELLED = {"J1", "J2", "J20", "J50", "J51", "J60", "J61", "J63", "J64"}   # ...unless a function label replaces it (LABELS)
-REF_POS = {"U5": (MX, MY), "U10": NEO}  # references centred in big outlines
+REF_POS = {"U5": P["U5"][:2], "U10": P["U10"][:2]}  # references centred in big outlines
 
 # Silkscreen labels: (text, x, y, rotation, size_mm, layer[, italic])
 LABELS = [
@@ -341,9 +373,9 @@ LABELS = [
     ("UP", CX + 4.4, YC - ARM - 2.8, 0, 0.8, "F"), ("DOWN", CX + 5.0, YC + ARM + 2.8, 0, 0.8, "F"),
     ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK", CX + 4.4, YC + 2.8, 0, 0.8, "F"),
     ("POWER", W - 3.5, YC - 2.0, 0, 0.8, "F"),
-    ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS EXT", SMA_X + 7.6, H - 1.4, 0, 0.7, "F"), ("GNSS INT", 9.2, 28.4, 0, 0.7, "F"),
+    ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS EXT", SMA_X + 7.6, H - 1.4, 0, 0.7, "F"), ("GNSS INT", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
-    ("BAT 1S", 13.6, 11.2, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
+    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     ("I2C", 44.0, YC + 1.4, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
     ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),
@@ -351,7 +383,7 @@ LABELS = [
     ("PER PERFECTIONEM AD FELICITATEM", CX, 53.4, 0, 0.7, "B", True),
 ]
 LOGO = ("Unicornlines_Logo", 6.0, 50.0, "B")  # 9.5 mm, back, left edge behind the environmental chamber
-IMU_AXES = (17.0, 31.0)            # right of the IMU U6 (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
+IMU_AXES = (17.0, 27.0)            # right of the IMU U6 (ICM-45686, pin 1 top-left: +X right, +Y up, +Z out of the top)
 
 
 def tidy_refs(f, ref):
@@ -473,7 +505,7 @@ def passive_gnd_vias(board, taken):
             if any((c - v).EuclideanNorm() < MM(0.75) for v in vias):
                 continue
             x, y = pcbnew.ToMM(c.x) - OX, pcbnew.ToMM(c.y) - OY
-            if not (1.0 < x < W - 1.0 and 1.0 < y < H - 1.0):
+            if not (1.0 < x < W - 1.0 and TOP + 1.0 < y < H - 1.0):
                 continue
             vias.append(c); out.append((ref, gp.GetNumber(), vx, vy)); break
     print("passive GND vias:", len(out))
@@ -511,7 +543,7 @@ def rf_fence(board, pitch=2.0, off=0.85):
             while k < L - 0.3:
                 for sgn in (1, -1):
                     x, y = ax + ux * k - uy * off * sgn, ay + uy * k + ux * off * sgn
-                    if not (0.8 < x < W - 0.8 and 0.8 < y < H - 0.8):
+                    if not (0.8 < x < W - 0.8 and TOP + 0.8 < y < H - 0.8):
                         continue
                     c = pcbnew.VECTOR2I(MM(OX + x), MM(OY + y))
                     circ = pcbnew.SHAPE_CIRCLE(c, MM(0.25))

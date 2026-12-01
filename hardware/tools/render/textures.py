@@ -7,7 +7,7 @@ pcb, outdir = sys.argv[1], sys.argv[2]
 PX_PER_MM = 24
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import pcb as layout   # board size
-W_MM, H_MM = layout.W, layout.H
+W_MM, H_MM = layout.W, layout.H - layout.TOP
 size = (int(W_MM * PX_PER_MM), int(H_MM * PX_PER_MM))
 
 RAW_W = 3200   # plot wider than needed, then crop to the board edge: "board area" also counts parts hanging over the edge

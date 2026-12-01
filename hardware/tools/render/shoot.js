@@ -4,8 +4,8 @@ const http = require("http"), fs = require("fs"), path = require("path");
 const [dir, out] = process.argv.slice(2);
 const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".glb": "model/gltf-binary" };
 const srv = http.createServer((req, res) => {
-  const p = path.join(dir, decodeURIComponent(req.url.split("?")[0]));
-  if (!p.startsWith(path.resolve(dir)) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
+  const root = path.resolve(dir), p = path.join(root, decodeURIComponent(req.url.split("?")[0]));
+  if (!p.startsWith(root) || !fs.existsSync(p)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "Content-Type": types[path.extname(p)] || "application/octet-stream" }); fs.createReadStream(p).pipe(res);
 }).listen(0, async () => {
   const port = srv.address().port;

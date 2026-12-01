@@ -22,7 +22,10 @@ the case round, not a part library.
 - **Not included:** key caps and the cross's rocker (their outlines are on the board's Dwgs.User layer), the cell,
   the GNSS and 2.4 GHz antennas and their cables, the front light.
 
-The part positions are final for Rev B; the copper is still being finished and does not change the envelope.
+The board is routed (DRC clean, 2026-12-01). Changes since the first envelope, all small: on the front the MCU's
+caps C22 / C26 / C27 / C23 moved into the corners of the MCU; on the back D23, D24, R10-R12 and U4 moved up to 0.8 mm
+right and the SWD Tag-Connect J20 moved from the middle (under the display socket) to the top edge above the MCU,
+next to the battery socket (flat pads and three guide holes, nothing standing).
 Rebuild (from `hardware/tools/render`, with the downloaded models in a folder):
 
 ```sh
@@ -30,3 +33,7 @@ python3 standins.py out/standins
 python3 prep.py --case ../../kicad/logger.kicad_pcb out/case.kicad_pcb /path/to/models
 kicad-cli pcb export step -f --user-origin 100x100mm -o out/case.step out/case.kicad_pcb
 ```
+
+The render (`renders/case-envelope.png`) uses an export without `--user-origin` (render.html expects KiCad's page
+origin): `kicad-cli pcb export step -f -o out_case/case_render.step out_case/case.kicad_pcb`, then `step2glb.py`,
+`textures.py` and `VIEWS=hero node shoot.js` as for the board renders.

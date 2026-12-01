@@ -386,7 +386,7 @@ LABELS = [
     ("POWER", W - 3.5, YC - 2.0, 0, 0.8, "F"),
     ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS EXT", SMA_X + 7.6, H - 1.4, 0, 0.7, "F"), ("GNSS INT", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
-    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 21.6, 25.4, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
+    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 35.0, -1.3, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     ("I2C", 44.0, YC + 1.4, 0, 0.8, "B"), ("FRONT LIGHT", 8.0, YS - 5.4, 0, 0.7, "B"), ("DNP", 8.0, YS - 4.4, 0, 0.7, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
     ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),

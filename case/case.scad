@@ -38,7 +38,8 @@ cross_refs = ["SW1", "SW2", "SW3", "SW4"];
 soft_refs  = ["SW6", "SW7", "SW8"];
 ok_xy      = kxy("SW5");
 cross_xy   = fxy(feat("crosscap"));
-power_xy   = kxy("SW9");
+has_power  = len([for (k = keys) if (k[0] == "SW9") 1]) > 0;   // the board may drop SW9: OK long press powers on
+power_xy   = has_power ? kxy("SW9") : [0, 0];
 softcaps   = feats("softcap");
 
 // every front / back part as a box; keys as their body plus actuator, not the courtyard with the pads
@@ -105,7 +106,7 @@ mem0 = [in0.x + fit, 3.8]; mem1 = [in1.x - fit, 46.4];
 h3 = fref("H3"); h4 = fref("H4"); h1 = fref("H1"); h2 = fref("H2");
 module notch2d() translate([power_notch.x, -10]) offset(r = 1) offset(delta = -1) square([30, power_notch.y + 10]);
 module mem_plan() difference() {
-    union() { rrect(mem0, mem1, 1.5); rrect(mem_tab[0], mem_tab[1], 1.0); }
+    union() { rrect(mem0, mem1, 1.5); if (has_power) rrect(mem_tab[0], mem_tab[1], 1.0); }
     notch2d();
     translate(fxy(h3)) circle(d = boss_d + 0.8);
 }
@@ -204,7 +205,7 @@ module front() {
             translate([0, 0, z_face_in - 1]) linear_extrude(5) offset(delta = cap_clear) cross_plan();
             translate([0, 0, z_face_in - 1]) cylinder(r = cross_flange_r + cap_clear, h = z_flange1 - z_face_in + 1, $fn = 96);
         }
-        translate(power_xy) {
+        if (has_power) translate(power_xy) {
             translate([0, 0, z_face_in - 1]) cylinder(d = power_d + 2 * cap_clear, h = 5, $fn = 48);
             translate([0, 0, z_face_in - 1]) cylinder(d = power_d + 2 * (cap_clear + power_flange), h = z_flange1 - z_face_in + 1, $fn = 48);
         }
@@ -212,7 +213,7 @@ module front() {
         for (l = leds) translate([fxy(l).x, fxy(l).y, z_face_in - 1]) cylinder(d = 1.8, h = z_face - first_colour_t - z_face_in + 1, $fn = 24);
         usb_cut(); sd_cut();
         // the membrane's pocket in the right wall at the power key
-        translate([0, 0, z_plate0]) linear_extrude(z_face_in - z_plate0) intersection() { offset(delta = 0.3) rrect(mem_tab[0], mem_tab[1], 1.0); translate([in1.x - 1, -50]) square([10, 300]); }
+        if (has_power) translate([0, 0, z_plate0]) linear_extrude(z_face_in - z_plate0) intersection() { offset(delta = 0.3) rrect(mem_tab[0], mem_tab[1], 1.0); translate([in1.x - 1, -50]) square([10, 300]); }
         chamber_vent(); baro_outlet(); pressure_vent(); lanyard_bores();
         // O-ring groove in the wall end face
         translate([0, 0, z_split - 0.01]) linear_extrude(groove.y + 0.01) difference() {
@@ -540,7 +541,7 @@ module cover_model() translate([0, 0, z_pocket + cover_tape]) linear_extrude(cov
 
 // ---------------------------------------------------------------- splits for the first colour
 module first_split(first, z_top) intersection() { children(); translate([-100, -100, first ? z_top - first_colour_t : -100]) cube([300, 400, first ? 20 : 100 + z_top - first_colour_t]); }
-module caps_all() { for (f = softcaps) cap_soft(f); cap_cross(); cap_ok(); cap_power(); }
+module caps_all() { for (f = softcaps) cap_soft(f); cap_cross(); cap_ok(); if (has_power) cap_power(); }
 
 // ---------------------------------------------------------------- assembly
 board_pieces = ["pcb", "parts", "metal", "led", "switch", "stem"];

@@ -26,8 +26,6 @@ kicad-cli sch export pdf ../kicad/logger.kicad_sch -o ../kicad/logger.pdf
 
 ![Board, hero view](renders/board-hero.png)
 
-The 3D renders (`board-hero`, `board-top`, `board-bottom`) predate the part cuts of 2026-12-01 and still show the SMA, SW9, the Qwiic and front-light sockets and the supercap; `renders/floorplan.png` is current. Rebuild the renders on a machine with the STEP models (below).
-
 - **48 x 84 mm** (4032 mm², 47 % of Rev A's 138 x 62), 4 layers, 1.6 mm: F.Cu signals and GND pour, In1 solid GND, In2 +3V3 pour with some signal runs, B.Cu signals and GND pour. The outline is a plain rectangle with 2 mm corners: no cut-outs or slots, since the board takes repeated g loads.
 - Rules: signal tracks 0.127 mm from the autorouter and 0.1 mm where the last connections were finished, 0.1 mm clearance, inside JLCPCB's standard 4-layer process (0.09 / 0.09 mm, [capabilities](https://jlcpcb.com/capabilities/pcb-capabilities)); 0.5 / 0.25 mm vias; 0.4 mm for the power path; +3V3 tracks widened to 0.2-0.5 mm wherever the clearance allows; RF lines below. The first floor plan was 48 x 78 mm with 0.15 mm rules; it did not route (the same MCU pins stayed boxed in at their pads in every attempt), so the board reaches 6 mm further under the display, where it costs nothing outside: the display sets the device's length.
 - **DRC (KiCad 7): 0 errors, 0 unconnected pads.** Warnings only: library-link notes for the footprints (164, the board's footprints are embedded), silkscreen over copper or overlapping (19), text height (5) and 12 track ends the DRC calls dangling although a pour connects them.

@@ -133,7 +133,7 @@ at("C46", 31.4, YC + 11.4, 0); at("C47", 33.6, YC + 11.4, 0); at("C48", 35.0, YC
 at("U8", 38.0, YC + 9.0, 90)
 row(["C44", "C45", "R40", "R41"], 38.4, YC + 8.0, 0, 1.6, 0, "B")                       # LDO caps and I2C pull-ups behind it
 # Status and charge LEDs in the cross's upper-right corner (visible through the case face)
-at("D21", 33.6, YS + 6.0, 0); at("R22", 33.6, YS + 7.8, 0)
+at("D21", 33.0, YS + 6.0, 0); at("R22", 33.0, YS + 7.8, 0)
 at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
 
 # ------------------------------------------------------------------------------------------------------------ the back
@@ -198,9 +198,9 @@ at("Q52", 6.4, 26.4, 0, "B")
 row(["R55", "R56", "R57", "R58"], 16.4, 26.4, 1.4, 0, 90, "B")
 
 # MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land on free front
-# between SK2 and SK3), mic clock resistor at PB0, SAFEBOOT pad
-at("J20", 31.5, 40.6, 90, "B")       # Tag-Connect between SK2 and SK3 (its guide holes land on free front), below the band
-                                   # under the MCU; the top edge is the radio's
+# beside SK3), mic clock resistor at PB0, SAFEBOOT pad
+at("J20", 42.0, 49.0, 0, "B")       # Tag-Connect on the back, right, where the radio was: free front between SK3, the
+                                   # LEDs and the barometer hood for its guide holes; the top edge is the radio's
 at("R42", 26.6, 23.6, 0, "B")
 at("TP50", 1.8, 9.2, 0, "B")
 
@@ -354,8 +354,8 @@ LABELS = [
     ("UP", CX + 4.4, YC - ARM - 2.8, 0, 0.8, "F"), ("DOWN", CX + 5.0, YC + ARM + 2.8, 0, 0.8, "F"),
     ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK/PWR", CX + 5.0, YC + 2.8, 0, 0.7, "F"),
     ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
-    ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.6, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
-    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 29.4, 40.6, 90, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
+    ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
+    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 42.0, 51.6, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
     ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),
     ("INVENIAM VIAM AUT FACIAM", CX, 50.7, 0, 0.9, "B"), ("rev B  2026-11", CX, 52.1, 0, 0.9, "B"),

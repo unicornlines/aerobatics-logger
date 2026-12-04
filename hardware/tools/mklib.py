@@ -68,10 +68,6 @@ PARTS = {
         ("19", "IO14", "bidirectional", "R"), ("26", "IO20", "bidirectional", "R"), ("27", "IO21", "bidirectional", "R"),
         ("28", "IO22", "bidirectional", "R"), ("29", "IO23", "bidirectional", "R"),
         ("4", "NC", "no_connect", "R")] + [(n, "NC", "no_connect", "R+") for n in ["7", "21", "32", "33", "34", "35"]]),
-    # SOURCE: same data sheet, section 3.1: the pin layout applies to the MINI-1 and the MINI-1U alike (the MINI-1U has
-    # no antenna keep-out; external antenna on its MHF III / W.FL connector, section 10.2). Footprint: Espressif's own
-    # KiCad library (espressif/kicad-libraries, ESP32-C6-MINI-1U.kicad_mod), pads identical to the MINI-1's.
-    "ESP32-C6-MINI-1U": None,
     # SOURCE: ST MP34DT06J datasheet DS12698 rev 3 (July 2021), table 1: 1 VDD, 2 LR, 3 CLK, 4 DOUT, ground ring GND.
     # Land pattern fig. 12; the ring is split into four pads (5-8), all GND. LR has an internal 200k pull-down.
     "MP34DT06J": dict(ref="MK", fp="logger:ST_HCLGA-4_3x4mm_MP34DT06J", desc="MEMS PDM microphone, top port, AOP 122.5 dB SPL", pins=[
@@ -79,9 +75,6 @@ PARTS = {
         ("5", "GND", "power_in", "L")] + [(n, "GND", "passive", "L+") for n in ["6", "7", "8"]] + [
         ("4", "DOUT", "output", "R")]),
 }
-
-PARTS["ESP32-C6-MINI-1U"] = dict(PARTS["ESP32-C6-MINI-1"], fp="logger:ESP32-C6-MINI-1U",
-                                 desc="Wi-Fi 6 + BLE 5 module, external antenna connector (MHF III)")
 
 LOADED = {}
 

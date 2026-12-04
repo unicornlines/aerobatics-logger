@@ -23,9 +23,9 @@ KiCad 7's `--subst-models` only swaps in a STEP file when the `.wrl` named in th
 board's model paths mix `KICAD6_3DMODEL_DIR`, `KICAD7_3DMODEL_DIR` and Espressif's third-party variable. `prep.py`
 makes a scratch copy with every model path absolute and pointed at a `.step` file, found by name in KiCad's 3D library,
 `kicad/3d/` and the extra directories given, and drops the models of parts that `scene.py` draws as boxes. KiCad 7
-has no model for the microSD socket (Hirose DM3AT) or the ESP32-C6-MINI-1U: download
+has no model for the microSD socket (Hirose DM3AT) or the ESP32-C6-MINI-1: download
 `Connector_Card.3dshapes/microSD_HC_Hirose_DM3AT-SF-PEJM5.step` from
-[kicad-packages3D](https://gitlab.com/kicad/libraries/kicad-packages3D) and `ESP32-C6-MINI-1U.STEP` from
+[kicad-packages3D](https://gitlab.com/kicad/libraries/kicad-packages3D) and `ESP32-C6-MINI-1.STEP` from
 [espressif/kicad-libraries](https://github.com/espressif/kicad-libraries/tree/main/3dmodels/espressif.3dshapes) into
 one folder and pass it to `prep.py`.
 

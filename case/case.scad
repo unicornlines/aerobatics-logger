@@ -221,8 +221,6 @@ module front() {
             offset(delta = -groove.x / 2) offset(r = wall / 2) plan_inner();
         }
         face_marks();
-        // radio antenna land (provisional: a flex antenna on the right wall, away from the GNSS foil)
-        translate([in1.x - 0.3, 106, z_split + 1.0]) cube([0.31 + 0.3, 13, 6]);
     }
     // under the face
     difference() {
@@ -610,6 +608,18 @@ if (part == "all" || part == "front") {
         if (usb_z - 5.25 / 2 < zg + 0.3) "USB counterbore"]));
     echo(check("back parts above the cell", z_cell_top + cell_clear > -board_t - max([for (p = board_parts) if (p[1] == "B") p[3]]) + 0.01 ? ["cell"] : []));
     echo(check("antenna under the face", z_floor_in + 0.1 + ant.z > z_face_in ? ["antenna"] : []));
+    // radio: the ESP32-C6-MINI-1's PCB antenna overhangs the board's top edge on the back. The space round it must stay
+    // free of case parts; report what is nearest (Espressif asks for 15 mm all round, which a handheld cannot give).
+    radio_bb = [for (p = board_parts) if (p[0] == "U11") p[2]][0];
+    rant = [radio_bb[0], H, radio_bb[2], radio_bb[3]];                  // antenna end, past the top edge
+    rz = [-board_t - 2.4, -board_t];
+    echo(check("radio antenna past the top edge", rant[3] - rant[1] < 4 ? ["U11 antenna not over the edge"] : []));
+    echo(check("nothing of the case in the radio antenna's space (1 mm round it)", concat(
+        [for (p = all_screws) if (p.x > rant[0] - boss_d / 2 - 1 && p.x < rant[2] + boss_d / 2 + 1 && p.y > rant[1] - boss_d / 2 - 1 && p.y < rant[3] + boss_d / 2 + 1) "screw boss"],
+        z_floor_in > rz[0] - 1 ? ["lid floor"] : [], z_glass0 < 0 ? ["display"] : [])));
+    echo(str("RADIO antenna x ", rant[0], "-", rant[2], " y ", rant[1], "-", rant[3], " z ", rz[0], "-", rz[1],
+             ": cell end ", rant[1] - (cell_at.y + cell[2] / 2), " mm below, display glass ", z_glass0 - rz[1], " mm in front, lid floor and GNSS foil ",
+             rz[0] - z_floor_in, " mm behind (foil from y ", in1.y - 0.5 - ant_gnd.y, "), GNSS patch ", ant_y0 - rant[3], " mm above"));
     echo(check("screw heads clear of the rail", [for (p = all_screws) if (abs(p.x - rail_x) < head_cb.x / 2 + rail_w / 2 + rail_h * tan(rail_angle) + 0.4) p]));
     echo(str("SIZE ", x_out1 - x_out0, " x ", y_out1 - y_out0, " x ", z_face - z_bot, " mm (+", cap_above, " caps, +", rail_h, " rail)"));
     echo(str("LEVELS face ", z_face, " membrane ", z_mem0, "-", z_face_in, " plate ", z_plate0, "-", z_plate1, " glass ", z_glass0, "-", z_glass1,

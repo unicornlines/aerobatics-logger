@@ -174,7 +174,7 @@ def clean(rounds=3):
 def clean_once(what):
     pro = os.path.splitext(PCB)[0] + ".kicad_pro"
     txt = drc()
-    open_nets = set(jobs(txt)[0::3])
+    open_nets = set(jobs(txt)[0::3]) | set(os.environ.get("SWEEP_SKIP", "").split())
     board = pcbnew.LoadBoard(PCB)
     tracks = list(board.GetTracks())
     gone = []

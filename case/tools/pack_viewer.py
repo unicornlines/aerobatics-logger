@@ -46,7 +46,7 @@ print(f"model {len(blob)/1e6:.2f} MB (base64 in model.txt)")
 import re
 BOARD_LABELS = {"U5": "MCU · STM32H723", "U12": "Flash 512 MB (back)", "U6": "IMU · ICM-45686", "U9": "Magnetometer · BMM350",
     "U7": "Barometer · BMP390 (hood)", "U17": "Humidity · SHT40", "MK1": "Microphone", "U10": "GNSS · NEO-F10N",
-    "U11": "Radio · ESP32-C6 (back)", "J50": "External GNSS antenna (SMA)", "J51": "Internal GNSS antenna (U.FL)", "J1": "USB-C",
+    "U11": "Radio · ESP32-C6, PCB antenna over the top edge (back)", "J50": "External GNSS antenna (SMA)", "J51": "Internal GNSS antenna (U.FL)", "J1": "USB-C",
     "J60": "microSD (back)", "J2": "Battery (back)", "U13": "Charger · BQ24074 (back)", "U3": "Buck · TPS62130",
     "U15": "Cell protection (back)", "J63": "Qwiic (back)", "J64": "Front light (back, option)", "J61": "Display FPC"}
 bs = (build.CASE / "board.scad").read_text()

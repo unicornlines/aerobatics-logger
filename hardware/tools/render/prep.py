@@ -10,7 +10,7 @@ without a model, plus the display glass on J61, so the STEP export is a complete
 KiCad 7's --subst-models only swaps in a STEP file when the .wrl named in the footprint exists too, and the model
 paths mix KICAD6_3DMODEL_DIR, KICAD7_3DMODEL_DIR and third-party variables, so the export would silently miss
 models. Models are looked up by file name in KiCad's own 3D library, in kicad/3d/ and in the extra directories
-(e.g. a download of kicad-packages3D's microSD and JST-SH models and Espressif's ESP32-C6-MINI-1U.STEP).
+(e.g. a download of kicad-packages3D's microSD and JST-SH models and Espressif's ESP32-C6-MINI-1.STEP).
 """
 import glob, os, sys
 import pcbnew

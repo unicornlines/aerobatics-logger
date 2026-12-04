@@ -69,8 +69,10 @@ well under the 250 g target. Masses are PETG estimates from `tools/mass.py`.
   copper foil (self-adhesive, 0.05 to 0.1 mm) on the floor. Over it the face is plastic only, with
   the brand and Cassiopeia. The edge SMA J50 is not fitted by default, so the case has no opening for it
   and its clearance checks ignore its footprint.
-- **2.4 GHz:** a provisional land for a flex antenna on the right wall at y 106 to 119; the part is not
-  chosen yet.
+- **2.4 GHz:** no antenna part in the case any more. The radio (ESP32-C6-MINI-1) carries its own PCB
+  antenna, which overhangs the board's top edge on the back into the free space behind the display. Keep
+  that space empty: no ribs, bosses, foam, labels or foil within it. `build.py` checks it and prints the
+  `RADIO` line with the distances to the display, the lid floor, the cell and the GNSS patch.
 
 ## Sealing (IPX7)
 

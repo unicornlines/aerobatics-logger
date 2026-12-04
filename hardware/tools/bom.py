@@ -24,10 +24,11 @@ BOARD = os.path.join(HERE, "..", "kicad", "logger.kicad_pcb")
 # LCSC numbers checked in this design (stock seen 2026-11-30). The other lines carry value, MPN where it matters and
 # footprint; JLCPCB's BOM step matches them to its basic parts (passives) and asks for a choice where it can't.
 LCSC = {"XC6206P332MR-G": "C5446", "KSC441G70SHLFS": "C221747", "U.FL-R-SMT-1(80)": "C88374", "BC857C,215": "C8666",
-        "GD5F4GM8UEYIG": "C41420154", "MP34DT06JTR": "C503097", "BQ24074RGTR": "C54313", "NEO-F10N-00B": "C21709333"}
+        "GD5F4GM8UEYIG": "C41420154", "MP34DT06JTR": "C503097", "BQ24074RGTR": "C54313", "NEO-F10N-00B": "C21709333",
+        "ESP32-C6-MINI-1-N4": "C5736265"}
 # Parts LCSC had no stock of, or doesn't list: JLCPCB global sourcing (or consigned parts).
 GLOBAL = {"NEO-F10N-00B": "LCSC C21709333 out of stock", "SHT40-AD1F-R2": "not found at LCSC",
-          "USB4730-GF-A-KIT": "not found at LCSC (GCT)", "ESP32-C6-MINI-1U-N4": "not found at LCSC (Espressif)"}
+          "USB4730-GF-A-KIT": "not found at LCSC (GCT)"}
 
 
 def parts():

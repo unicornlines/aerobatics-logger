@@ -137,12 +137,16 @@ at("D21", 33.0, YS + 6.0, 0); at("R22", 33.0, YS + 7.8, 0)
 at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
 
 # ------------------------------------------------------------------------------------------------------------ the back
-# Radio: ESP32-C6-MINI-1U on the back, right (no edge needed: its 2.4 GHz antenna sits in the top of the case on the
-# module's MHF III connector)
-at("U11", 39.6, YS + 3.6, 0, "B")
-at("C80", 30.8, YS + 0.4, 90, "B"); row(["C81", "R80", "C82", "R84"], 30.8, YS + 3.4, 0, 1.9, 90, "B")
-row(["R83", "R82", "R81"], 37.4, YS + 11.4, 1.5, 0, 90, "B"); at("R85", 42.4, YS + 11.4, 90, "B")
-row(["TP81", "TP80"], 44.6, YS + 11.6, 2.0, 0, 0, "B")
+# Radio: ESP32-C6-MINI-1 (PCB antenna) on the back at the top edge, centred between the battery socket and the SWD pads.
+# Its antenna end (module y -8.3 to -2.9) overhangs the top edge into the free space behind the display, as Espressif's
+# guidelines ask ("place the module's on-board PCB antenna outside the base board, and the feed point of the antenna close
+# to the edge of the base board"): the board stays a plain rectangle, no copper or keep-out is needed on it, and the
+# antenna is 8 mm and more from the cell's end. The edge cuts the module at its y -3.15, 0.55 mm past pad 53.
+at("U11", 26.2, -2.85, 180, "B")
+at("C81", 33.8, 0.2, 90, "B"); at("C80", 35.4, 0.6, 90, "B")                           # at 3V3 (pin 3)
+row(["R80", "C82", "R84"], 34.4, 3.0, 0, 1.1, 0, "B")                                   # EN (pin 8)
+row(["R85", "R81", "R82", "R83"], 21.6, 7.2, 1.55, 0, 90, "B")                          # TXD (31), straps (23, 22, 20)
+row(["TP81", "TP80"], 28.2, 7.4, 2.0, 0, 0, "B")
 
 # microSD: back, centred on the bottom edge, card in through the bottom wall (the case puts a sealed door over it)
 at("J60", CX + 1.2, H - 9.0, 180, "B")
@@ -193,7 +197,7 @@ row(["R55", "R56", "R57", "R58"], 16.4, 26.4, 1.4, 0, 90, "B")
 
 # MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land in the part-free
 # FPC strip on the front), mic clock resistor at PB0, SAFEBOOT pad
-at("J20", 35.0, -3.3, 0, "B")      # Tag-Connect above the MCU beside its SWD pins, out of the crowded band under it
+at("J20", 36.8, -3.3, 0, "B")      # Tag-Connect above the MCU beside its SWD pins, out of the crowded band under it
 at("R42", 26.6, 23.6, 0, "B")
 at("TP50", 1.8, 9.2, 0, "B")
 
@@ -348,7 +352,7 @@ LABELS = [
     ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK/PWR", CX + 5.0, YC + 2.8, 0, 0.7, "F"),
     ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
     ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
-    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 35.0, -1.3, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
+    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 36.8, -1.3, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
     ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),
     ("INVENIAM VIAM AUT FACIAM", CX, 50.7, 0, 0.9, "B"), ("rev B  2026-11", CX, 52.1, 0, 0.9, "B"),

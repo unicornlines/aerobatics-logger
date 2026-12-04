@@ -416,7 +416,7 @@ RADIO = dict(file="radio.kicad_sch", title="Radio: ESP32-C6 (Wi-Fi 6, BLE 5)", p
     # (pins 13 / 12, was IO18 / IO19): the pins next to the MCU's side; the SPI slave takes any GPIO through the matrix.
     dict(ref="U11", lib="logger:ESP32-C6-MINI-1", value="ESP32-C6-MINI-1-N4", mpn="ESP32-C6-MINI-1-N4", fp="logger:ESP32-C6-MINI-1",
          nets={"3": "+3V3", "8": "RADIO_EN", "23": "RADIO_BOOT", "22": "RADIO_IO8", "20": "RADIO_IO15",
-               "31": "RADIO_TXD_ESP", "30": "RADIO_RXD", "18": "RADIO_USB_DM", "17": "RADIO_USB_DP",
+               "31": "RADIO_TXD_ESP", "30": "RADIO_RXD", "18": "NC", "17": "NC",
                "15": "SPI4_SCK", "16": "SPI4_MOSI", "5": "RADIO_MISO", "13": "RADIO_CS", "12": "RADIO_IRQ",
                "9": "NC", "10": "NC", "24": "NC", "25": "NC", "6": "NC", "19": "NC",
                "26": "NC", "27": "NC", "28": "NC", "29": "NC",
@@ -429,17 +429,13 @@ RADIO = dict(file="radio.kicad_sch", title="Radio: ESP32-C6 (Wi-Fi 6, BLE 5)", p
     # Espressif guidelines 1.3.7: series resistor on U0TXD, close to the module
     R("R85", "499R", "RADIO_TXD_ESP", "RADIO_TXD"),
     R("R81", "10k", "RADIO_BOOT", "+3V3"), R("R82", "10k", "RADIO_IO8", "+3V3"), R("R83", "10k", "RADIO_IO15", "+3V3"),
-    dict(ref="TP80", lib="Connector:TestPoint", value="USB_D-", fp="TestPoint:TestPoint_Pad_D1.0mm",
-         nets={"1": "RADIO_USB_DM"}),
-    dict(ref="TP81", lib="Connector:TestPoint", value="USB_D+", fp="TestPoint:TestPoint_Pad_D1.0mm",
-         nets={"1": "RADIO_USB_DP"}),
 ], notes=[
     "ESP32-C6-MINI-1 pin table: Espressif datasheet v1.5, table 3-1 (same as the MINI-1U). Footprint from Espressif's KiCad library.",
     "EN is pulled low: the radio stays off until the MCU turns it on (through R84). Set RADIO_BOOT high before EN rises and hold it 3 ms.",
     "Strapping: IO9 high = boot from flash; the MCU pulls RADIO_BOOT low with EN to enter the UART bootloader.",
     "IO8 must be high for download mode; IO15 must not float. Data: SPI slave on SPI4 (up to 40 MHz).",
     "Peak TX current about 0.38 A from +3V3. PCB antenna on the module, over the board's top edge (Espressif design guidelines: antenna outside the base board, feed point at its edge). LCSC C5736265.",
-    "USB_D-/D+ test pads: USB-Serial-JTAG for bench debugging of the radio firmware.",
+    "No USB test pads (cut 2026-12-04, no room under the module): the radio is flashed and its console read over UART0 through the MCU.",
 ])
 
 SHEETS = [POWER, MCU, SENSORS, GNSS, IO, RADIO]

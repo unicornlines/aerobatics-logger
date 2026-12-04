@@ -144,8 +144,10 @@ at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
 # antenna is 8 mm and more from the cell's end. The edge cuts the module at its y -3.15, 0.55 mm past pad 53. It sits
 # right of centre so its UART column (left) has a 3 mm strip for TXD's resistor and the escapes past the crystals.
 at("U11", 29.0, -2.85, 180, "B")
-at("C81", 36.6, 0.2, 90, "B"); at("C80", 38.2, 0.6, 90, "B")                           # at 3V3 (pin 3)
-row(["R80", "C82", "R84"], 37.2, 3.0, 0, 1.1, 0, "B")                                   # EN (pin 8)
+# Its caps and EN parts in the strip between the module and H2, above the MCU's top-right corner (below them, x 36-40
+# from y 2, is the via field of the MCU's corner pins)
+at("C81", 36.5, -2.4, 90, "B"); at("C80", 37.6, -4.4, 0, "B")                           # at 3V3 (pin 3)
+row(["R80", "C82", "R84"], 36.5, 0.2, 1.1, 0, 90, "B")                                  # EN (pin 8)
 at("R85", 20.9, -0.95, 0, "B")                                                            # TXD (31), in line with it
 at("R81", 24.8, 6.6, 270, "B"); at("R82", 26.2, 6.6, 270, "B"); at("R83", 27.6, 6.6, 270, "B")   # straps under 23, 22, 20
 

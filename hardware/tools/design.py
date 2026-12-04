@@ -180,7 +180,7 @@ MCU_NETS = {
     # GNSS on USART2 (names from the module's side); EXTINT on PE7 (pin 37, a free GPIO) for time aiding / wake-up
     "24": "GNSS_RXD", "25": "GNSS_TXD", "15": "GNSS_RESET_N", "37": "GNSS_EXTINT",
     # microSD on SDMMC1
-    "65": "SD_D0", "66": "SD_D1", "78": "SD_D2", "79": "SD_D3", "80": "SD_CLK", "83": "SD_CMD", "84": "SD_DET",
+    "65": "SD_D0", "66": "SD_D1", "78": "SD_D2", "79": "SD_D3", "80": "SD_CLK", "83": "SD_CMD", "63": "SD_DET",
     # SPI4: memory LCD and the radio share SCK/MOSI; LCD chip select is active high (SCS). MISO (PE13) is the radio's only.
     # EXTCOMIN on PE5 = TIM15_CH1, so a timer toggles the LCD's VCOM with no CPU; DISP on PD10.
     "42": "SPI4_SCK", "5": "SPI4_MOSI", "3": "LCD_SCS", "4": "LCD_EXTCOMIN", "57": "LCD_DISP",
@@ -194,8 +194,9 @@ MCU_NETS = {
     # Keys (requirements 4.5, checked against DS13313 rev 5 pin table pp. 57-70): cross UP PE8 (38, EXTI8),
     # DOWN PE9 (39, EXTI9), LEFT PE3 (2, EXTI3), RIGHT PC13 (7, EXTI13, backup domain, input only here); softkeys SK1
     # PA15 (77, EXTI15; resets as JTDI, SWD only so firmware frees it), SK2 PD1 (82, EXTI1), SK3 PC7 (64, polled: EXTI7
-    # belongs to PD7). The centre OK key is also the power key: read on PD7 (PWR_BTN, EXTI7, active high); PC6 is free.
-    # One pin per EXTI line: PD3 (SD_DET) shares line 3 with LEFT, so it is polled; PD6 (CHG_STAT_N) is polled.
+    # belongs to PD7). The centre OK key is also the power key: read on PD7 (PWR_BTN, EXTI7, active high); PC6 carries SD_DET.
+    # One pin per EXTI line: SD_DET on PC6 (pin 63, since 2026-12-04: PD3 at the top edge had no way out past the radio)
+    # shares line 6 with CHG_STAT_N (PD6); both are polled. SWO (PB3) is not wired: SWD and RTT need no trace pin.
     # PWR_FAIL_N on PA10 (EXTI10), IMU INT2 PC4 (EXTI4), radio IRQ PE14 (EXTI14).
     "38": "BTN_UP", "39": "BTN_DOWN", "2": "BTN_LEFT", "7": "BTN_RIGHT",
     "77": "BTN_SK1", "82": "BTN_SK2", "64": "BTN_SK3", "69": "PWR_FAIL_N",
@@ -209,7 +210,7 @@ MCU_NETS = {
     # (DFSDM1_DATIN1). Both sit on the MCU's bottom-left side, toward the mic; clear of the PC2_C/PC3_C analog switch.
     "34": "MIC_CLK_SRC", "35": "MIC_DATA",
     # USB and debug
-    "70": "USB_DM", "71": "USB_DP", "72": "SWDIO", "76": "SWCLK", "89": "SWO",
+    "70": "USB_DM", "71": "USB_DP", "72": "SWDIO", "76": "SWCLK",
 }
 for _n in range(1, 101):
     MCU_NETS.setdefault(str(_n), "NC")
@@ -239,7 +240,7 @@ MCU = dict(file="mcu.kicad_sch", title="MCU: STM32H723", paper="A2", parts=[
     FLAG("#FLG20", "VBAT_BKP"), FLAG("#FLG21", "VCAP_CORE"),
     # SWD on a Tag-Connect TC2030-NL pad set (ARM Cortex pin-out of the TC2030-CTX cable): no part height under the display
     dict(ref="J20", lib="Connector_Generic:Conn_02x03_Odd_Even", value="SWD (TC2030)", fp="Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical",
-         nets={"1": "+3V3", "2": "SWDIO", "3": "NRST", "4": "SWCLK", "5": "GND", "6": "SWO"}, dnp=False),
+         nets={"1": "+3V3", "2": "SWDIO", "3": "NRST", "4": "SWCLK", "5": "GND", "6": "NC"}, dnp=False),
     R("R22", "1k", "LED_STATUS", "LED_A"),
     dict(ref="D21", lib="Device:LED", value="green", fp="LED_SMD:LED_0603_1608Metric",
          nets={"2": "LED_A", "1": "GND"}),

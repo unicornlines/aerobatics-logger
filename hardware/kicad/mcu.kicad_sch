@@ -3959,9 +3959,20 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (no_connect
-    (at 93.98 152.4)
-    (uuid "c8d65f73-95a8-00c3-623f-7991acdb82be"))
+  (global_label "SD_DET"
+    (shape passive)
+    (at 93.98 152.4 0)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left))
+    (uuid "c8d65f73-95a8-00c3-623f-7991acdb82be")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 93.98 152.4 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
   (global_label "BTN_SK3"
     (shape passive)
     (at 93.98 154.94 0)
@@ -4234,20 +4245,9 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "SD_DET"
-    (shape passive)
-    (at 43.18 124.46 180)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify right))
-    (uuid "6ae610ed-3253-0ce0-4389-5384fafde597")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 43.18 124.46 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 43.18 124.46)
+    (uuid "6ae610ed-3253-0ce0-4389-5384fafde597"))
   (global_label "PWR_HOLD"
     (shape passive)
     (at 43.18 127 180)
@@ -4304,20 +4304,9 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "SWO"
-    (shape passive)
-    (at 93.98 101.6 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "55ac2250-0778-b6c5-bfa5-44bf05435793")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 93.98 101.6 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 93.98 101.6)
+    (uuid "55ac2250-0778-b6c5-bfa5-44bf05435793"))
   (global_label "LSE_OUT"
     (shape passive)
     (at 93.98 175.26 0)
@@ -6051,20 +6040,9 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "SWO"
-    (shape passive)
-    (at 505.46 43.18 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "fc42c15f-6d20-2ac4-13c6-7687231384f9")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 505.46 43.18 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 505.46 43.18)
+    (uuid "fc42c15f-6d20-2ac4-13c6-7687231384f9"))
   (symbol
     (lib_id "Device:R")
     (at 525.78 50.8 0)

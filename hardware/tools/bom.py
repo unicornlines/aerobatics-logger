@@ -23,13 +23,11 @@ BOARD = os.path.join(HERE, "..", "kicad", "logger.kicad_pcb")
 
 # LCSC numbers checked in this design (stock seen 2026-11-30). The other lines carry value, MPN where it matters and
 # footprint; JLCPCB's BOM step matches them to its basic parts (passives) and asks for a choice where it can't.
-LCSC = {"SKY13351-378LF": "C129189", "KSC441G70SHLFS": "C221747", "U.FL-R-SMT-1(80)": "C88374", "BC857C,215": "C8666",
+LCSC = {"XC6206P332MR-G": "C5446", "KSC441G70SHLFS": "C221747", "U.FL-R-SMT-1(80)": "C88374", "BC857C,215": "C8666",
         "GD5F4GM8UEYIG": "C41420154", "MP34DT06JTR": "C503097", "BQ24074RGTR": "C54313", "NEO-F10N-00B": "C21709333"}
 # Parts LCSC had no stock of, or doesn't list: JLCPCB global sourcing (or consigned parts).
 GLOBAL = {"NEO-F10N-00B": "LCSC C21709333 out of stock", "SHT40-AD1F-R2": "not found at LCSC",
           "USB4730-GF-A-KIT": "not found at LCSC (GCT)", "ESP32-C6-MINI-1U-N4": "not found at LCSC (Espressif)"}
-HAND_FIT = {"J50": "hand-fitted by the owner (edge SMA); on the board and in the BOM, not assembled"}
-OPTION = {"R73", "R74", "R75", "Q70", "J64"}            # front-light option: DNP, fitted by hand when needed
 
 
 def parts():
@@ -40,10 +38,6 @@ def parts():
 
 
 def assembly(p):
-    if p["ref"] in HAND_FIT:
-        return "DNP - hand-fit"
-    if p["ref"] in OPTION:
-        return "DNP - front-light option"
     if p.get("dnp"):
         return "DNP"
     return "JLCPCB"
@@ -61,8 +55,6 @@ def main():
         w.writerow(["Comment", "Designator", "Qty", "Footprint", "MPN", "LCSC Part #", "Assembly", "Sourcing"])
         for (value, fp, mpn, asm), refs in groups.items():
             src = GLOBAL.get(mpn, "")
-            if asm.startswith("DNP") and refs[0] in HAND_FIT:
-                src = HAND_FIT[refs[0]]
             w.writerow([value, ",".join(refs), len(refs), fp.split(":")[1], mpn, LCSC.get(mpn, ""), asm, src])
     with open(os.path.join(OUT, "logger-bom-jlcpcb.csv"), "w", newline="") as f:
         w = csv.writer(f)

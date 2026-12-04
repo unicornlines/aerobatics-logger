@@ -1183,46 +1183,46 @@
       (effects
         (font
           (size 1.27 1.27)) hide)))
-  (global_label "RADIO_CS"
-    (shape passive)
-    (at 68.58 45.72 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "3d8e221e-fcf3-a902-14a5-6863457022f6")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 68.58 45.72 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
-  (global_label "RADIO_IRQ"
-    (shape passive)
-    (at 68.58 48.26 0)
-    (fields_autoplaced)
-    (effects
-      (font
-        (size 1.27 1.27))
-      (justify left))
-    (uuid "93acf982-d28c-65f3-9d2d-d926c07b8e8e")
-    (property "Intersheetrefs" "${INTERSHEET_REFS}"
-      (at 68.58 48.26 0)
-      (effects
-        (font
-          (size 1.27 1.27)) hide)))
+  (no_connect
+    (at 68.58 45.72)
+    (uuid "3d8e221e-fcf3-a902-14a5-6863457022f6"))
+  (no_connect
+    (at 68.58 48.26)
+    (uuid "93acf982-d28c-65f3-9d2d-d926c07b8e8e"))
   (no_connect
     (at 68.58 50.8)
     (uuid "79268240-d13d-3b10-a766-eb95867a4185"))
   (no_connect
     (at 68.58 53.34)
     (uuid "3f4decbe-a717-7276-2991-3f6ba6d38309"))
-  (no_connect
-    (at 68.58 55.88)
-    (uuid "3d1fbac1-1010-c5a6-5ff7-9cf6fc138161"))
-  (no_connect
-    (at 68.58 58.42)
-    (uuid "9902e528-892c-ab9c-e19b-0a485fca1e99"))
+  (global_label "RADIO_IRQ"
+    (shape passive)
+    (at 68.58 55.88 0)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left))
+    (uuid "3d1fbac1-1010-c5a6-5ff7-9cf6fc138161")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 68.58 55.88 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
+  (global_label "RADIO_CS"
+    (shape passive)
+    (at 68.58 58.42 0)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27))
+      (justify left))
+    (uuid "9902e528-892c-ab9c-e19b-0a485fca1e99")
+    (property "Intersheetrefs" "${INTERSHEET_REFS}"
+      (at 68.58 58.42 0)
+      (effects
+        (font
+          (size 1.27 1.27)) hide)))
   (no_connect
     (at 68.58 60.96)
     (uuid "da9d048e-74e8-a13b-dbdc-4b186b44f7ff"))

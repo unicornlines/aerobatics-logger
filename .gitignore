@@ -10,3 +10,4 @@ hardware/tools/render/package-lock.json
 hardware/tools/render/out_case/
 hardware/kicad/*.best
 hardware/fab/gerbers/
+*.kicad_pcb.neg

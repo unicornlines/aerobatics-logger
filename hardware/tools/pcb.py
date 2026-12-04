@@ -145,8 +145,9 @@ at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
 at("U11", 26.2, -2.85, 180, "B")
 at("C81", 33.8, 0.2, 90, "B"); at("C80", 35.4, 0.6, 90, "B")                           # at 3V3 (pin 3)
 row(["R80", "C82", "R84"], 34.4, 3.0, 0, 1.1, 0, "B")                                   # EN (pin 8)
-row(["R85", "R81", "R82", "R83"], 21.6, 7.2, 1.55, 0, 90, "B")                          # TXD (31), straps (23, 22, 20)
-row(["TP81", "TP80"], 28.2, 7.4, 2.0, 0, 0, "B")
+at("R85", 20.3, 6.4, 90, "B")                                                            # TXD (31)
+at("R81", 22.0, 6.6, 90, "B"); at("R82", 23.4, 6.6, 90, "B"); at("R83", 24.8, 6.6, 90, "B")   # straps under 23, 22, 20
+at("TP80", 26.4, 7.0, 0, "B"); at("TP81", 28.4, 7.0, 0, "B")                             # USB D- (18), D+ (17)
 
 # microSD: back, centred on the bottom edge, card in through the bottom wall (the case puts a sealed door over it)
 at("J60", CX + 1.2, H - 9.0, 180, "B")

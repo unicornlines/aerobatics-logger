@@ -412,12 +412,13 @@ IO = dict(file="io.kicad_sch", title="IO: log flash, microSD, memory LCD, keys",
 RADIO = dict(file="radio.kicad_sch", title="Radio: ESP32-C6 (Wi-Fi 6, BLE 5)", parts=[
     # ESP32-C6-MINI-1 with its PCB antenna (owner, 2026-12-04; was the MINI-1U on a cable to a case antenna): no cable,
     # no separate antenna part, and the antenna Espressif's RF certification was made with. Same pins and land pattern
-    # as the MINI-1U. The module sits at the top edge with its antenna end over the edge (pcb.py).
+    # as the MINI-1U. The module sits at the top edge with its antenna end over the edge (pcb.py). CS and IRQ on IO1 / IO0
+    # (pins 13 / 12, was IO18 / IO19): the pins next to the MCU's side; the SPI slave takes any GPIO through the matrix.
     dict(ref="U11", lib="logger:ESP32-C6-MINI-1", value="ESP32-C6-MINI-1-N4", mpn="ESP32-C6-MINI-1-N4", fp="logger:ESP32-C6-MINI-1",
          nets={"3": "+3V3", "8": "RADIO_EN", "23": "RADIO_BOOT", "22": "RADIO_IO8", "20": "RADIO_IO15",
                "31": "RADIO_TXD_ESP", "30": "RADIO_RXD", "18": "RADIO_USB_DM", "17": "RADIO_USB_DP",
-               "15": "SPI4_SCK", "16": "SPI4_MOSI", "5": "RADIO_MISO", "24": "RADIO_CS", "25": "RADIO_IRQ",
-               "9": "NC", "10": "NC", "12": "NC", "13": "NC", "6": "NC", "19": "NC",
+               "15": "SPI4_SCK", "16": "SPI4_MOSI", "5": "RADIO_MISO", "13": "RADIO_CS", "12": "RADIO_IRQ",
+               "9": "NC", "10": "NC", "24": "NC", "25": "NC", "6": "NC", "19": "NC",
                "26": "NC", "27": "NC", "28": "NC", "29": "NC",
                **{n: "GND" for n in ["1", "2", "11", "14"] + [str(i) for i in range(36, 54)]},
                **{n: "NC" for n in ["4", "7", "21", "32", "33", "34", "35"]}}),

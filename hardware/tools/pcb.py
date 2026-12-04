@@ -133,21 +133,22 @@ at("C46", 31.4, YC + 11.4, 0); at("C47", 33.6, YC + 11.4, 0); at("C48", 35.0, YC
 at("U8", 38.0, YC + 9.0, 90)
 row(["C44", "C45", "R40", "R41"], 38.4, YC + 8.0, 0, 1.6, 0, "B")                       # LDO caps and I2C pull-ups behind it
 # Status and charge LEDs in the cross's upper-right corner (visible through the case face)
-at("D21", 33.0, YS + 6.0, 0); at("R22", 33.0, YS + 7.8, 0)
+at("D21", 33.6, YS + 6.0, 0); at("R22", 33.6, YS + 7.8, 0)
 at("D22", 36.8, YS + 6.0, 0); at("R104", 36.8, YS + 7.8, 0)
 
 # ------------------------------------------------------------------------------------------------------------ the back
-# Radio: ESP32-C6-MINI-1 (PCB antenna) on the back at the top edge, centred between the battery socket and the SWD pads.
+# Radio: ESP32-C6-MINI-1 (PCB antenna) on the back at the top edge, right of the battery socket.
 # Its antenna end (module y -8.3 to -2.9) overhangs the top edge into the free space behind the display, as Espressif's
 # guidelines ask ("place the module's on-board PCB antenna outside the base board, and the feed point of the antenna close
 # to the edge of the base board"): the board stays a plain rectangle, no copper or keep-out is needed on it, and the
-# antenna is 8 mm and more from the cell's end. The edge cuts the module at its y -3.15, 0.55 mm past pad 53.
-at("U11", 26.2, -2.85, 180, "B")
-at("C81", 33.8, 0.2, 90, "B"); at("C80", 35.4, 0.6, 90, "B")                           # at 3V3 (pin 3)
-row(["R80", "C82", "R84"], 34.4, 3.0, 0, 1.1, 0, "B")                                   # EN (pin 8)
-at("R85", 20.3, 6.4, 90, "B")                                                            # TXD (31)
-at("R81", 22.0, 6.6, 90, "B"); at("R82", 23.4, 6.6, 90, "B"); at("R83", 24.8, 6.6, 90, "B")   # straps under 23, 22, 20
-at("TP80", 26.4, 7.0, 0, "B"); at("TP81", 28.4, 7.0, 0, "B")                             # USB D- (18), D+ (17)
+# antenna is 8 mm and more from the cell's end. The edge cuts the module at its y -3.15, 0.55 mm past pad 53. It sits
+# right of centre so its UART column (left) has a 3 mm strip for TXD's resistor and the escapes past the crystals.
+at("U11", 29.0, -2.85, 180, "B")
+at("C81", 36.6, 0.2, 90, "B"); at("C80", 38.2, 0.6, 90, "B")                           # at 3V3 (pin 3)
+row(["R80", "C82", "R84"], 37.2, 3.0, 0, 1.1, 0, "B")                                   # EN (pin 8)
+at("R85", 20.9, -0.95, 0, "B")                                                            # TXD (31), in line with it
+at("R81", 24.8, 6.6, 270, "B"); at("R82", 26.2, 6.6, 270, "B"); at("R83", 27.6, 6.6, 270, "B")   # straps under 23, 22, 20
+at("TP80", 29.2, 7.0, 0, "B"); at("TP81", 31.2, 7.0, 0, "B")                             # USB D- (18), D+ (17)
 
 # microSD: back, centred on the bottom edge, card in through the bottom wall (the case puts a sealed door over it)
 at("J60", CX + 1.2, H - 9.0, 180, "B")
@@ -166,7 +167,7 @@ at("Q3", 12.2, 12.6, 0, "B"); at("Q4", 12.2, 16.4, 0, "B")
 at("U15", 16.8, 12.6, 0, "B"); row(["R113", "R112", "C109"], 15.6, 15.4, 1.4, 0, 90, "B")
 at("R111", 20.0, 12.0, 0, "B"); at("R110", 20.0, 13.4, 0, "B")
 at("Q1", 8.2, 19.2, 0, "B"); at("R105", 12.0, 19.8, 90, "B")
-# Charger: back, centre, below the SWD pads. Not under the MCU: the back under and round the LQFP-100 stays free for
+# Charger: back, centre, below the radio. Not under the MCU: the back under and round the LQFP-100 stays free for
 # its escape vias. VBAT cap on the BAT side (pins 2/3), VSYS caps on the OUT side (10/11), input cap at IN (13);
 # ISET / ILIM / TMR resistors under it, the two current-step FETs below them.
 CHX, CHY = 23.6, 38.6
@@ -196,9 +197,10 @@ at("Q53", 10.5, 22.6, 0, "B"); at("Q55", 14.6, 22.6, 0, "B"); at("Q54", 18.7, 22
 at("Q52", 6.4, 26.4, 0, "B")
 row(["R55", "R56", "R57", "R58"], 16.4, 26.4, 1.4, 0, 90, "B")
 
-# MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land in the part-free
-# FPC strip on the front), mic clock resistor at PB0, SAFEBOOT pad
-at("J20", 36.8, -3.3, 0, "B")      # Tag-Connect above the MCU beside its SWD pins, out of the crowded band under it
+# MCU odds and ends on the back: SWD pads (Tag-Connect TC2030-NL, no height; its locating holes land on free front
+# between SK2 and SK3), mic clock resistor at PB0, SAFEBOOT pad
+at("J20", 31.5, 40.6, 90, "B")       # Tag-Connect between SK2 and SK3 (its guide holes land on free front), below the band
+                                   # under the MCU; the top edge is the radio's
 at("R42", 26.6, 23.6, 0, "B")
 at("TP50", 1.8, 9.2, 0, "B")
 
@@ -352,8 +354,8 @@ LABELS = [
     ("UP", CX + 4.4, YC - ARM - 2.8, 0, 0.8, "F"), ("DOWN", CX + 5.0, YC + ARM + 2.8, 0, 0.8, "F"),
     ("LEFT", CX - ARM, YC + 7.2, 0, 0.8, "F"), ("RIGHT", CX + ARM, YC + 7.2, 0, 0.8, "F"), ("OK/PWR", CX + 5.0, YC + 2.8, 0, 0.7, "F"),
     ("USB", USB_X - 7.6, H - 1.4, 0, 0.8, "F"), ("GNSS", 9.2, 28.4 - RF_UP, 0, 0.7, "F"),
-    ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.0, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
-    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 36.8, -1.3, 0, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
+    ("LCD", CX - 6.5, YE - 0.6, 0, 0.8, "F"), ("STATUS", 33.6, YS + 9.4, 0, 0.6, "F"), ("CHG", 36.8, YS + 4.6, 0, 0.6, "F"),
+    ("BAT 1S", 13.6, 11.2 - EXT, 0, 0.8, "B"), ("SWD", 29.4, 40.6, 90, 0.8, "B"), ("microSD", CX, 59.0, 0, 0.8, "B"),
     # Back, centre column (the front has no room left outside the display and the keys): logo, brand, motto
     ("UNICORNLINES®", CX, 47.9, 0, 1.0, "B"), ("Never Stop Dreaming", CX, 49.2, 0, 0.8, "B", True),
     ("INVENIAM VIAM AUT FACIAM", CX, 50.7, 0, 0.9, "B"), ("rev B  2026-11", CX, 52.1, 0, 0.9, "B"),

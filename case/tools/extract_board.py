@@ -26,43 +26,44 @@ OUT = HERE.parent / "board.scad"
 # Which footprints the case cares about. First match wins: (role, footprint regex, reference regex).
 ROLES = [
     ("hole",     r"MountingHole", r"^H"),
-    ("usb_c",    r"USB_C", r"^J"),
+    ("usb_c",    r"USB_C|USB-C|USB4730", r"^J"),
     ("microsd",  r"microSD|Card", r"^J"),
     ("lcd_fpc",  r"FFC|FPC|AYF53", r"^J"),
-    ("key",      r"Choc|PG1350|Kailh|SW_Push", r"^SW"),
+    ("key",      r"KSC|Choc|PG1350|Kailh|SW_Push", r"^SW"),
     ("radio",    r"ESP32", r"^U"),
-    ("gnss_rf",  r"U\.FL", r"^J"),
+    ("gnss",     r"ublox_NEO", r"^U"),
+    ("ufl",      r"U\.FL", r"^J"),
     ("sma",      r"SMA", r"^J"),
-    ("patch",    r"Patch|Taoglas|GNSS|GPS|CGGBP|ANT", r"^AE"),
-    ("battery",  r"JST_PH", r"^J"),
+    ("battery",  r"JST_PH_S3B", r"^J"),
+    ("frontlight", r"JST_PH_S2B", r"^J"),
     ("qwiic",    r"JST_SH", r"^J"),
-    ("camera",   r"JST_SUR|SUR_|PinHeader_1x03", r"^J"),
+    ("swd",      r"Tag-Connect|PinHeader_1x06", r"^J"),
     ("led",      r"LED_", r"^D"),
     ("baro",     r"Bosch_LGA-10|BMP390", r"^U"),
     ("imu",      r"LGA-14|ICM-4568", r"^U"),
     ("mag",      r"WLCSP-9|BMM350", r"^U"),
-    ("swd",      r"PinHeader_1x06", r"^J"),
     ("rh",       r"SHT4x|Sensirion_DFN", r"^U"),
     ("mic",      r"Sensor_Audio|PG-LLGA-5|MP34|HCLGA", r"^(MK|U)"),
+    ("tallcap",  r"CP_Elec", r"^C"),
 ]
 
 # Part heights above their copper side (mm). Used for clearance checks and for the
 # stand-in boxes in the renders. Matched against the footprint name, first match wins.
 HEIGHTS = [
-    (r"CP_Radial_D8", 11.5), (r"CP_Elec_5x5", 5.4), (r"USB_C", 3.31), (r"microSD", 1.98),
-    (r"JST_PH", 4.85), (r"JST_SH", 2.9), (r"JST_SUR|SUR_", 1.75), (r"PinHeader_1x03", 8.5),
-    (r"PinHeader_1x06", 4.5), (r"FFC|FPC|AYF53", 1.0), (r"ESP32", 2.55), (r"ublox_NEO", 2.4),
-    (r"U\.FL", 1.25), (r"LQFP", 1.6), (r"WSON-8", 0.8), (r"Hotswap|hotswap|CPG1350", 1.85),
-    (r"Choc|PG1350|Kailh", 5.0), (r"SW_Push", 1.9), (r"L_Changjiang|FNR4020", 2.0),
-    (r"L_1210", 2.2), (r"Crystal", 0.8), (r"0805|1206|SOT-23|SOD-123", 1.2),
-    (r"PG-LLGA-5", 1.2), (r"SMA", 3.7), (r"Patch|Taoglas|CGGBP", 4.0), (r"SHT4x|Sensirion_DFN", 0.6),
-    (r"MountingHole", 0.0), (r"Logo|TestPoint", 0.0),
+    (r"CP_Elec_5x5", 5.4), (r"USB4730|USB_C", 3.3), (r"microSD", 1.7), (r"KSC", 5.2),
+    (r"JST_PH", 4.85), (r"JST_SH", 2.9), (r"FFC|FPC|AYF53", 1.0), (r"ESP32", 2.4), (r"ublox_NEO", 2.4),
+    (r"U\.FL", 2.0), (r"SMA", 3.7), (r"LQFP", 1.6), (r"WSON-8", 0.8), (r"L_Changjiang|FNR4020", 2.0),
+    (r"L_1210", 2.2), (r"Crystal", 0.8), (r"0805|1206|2010|SOT-23|SOD-123", 1.2),
+    (r"HCLGA|PG-LLGA-5", 1.0), (r"SHT4x|Sensirion_DFN", 0.63),
+    (r"MountingHole", 0.0), (r"Logo|TestPoint|Tag-Connect", 0.0),
 ]
 DEFAULT_H = 1.0
-HOTSWAP_H = 1.85   # Kailh CPG135001S30 below B.Cu (hardware/README.md)
+HOTSWAP_H = 1.85
 
-# Mechanical drawings on Dwgs.User (closed rectangles), recognised by size in mm (w, h, tolerance).
-DRAWINGS = [("lcd", (62.8, 42.82), 0.3), ("lcd_active", (58.8, 35.28), 0.3), ("lcd_flex", (9.48, 3.0), 0.6)]
+# Mechanical drawings on Dwgs.User (closed outlines), recognised by bounding-box size in mm (w, h, tolerance).
+DRAWINGS = [("lcd", (47.02, 76.0), 0.3), ("lcd_active", (42.672, 68.072), 0.3), ("lcd_flex", (9.47, 3.0), 0.6),
+            ("softcap", (13.0, 8.0), 0.3), ("crosscap", (26.0, 26.0), 0.5), ("chamber", (9.8, 8.0), 0.3),
+            ("hood_ring", (6.1, 6.1), 0.3), ("power_btn", (2.5, 8.0), 0.3)]
 
 
 def kids(node, tag):
@@ -168,7 +169,8 @@ def main():
         for role, (dw, dh), tol in DRAWINGS:
             if abs((x1 - x0) - dw) < tol and abs((y1 - y0) - dh) < tol:
                 a, b = tx(x0, y1), tx(x1, y0)
-                drawings.append((role.upper(), role, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.0, "F", [a[0], a[1], b[0], b[1]], 0.0, 0.0))
+                n = sum(1 for d in drawings if d[1] == role)
+                drawings.append((role.upper() + (str(n + 1) if n else ""), role, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.0, "F", [a[0], a[1], b[0], b[1]], 0.0, 0.0))
 
     feats, parts = [], []
     for fp in kids(root, "footprint"):

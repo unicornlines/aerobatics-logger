@@ -149,7 +149,7 @@ at("U11", 29.0, -2.85, 180, "B")
 at("C81", 36.5, -2.4, 90, "B"); at("C80", 37.6, -4.4, 0, "B")                           # at 3V3 (pin 3)
 row(["R80", "C82", "R84"], 36.5, 0.2, 1.1, 0, 90, "B")                                  # EN (pin 8)
 at("R85", 20.9, -0.95, 0, "B")                                                            # TXD (31), in line with it
-at("R81", 24.8, 6.6, 270, "B"); at("R82", 26.2, 6.6, 270, "B"); at("R83", 27.6, 6.6, 270, "B")   # straps under 23, 22, 20
+at("R81", 24.9, 6.6, 270, "B"); at("R82", 26.2, 6.6, 270, "B"); at("R83", 27.6, 6.6, 270, "B")   # straps under 23, 22, 20
 
 # microSD: back, centred on the bottom edge, card in through the bottom wall (the case puts a sealed door over it)
 at("J60", CX + 1.2, H - 9.0, 180, "B")
